@@ -4,7 +4,7 @@ import type { DiagramName } from "./names";
 import { CiaTriadClassifier } from "./cia-triad-classifier";
 import { AaaFlow } from "./aaa-flow";
 import { ControlGrid } from "./control-grid";
-import { ChangeSequence } from "./exercises";
+import { ChangeSequence, TlsHandshake } from "./exercises";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -18,6 +18,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   EncryptionDemo,
   HashSignatureDemo,
   CertChain,
+  TlsHandshake,
 };
 
 export function Diagram({ name }: { name: string }) {
