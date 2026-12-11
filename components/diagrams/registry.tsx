@@ -5,6 +5,7 @@ import { CiaTriadClassifier } from "./cia-triad-classifier";
 import { AaaFlow } from "./aaa-flow";
 import { ControlGrid } from "./control-grid";
 import { ChangeSequence, ThreatActorProfiler, TlsHandshake } from "./exercises";
+import { CvssBuilder } from "./cvss-builder";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -20,6 +21,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   CertChain,
   TlsHandshake,
   ThreatActorProfiler,
+  CvssBuilder,
 };
 
 export function Diagram({ name }: { name: string }) {

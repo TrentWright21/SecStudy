@@ -198,6 +198,46 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "first-cvss-v31",
+    title: "FIRST: CVSS v3.1 Specification Document",
+    url: "https://www.first.org/cvss/v3.1/specification-document",
+    publisher: "FIRST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "first-cvss-v40",
+    title: "FIRST: CVSS v4.0 Specification Document",
+    url: "https://www.first.org/cvss/v4.0/specification-document",
+    publisher: "FIRST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cisa-kev",
+    title: "CISA: Known Exploited Vulnerabilities Catalog",
+    url: "https://cisa.gov/known-exploited-vulnerabilities",
+    publisher: "CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cve-terminology",
+    title: "CVE Program: Terminology (archived CVE site)",
+    url: "https://www.cve.org/Resources/Media/Archives/OldWebsite/about/terminology.html",
+    publisher: "CVE Program (MITRE)",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-150",
+    title: "NIST SP 800-150, Guide to Cyber Threat Information Sharing",
+    url: "https://csrc.nist.gov/pubs/sp/800/150/final",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
