@@ -210,3 +210,19 @@ test("Day 35 scan review lab works, and answer choices are shuffled out of file 
   await page.getByRole("button", { name: "Check answer" }).click();
   await expect(page.getByText("Correct.", { exact: true })).toBeVisible();
 });
+
+test("Day 36 priority lab scores ten findings against the model and explains each one", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-4-3-vuln-prioritization");
+  const check = page.getByRole("button", { name: "Check my priorities" });
+  await expect(check).toBeDisabled();
+  const groups = page.getByRole("radiogroup", { name: /^Priority for:/ });
+  await expect(groups).toHaveCount(10);
+  // Treating everything as an emergency matches only the four findings that really are.
+  for (let i = 0; i < 10; i++) await groups.nth(i).getByRole("radio", { name: "Fix now" }).click();
+  await check.click();
+  await expect(page.getByText("4 of 10 match the model.")).toBeVisible();
+  await expect(page.getByTestId("finding-lab")).toContainText("Scheduled. Critical severity +4, no known exploitation +0, isolated +0, low asset value +0 = 4 points.");
+  await expect(page.getByTestId("finding-files")).toContainText("compensating control -2 = 7 points.");
+  await expect(page.getByText("Fix order with context")).toBeVisible();
+});

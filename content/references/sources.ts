@@ -742,6 +742,38 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "cisa-cvd-process",
+    title: "CISA: Coordinated Vulnerability Disclosure Process",
+    url: "https://cisa.gov/coordinated-vulnerability-disclosure-process",
+    publisher: "CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cisa-bod-20-01",
+    title: "CISA Binding Operational Directive 20-01: Develop and Publish a Vulnerability Disclosure Policy",
+    url: "https://www.cisa.gov/binding-operational-directive-20-01",
+    publisher: "CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cisa-ssvc",
+    title: "CISA: Stakeholder-Specific Vulnerability Categorization (SSVC)",
+    url: "https://cisa.gov/ssvc",
+    publisher: "CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "first-epss",
+    title: "FIRST: Exploit Prediction Scoring System (EPSS)",
+    url: "https://www.first.org/epss/",
+    publisher: "FIRST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
