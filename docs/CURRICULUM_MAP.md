@@ -26,7 +26,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 4 | Security goals: CIA, AAA and non-repudiation | 1.1.a | - | 60 | les-1-1-cia-aaa (authored) |
 | 5 | Security controls, defense in depth and Zero Trust principles | 1.1.a, 1.1.b, 1.1.c | 1.1 | 60 | les-1-1-controls (authored) |
 | 6 | Change management and its security impact | 1.2.a, 1.2.b, 1.2.c, 1.2.d | 1.1 | 60 | les-1-2-change-management (authored) |
-| 7 | Encryption: symmetric, asymmetric and key exchange | 1.3.c | 1.1, 1.2 | 60 | les-1-3-encryption (planned) |
+| 7 | Encryption: symmetric, asymmetric and key exchange | 1.3.c | 1.1, 1.2 | 60 | les-1-3-encryption (authored) |
 | 8 | Hashing, salting and digital signatures | 1.3.d, 1.3.e | 1.1, 1.3 | 60 | les-1-3-hashing-signatures (planned) |
 | 9 | PKI and certificates | 1.3.a, 1.3.b | 1.3 | 60 | les-1-3-pki-certificates (planned) |
 | 10 | Crypto in practice: TLS, tools and obfuscation | 1.3.c, 1.3.f | 1.1, 1.2, 1.3 | 60 | les-1-3-tls-tools (planned) |
