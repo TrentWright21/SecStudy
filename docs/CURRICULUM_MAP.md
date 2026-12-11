@@ -42,7 +42,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 20 | Physical, network and social engineering attacks | 2.5.b, 2.5.c, 2.5.d | 2.3, 2.5 | 60 | les-2-5-network-social-attacks (authored) |
 | 21 | Application and credential attacks | 2.5.f, 2.5.g | 2.4, 1.3 | 60 | les-2-5-app-credential-attacks (authored) |
 | 22 | Domain 2 cumulative review | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6 | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 1.3 | 60 | - |
-| 23 | Cloud architecture and shared responsibility | 3.1.a | 2.4, 1.1 | 60 | les-3-1-cloud (planned) |
+| 23 | Cloud architecture and shared responsibility | 3.1.a | 2.4, 1.1 | 60 | les-3-1-cloud (authored) |
 | 24 | On-premises, OT, microservices and segmentation | 3.1.b, 3.1.c, 3.1.d | 3.1, 2.3 | 60 | les-3-1-infrastructure-models (planned) |
 | 25 | Security zones, device placement and failure modes | 3.2.a | 3.1, 2.5 | 60 | les-3-2-zones-placement (planned) |
 | 26 | Zero Trust architecture and secure access | 3.2.b, 3.2.c | 1.1, 3.2 | 60 | les-3-2-zero-trust-access (planned) |
