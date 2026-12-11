@@ -4,7 +4,7 @@ _Last updated: 2026-12-11._ Keep this file current: it is how work resumes in a 
 
 ## Summary
 
-Phases 1-3 are done: research and architecture, the application foundation, and one complete vertical-slice study day. The app runs end to end for **Day 4 (objective 1.1: CIA, AAA, non-repudiation)** and for the **50-question diagnostic** (days 1-2). Every other day has its plan, timing and objectives, but its lesson is not written yet; the app says so instead of showing filler.
+Phases 1-3 are done and Phase 4 (lessons) has started. The app runs end to end for **Day 4 (CIA, AAA, non-repudiation)**, **Day 5 (control categories and types, defense in depth, least privilege, Zero Trust principles)** and the **50-question diagnostic** (days 1-2). Objective 1.1 is now fully covered (status "authored"). Every other day has its plan, timing and objectives, but its lesson is not written yet; the app says so instead of showing filler.
 
 ## Verified checks (run 2026-12-11, Linux, Node 22)
 
@@ -14,8 +14,8 @@ Phases 1-3 are done: research and architecture, the application foundation, and 
 | `npm run typecheck` | Clean |
 | `npm test` | 6 files, 45 tests passed |
 | `npm run build` | Succeeded (Next.js 16.5.1, Turbopack) |
-| `npm run test:e2e` | 2 tests passed, using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
-| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 1 lesson, 62 questions, 15 flashcards. Warnings list the lessons not written yet |
+| `npm run test:e2e` | 3 tests passed (Day 4 session, export, Day 5 control grid), using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
+| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 2 lessons, 74 questions, 30 flashcards. Warnings list the lessons not written yet |
 
 Not yet run on Windows. The commands are cross-platform (no shell-specific scripts).
 
@@ -28,17 +28,18 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - **Day 4 lesson** (status "authored"): overview, foundation, technical sections with deep dives, two interactive diagrams (CIA classifier, AAA flow), real-world scenario (fictional company), exam focus, confusions, terminology, memory aids, 6 knowledge checks, summary, verified sources.
 - **Diagnostic**: 50 original questions across all 27 objectives (8 multiple-response, 7 with exhibits), exam mode, weighted lightly in mastery.
 - **Flashcards**: FSRS scheduling (ts-fsrs), keyboard shortcuts, due/difficult/bookmarked queues, browse and add.
-- **Question bank**: filters (domain, objective, difficulty, unanswered, missed), feedback or no-feedback mode, partial credit for multiple response. Only 12 practice/lesson-check questions exist so far (objective 1.1).
+- **Question bank**: filters (domain, objective, difficulty, unanswered, missed), feedback or no-feedback mode, partial credit for multiple response. Only 24 practice/lesson-check questions exist so far (all objective 1.1).
 - **Objectives page**: coverage matrix with content counts and mastery with reasons.
 - **Weak areas, readiness, analytics**: computed from your answers and reviews only. Readiness shows benchmark checks, never a pass probability or scaled score.
 - **Notes**: create, edit, delete, tags, search, Markdown preview and export.
 - **Settings**: edit plan and theme, AI status, export/import JSON with validation and migration, reset with typed confirmation.
 - **Acronyms and reference**: built from authored content, labeled as partial.
 - **AI tutor (optional)**: Anthropic, OpenAI and OpenAI-compatible adapters, streaming, modes, grounding in verified content, strict request validation, daily limit, refusal in exam mode. Fails closed in production and on Vercel. Never tested against a live provider (no key was used in this build).
+- **Day 5 lesson** (status "authored"): control categories and types as worded in SY0-801, defense in depth, least privilege (SP 800-53 AC-6), Zero Trust principles (SP 800-207), interactive 12-control category/type grid, 12 questions, 15 flashcards.
 
 ## Not built yet (shown honestly in the app)
 
-- Lessons for 58 of 60 days (about 45 lessons) and their questions/flashcards. Targets: 500+ practice questions, 300-400 flashcards.
+- Lessons for the remaining days (about 44 lessons) and their questions/flashcards. Targets: 500+ practice questions, 300-400 flashcards.
 - Labs (30+), PBQs (40+), mock exams (5+ from a reserved pool), remediation sets. Session blocks of these kinds show "not built yet" with a manual "Mark block done".
 - Supabase cloud sync and auth; persistent rate limiting; AI usage dashboard.
 - Custom flashcards and cards from missed questions.
@@ -51,9 +52,9 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 
 ## Next steps (in order)
 
-1. Push to a GitHub repo (none exists yet; the code is committed locally).
+1. Code is on GitHub at TrentWright21/SecStudy (`main`).
 2. Run the app on Windows and confirm `npm install`, `npm run dev` and `npm test`.
-3. Phase 4: write lessons in curriculum order starting with day 3 (networking) and days 5-11 (rest of domain 1), each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
+3. Phase 4: write lessons in curriculum order: days 6-11 (rest of domain 1), then domain 2. Day 3 (networking refresher) needs a schema change first: lessons and questions currently require an exam objective, and the refresher maps to none, each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
 4. Phase 5: mock exam engine and reserved pool, then PBQ engine.
 5. Phase 6/7: Supabase auth and sync before any deployment with AI.
 
@@ -62,3 +63,4 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - `1b335d0` Research docs, SY0-801 blueprint, 60-day curriculum, content schemas, engines
 - `da43718` App shell, Day 4 vertical slice, diagnostic, all pages, AI tutor endpoint (fail-closed)
 - `80384e3` Unit and e2e tests, env template, README, docs
+- (this commit) Day 5 lesson: controls, defense in depth, least privilege, Zero Trust; control grid

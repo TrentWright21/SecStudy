@@ -5,17 +5,20 @@
 import { SY0_801 } from "@/content/objectives/sy0-801";
 import { CURRICULUM_SY0_801 } from "@/content/curriculum/plan";
 import { LES_1_1_CIA_AAA } from "@/content/lessons/les-1-1-cia-aaa";
+import { LES_1_1_CONTROLS } from "@/content/lessons/les-1-1-controls";
 import { QUESTIONS_1_1 } from "@/content/questions/q-1-1";
+import { QUESTIONS_1_1_CONTROLS } from "@/content/questions/q-1-1-controls";
 import { DIAGNOSTIC_QUESTIONS } from "@/content/questions/diagnostic";
 import { FLASHCARDS_1_1 } from "@/content/flashcards/fc-1-1";
+import { FLASHCARDS_1_1_CONTROLS } from "@/content/flashcards/fc-1-1-controls";
 import { SOURCES } from "@/content/references/sources";
 import type { Flashcard, Lesson, Objective, Question } from "./schemas";
 
 export const BLUEPRINT = SY0_801;
 export const CURRICULUM = CURRICULUM_SY0_801;
-export const LESSONS: Lesson[] = [LES_1_1_CIA_AAA];
-export const QUESTIONS: Question[] = [...QUESTIONS_1_1, ...DIAGNOSTIC_QUESTIONS];
-export const FLASHCARDS: Flashcard[] = [...FLASHCARDS_1_1];
+export const LESSONS: Lesson[] = [LES_1_1_CIA_AAA, LES_1_1_CONTROLS];
+export const QUESTIONS: Question[] = [...QUESTIONS_1_1, ...QUESTIONS_1_1_CONTROLS, ...DIAGNOSTIC_QUESTIONS];
+export const FLASHCARDS: Flashcard[] = [...FLASHCARDS_1_1, ...FLASHCARDS_1_1_CONTROLS];
 export { SOURCES };
 
 export const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]));

@@ -3,5 +3,5 @@
  * Kept separate from the React registry so the content validator (Node) can
  * import it without pulling in React.
  */
-export const DIAGRAM_NAMES = ["CiaTriadClassifier", "AaaFlow"] as const;
+export const DIAGRAM_NAMES = ["CiaTriadClassifier", "AaaFlow", "ControlGrid"] as const;
 export type DiagramName = (typeof DIAGRAM_NAMES)[number];

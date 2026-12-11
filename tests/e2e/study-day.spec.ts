@@ -94,3 +94,16 @@ test("settings export produces a JSON file without secrets", async ({ page }) =>
   expect(JSON.parse(text).app).toBe("security-plus-academy");
   expect(text).not.toMatch(/api[_-]?key/i);
 });
+
+test("Day 5 lesson renders and the control grid gives feedback", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-1-1-controls");
+  await expect(page.getByRole("heading", { name: /Control categories/ }).first()).toBeVisible();
+  const grid = page.getByRole("radiogroup", { name: "Control category" });
+  await grid.scrollIntoViewIfNeeded();
+  await grid.getByRole("radio", { name: /Technical/ }).click();
+  await page.getByRole("radiogroup", { name: "Control type" }).getByRole("radio", { name: "Preventive" }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.getByText("Technical / Preventive.")).toBeVisible();
+  await expect(page.getByText("Score 1/1")).toBeVisible();
+});

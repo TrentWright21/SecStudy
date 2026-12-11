@@ -3,11 +3,13 @@ import type { ComponentType } from "react";
 import type { DiagramName } from "./names";
 import { CiaTriadClassifier } from "./cia-triad-classifier";
 import { AaaFlow } from "./aaa-flow";
+import { ControlGrid } from "./control-grid";
 
 /** Maps lesson `visuals[].component` names to interactive components. */
 export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   CiaTriadClassifier,
   AaaFlow,
+  ControlGrid,
 };
 
 export function Diagram({ name }: { name: string }) {
