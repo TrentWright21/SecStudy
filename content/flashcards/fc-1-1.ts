@@ -1,0 +1,108 @@
+import type { Flashcard } from "@/lib/content/schemas";
+
+const base = {
+  examVersion: "SY0-801" as const,
+  objectiveId: "1.1",
+  subtopicId: "1.1.a",
+  lessonId: "les-1-1-cia-aaa",
+  status: "authored" as const,
+};
+
+export const FLASHCARDS_1_1: Flashcard[] = [
+  { ...base, id: "fc-1-1-001", kind: "acronym", front: "CIA (triad)", back: "Confidentiality, Integrity, Availability" },
+  { ...base, id: "fc-1-1-002", kind: "acronym", front: "AAA", back: "Authentication, Authorization, Accounting" },
+  {
+    ...base,
+    id: "fc-1-1-003",
+    kind: "term",
+    front: "Confidentiality (NIST definition)",
+    back: "Preserving authorized restrictions on information access and disclosure.",
+    note: "Typical controls: encryption, access control, classification, masking.",
+  },
+  {
+    ...base,
+    id: "fc-1-1-004",
+    kind: "term",
+    front: "Integrity (NIST definition)",
+    back: "Guarding against improper information modification or destruction, including non-repudiation and authenticity.",
+    note: "Typical controls: hashing, digital signatures, file integrity monitoring.",
+  },
+  {
+    ...base,
+    id: "fc-1-1-005",
+    kind: "term",
+    front: "Availability (NIST definition)",
+    back: "Ensuring timely and reliable access to and use of information.",
+    note: "Typical controls: redundancy, load balancing, backups, UPS, DDoS protection.",
+  },
+  {
+    ...base,
+    id: "fc-1-1-006",
+    kind: "term",
+    front: "Non-repudiation",
+    back: "Assurance that a party cannot credibly deny performing an action. Provided by digital signatures (private key held by one party).",
+  },
+  {
+    ...base,
+    id: "fc-1-1-007",
+    kind: "comparison",
+    front: "Authentication vs. authorization",
+    back: "Authentication proves WHO you are. Authorization decides WHAT you may do once identity is known.",
+  },
+  {
+    ...base,
+    id: "fc-1-1-008",
+    kind: "comparison",
+    front: "Identification vs. authentication",
+    back: "Identification is the claim (username). Authentication is the proof (password, token, biometric).",
+  },
+  {
+    ...base,
+    id: "fc-1-1-009",
+    kind: "comparison",
+    front: "Hash vs. digital signature: which gives non-repudiation?",
+    back: "Only the digital signature. Anyone can recompute a hash; only the private-key holder can produce a valid signature.",
+  },
+  {
+    ...base,
+    id: "fc-1-1-010",
+    kind: "scenario",
+    front: "A web page is defaced with an attacker's message. Which CIA goal was violated?",
+    back: "Integrity: content was modified without authorization.",
+  },
+  {
+    ...base,
+    id: "fc-1-1-011",
+    kind: "scenario",
+    front: "A DDoS attack makes a storefront unreachable for two hours. Which CIA goal was violated?",
+    back: "Availability.",
+  },
+  {
+    ...base,
+    id: "fc-1-1-012",
+    kind: "scenario",
+    front: "A VPN server logs each user's connect time, disconnect time and bytes transferred. Which AAA function?",
+    back: "Accounting.",
+  },
+  {
+    ...base,
+    id: "fc-1-1-013",
+    kind: "comparison",
+    front: "RADIUS vs. TACACS+ encryption",
+    back: "RADIUS encrypts only the password field. TACACS+ encrypts the entire payload and separates the three A's.",
+  },
+  {
+    ...base,
+    id: "fc-1-1-014",
+    kind: "concept",
+    front: "Fail-closed vs. fail-open: which CIA goal does each favor?",
+    back: "Fail-closed favors confidentiality/integrity (nothing gets through). Fail-open favors availability (traffic keeps flowing).",
+  },
+  {
+    ...base,
+    id: "fc-1-1-015",
+    kind: "process",
+    front: "Order the access steps: accounting, identification, authorization, authentication",
+    back: "Identification -> Authentication -> Authorization -> Accounting",
+  },
+];

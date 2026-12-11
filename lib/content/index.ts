@@ -1,0 +1,46 @@
+/**
+ * Content registry: the single place the app reads educational content from.
+ * Adding a lesson/question/flashcard module means importing it here.
+ */
+import { SY0_801 } from "@/content/objectives/sy0-801";
+import { CURRICULUM_SY0_801 } from "@/content/curriculum/plan";
+import { LES_1_1_CIA_AAA } from "@/content/lessons/les-1-1-cia-aaa";
+import { QUESTIONS_1_1 } from "@/content/questions/q-1-1";
+import { FLASHCARDS_1_1 } from "@/content/flashcards/fc-1-1";
+import { SOURCES } from "@/content/references/sources";
+import type { Flashcard, Lesson, Objective, Question } from "./schemas";
+
+export const BLUEPRINT = SY0_801;
+export const CURRICULUM = CURRICULUM_SY0_801;
+export const LESSONS: Lesson[] = [LES_1_1_CIA_AAA];
+export const QUESTIONS: Question[] = [...QUESTIONS_1_1];
+export const FLASHCARDS: Flashcard[] = [...FLASHCARDS_1_1];
+export { SOURCES };
+
+export const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]));
+export const QUESTION_BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));
+export const FLASHCARD_BY_ID = new Map(FLASHCARDS.map((f) => [f.id, f]));
+export const OBJECTIVE_BY_ID = new Map<string, Objective>(BLUEPRINT.objectives.map((o) => [o.id, o]));
+export const DOMAIN_BY_ID = new Map(BLUEPRINT.domains.map((d) => [d.id, d]));
+
+export function domainOf(objectiveId: string) {
+  return DOMAIN_BY_ID.get(objectiveId.split(".")[0] as "1")!;
+}
+
+/** Content counts per objective, used by the coverage matrix and validator. */
+export function coverageFor(objectiveId: string) {
+  const lessons = LESSONS.filter((l) => l.objectiveIds.includes(objectiveId));
+  const questions = QUESTIONS.filter((q) => q.objectiveId === objectiveId);
+  const flashcards = FLASHCARDS.filter((f) => f.objectiveId === objectiveId);
+  const days = CURRICULUM.filter((d) => d.objectiveIds.includes(objectiveId)).map((d) => d.day);
+  const obj = OBJECTIVE_BY_ID.get(objectiveId)!;
+  const taughtSubtopics = new Set(lessons.flatMap((l) => l.subtopicIds));
+  return {
+    lessons,
+    questions,
+    flashcards,
+    days,
+    subtopicsTotal: obj.subtopics.length,
+    subtopicsWithLessons: obj.subtopics.filter((s) => taughtSubtopics.has(s.id)).length,
+  };
+}

@@ -1,0 +1,36 @@
+/**
+ * npm run validate:content
+ * Validates all educational content and prints an honest coverage report.
+ * Exits 1 on any error. Pass --strict to also fail on coverage warnings.
+ */
+import { validateContent } from "@/lib/validation/validate";
+import { currentBundle } from "@/lib/validation/bundle";
+
+const strict = process.argv.includes("--strict");
+const r = validateContent(currentBundle());
+
+console.log("Security+ Academy content validation (SY0-801)\n");
+console.log(`Objectives: ${r.counts.objectives}  Sub-topic groups: ${r.counts.subtopics}  Curriculum days: ${r.counts.days}`);
+console.log(`Lessons: ${r.counts.lessons}  Questions: ${r.counts.questions}  Flashcards: ${r.counts.flashcards}\n`);
+
+console.log("Objective  Status     Lessons  Qs  Cards  Subtopics taught/scheduled/total");
+for (const c of r.coverage) {
+  console.log(
+    `${c.objectiveId.padEnd(10)} ${c.status.padEnd(10)} ${String(c.lessons).padStart(7)} ${String(c.questions).padStart(3)} ${String(c.flashcards).padStart(6)}  ${c.subtopicsWithLessons}/${c.subtopicsScheduled}/${c.subtopics}`,
+  );
+}
+const by = (s: string) => r.coverage.filter((c) => c.status === s).length;
+console.log(`\nCoverage: ${by("validated")} validated, ${by("authored")} authored, ${by("partial")} partial, ${by("missing")} missing (of ${r.coverage.length}).`);
+
+if (r.warnings.length) {
+  console.log(`\n${r.warnings.length} warning(s) (content still to author):`);
+  for (const w of r.warnings.slice(0, 15)) console.log("  - " + w);
+  if (r.warnings.length > 15) console.log(`  ... and ${r.warnings.length - 15} more`);
+}
+if (r.errors.length) {
+  console.error(`\n${r.errors.length} ERROR(S):`);
+  for (const e of r.errors) console.error("  x " + e);
+  process.exit(1);
+}
+console.log("\nNo errors.");
+if (strict && r.warnings.length) process.exit(1);
