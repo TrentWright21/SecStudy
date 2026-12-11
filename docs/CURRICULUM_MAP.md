@@ -33,7 +33,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 11 | Domain 1 cumulative review | 1.1, 1.2, 1.3 | 1.1, 1.2, 1.3 | 60 | - |
 | 12 | Threat actors and motivations | 2.2.a, 2.2.b, 2.2.c | 1.1, 1.3 | 60 | les-2-2-threat-actors (authored) |
 | 13 | Threat intelligence, CVE and CVSS | 2.1.a, 2.1.b | 2.2, 1.2 | 60 | les-2-1-threat-intel-cvss (authored) |
-| 14 | Threat vectors: messages, images and attachments | 2.3.a, 2.3.b, 2.3.c, 2.3.d | 2.1, 1.1 | 60 | les-2-3-message-vectors (planned) |
+| 14 | Threat vectors: messages, images and attachments | 2.3.a, 2.3.b, 2.3.c, 2.3.d | 2.1, 1.1 | 60 | les-2-3-message-vectors (authored) |
 | 15 | Threat vectors: browsers, networks, remote access and supply chain | 2.3.e, 2.3.f, 2.3.g, 2.3.h, 2.3.i, 2.3.j | 2.3, 1.3 | 60 | les-2-3-technical-vectors (planned) |
 | 16 | Threat vectors: people, IoT, OT, physical and signals | 2.3.k, 2.3.l, 2.3.m, 2.3.n, 2.3.o | 2.2, 2.3 | 60 | les-2-3-human-physical-vectors (planned) |
 | 17 | Vulnerabilities in systems, code and configuration | 2.4.a, 2.4.b, 2.4.c, 2.4.f | 2.1, 1.2 | 60 | les-2-4-system-code-vulns (planned) |

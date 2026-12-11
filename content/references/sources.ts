@@ -238,6 +238,30 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nist-glossary-apt",
+    title: "NIST CSRC Glossary: advanced persistent threat",
+    url: "https://csrc.nist.gov/glossary/term/advanced_persistent_threat",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cisa-phishing-guidance",
+    title: "CISA, NSA, FBI, MS-ISAC: Phishing Guidance: Stopping the Attack Cycle at Phase One",
+    url: "https://media.defense.gov/2023/Oct/18/2003322402/-1/-1/1/CSI-PHISHING-GUIDANCE.PDF",
+    publisher: "CISA / NSA / FBI / MS-ISAC",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "ftc-qr-codes",
+    title: "FTC Consumer Alert: See a QR code parked somewhere? Don't scan it yet",
+    url: "https://www.consumer.ftc.gov/consumer-alerts/2026/09/see-qr-code-parked-somewhere-dont-scan-ityet",
+    publisher: "FTC",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));

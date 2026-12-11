@@ -32,14 +32,17 @@ import { FLASHCARDS_2_2 } from "@/content/flashcards/fc-2-2";
 import { LES_2_1_THREAT_INTEL_CVSS } from "@/content/lessons/les-2-1-threat-intel-cvss";
 import { QUESTIONS_2_1 } from "@/content/questions/q-2-1";
 import { FLASHCARDS_2_1 } from "@/content/flashcards/fc-2-1";
+import { LES_2_3_MESSAGE_VECTORS } from "@/content/lessons/les-2-3-message-vectors";
+import { QUESTIONS_2_3_MESSAGES } from "@/content/questions/q-2-3-messages";
+import { FLASHCARDS_2_3_MESSAGES } from "@/content/flashcards/fc-2-3-messages";
 import { SOURCES } from "@/content/references/sources";
 import type { Flashcard, Lesson, Objective, Question } from "./schemas";
 
 export const BLUEPRINT = SY0_801;
 export const CURRICULUM = CURRICULUM_SY0_801;
-export const LESSONS: Lesson[] = [LES_1_1_CIA_AAA, LES_1_1_CONTROLS, LES_1_2_CHANGE_MANAGEMENT, LES_1_3_ENCRYPTION, LES_1_3_HASHING_SIGNATURES, LES_1_3_PKI_CERTIFICATES, LES_1_3_TLS_TOOLS, LES_2_2_THREAT_ACTORS, LES_2_1_THREAT_INTEL_CVSS];
-export const QUESTIONS: Question[] = [...QUESTIONS_1_1, ...QUESTIONS_1_1_CONTROLS, ...QUESTIONS_1_2, ...QUESTIONS_1_3_ENCRYPTION, ...QUESTIONS_1_3_HASHING, ...QUESTIONS_1_3_PKI, ...QUESTIONS_1_3_TLS_TOOLS, ...QUESTIONS_2_2, ...QUESTIONS_2_1, ...DIAGNOSTIC_QUESTIONS];
-export const FLASHCARDS: Flashcard[] = [...FLASHCARDS_1_1, ...FLASHCARDS_1_1_CONTROLS, ...FLASHCARDS_1_2, ...FLASHCARDS_1_3_ENCRYPTION, ...FLASHCARDS_1_3_HASHING, ...FLASHCARDS_1_3_PKI, ...FLASHCARDS_1_3_TLS_TOOLS, ...FLASHCARDS_2_2, ...FLASHCARDS_2_1];
+export const LESSONS: Lesson[] = [LES_1_1_CIA_AAA, LES_1_1_CONTROLS, LES_1_2_CHANGE_MANAGEMENT, LES_1_3_ENCRYPTION, LES_1_3_HASHING_SIGNATURES, LES_1_3_PKI_CERTIFICATES, LES_1_3_TLS_TOOLS, LES_2_2_THREAT_ACTORS, LES_2_1_THREAT_INTEL_CVSS, LES_2_3_MESSAGE_VECTORS];
+export const QUESTIONS: Question[] = [...QUESTIONS_1_1, ...QUESTIONS_1_1_CONTROLS, ...QUESTIONS_1_2, ...QUESTIONS_1_3_ENCRYPTION, ...QUESTIONS_1_3_HASHING, ...QUESTIONS_1_3_PKI, ...QUESTIONS_1_3_TLS_TOOLS, ...QUESTIONS_2_2, ...QUESTIONS_2_1, ...QUESTIONS_2_3_MESSAGES, ...DIAGNOSTIC_QUESTIONS];
+export const FLASHCARDS: Flashcard[] = [...FLASHCARDS_1_1, ...FLASHCARDS_1_1_CONTROLS, ...FLASHCARDS_1_2, ...FLASHCARDS_1_3_ENCRYPTION, ...FLASHCARDS_1_3_HASHING, ...FLASHCARDS_1_3_PKI, ...FLASHCARDS_1_3_TLS_TOOLS, ...FLASHCARDS_2_2, ...FLASHCARDS_2_1, ...FLASHCARDS_2_3_MESSAGES];
 export { SOURCES };
 
 export const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]));
