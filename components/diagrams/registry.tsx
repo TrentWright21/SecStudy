@@ -8,6 +8,7 @@ import { ChangeSequence, FacilityWalk, ThreatActorProfiler, TlsHandshake } from 
 import { CvssBuilder } from "./cvss-builder";
 import { InboxTriage } from "./inbox-triage";
 import { AttackSurfaceMap } from "./attack-surface-map";
+import { PipelineReview } from "./pipeline-review";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -27,6 +28,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   InboxTriage,
   AttackSurfaceMap,
   FacilityWalk,
+  PipelineReview,
 };
 
 export function Diagram({ name }: { name: string }) {

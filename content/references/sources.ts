@@ -326,6 +326,38 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "cwe-367",
+    title: "CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition",
+    url: "https://cwe.mitre.org/data/definitions/367.html",
+    publisher: "MITRE",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cwe-798",
+    title: "CWE-798: Use of Hard-coded Credentials",
+    url: "https://cwe.mitre.org/data/definitions/798.html",
+    publisher: "MITRE",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cwe-209",
+    title: "CWE-209: Generation of Error Message Containing Sensitive Information",
+    url: "https://cwe.mitre.org/data/definitions/209.html",
+    publisher: "MITRE",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-40r4",
+    title: "NIST SP 800-40 Rev. 4, Guide to Enterprise Patch Management Planning",
+    url: "https://csrc.nist.gov/pubs/sp/800/40/r4/final",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
