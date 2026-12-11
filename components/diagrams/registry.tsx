@@ -7,6 +7,7 @@ import { ControlGrid } from "./control-grid";
 import { ChangeSequence, ThreatActorProfiler, TlsHandshake } from "./exercises";
 import { CvssBuilder } from "./cvss-builder";
 import { InboxTriage } from "./inbox-triage";
+import { AttackSurfaceMap } from "./attack-surface-map";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -24,6 +25,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   ThreatActorProfiler,
   CvssBuilder,
   InboxTriage,
+  AttackSurfaceMap,
 };
 
 export function Diagram({ name }: { name: string }) {

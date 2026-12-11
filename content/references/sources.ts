@@ -262,6 +262,38 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "cisa-lotl-guidance",
+    title: "CISA, NSA, FBI and partners: Identifying and Mitigating Living Off the Land Techniques",
+    url: "https://media.defense.gov/2024/Feb/07/2003389936/-1/-1/0/JOINT-GUIDANCE-IDENTIFYING-AND-MITIGATING-LOTL.PDF",
+    publisher: "CISA / NSA / FBI and partners",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-161r1",
+    title: "NIST SP 800-161 Rev. 1, Cybersecurity Supply Chain Risk Management Practices",
+    url: "https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "aa22-131a-msp",
+    title: "Joint advisory AA22-131A: Protecting Against Cyber Threats to MSPs and their Customers",
+    url: "https://www.ncsc.gov.uk/files/AA22-131A_Protecting_Against_Cyber_Threats_to_MSPs_and_their_Customers.pdf",
+    publisher: "NCSC-UK / ACSC / CCCS / NCSC-NZ / CISA / NSA / FBI",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cisa-remote-access-guide",
+    title: "CISA and partners: Guide to Securing Remote Access Software (announcement)",
+    url: "https://www.cisa.gov/news-events/news/joint-guide-securing-remote-access-software-released-cisa-and-partners",
+    publisher: "CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
