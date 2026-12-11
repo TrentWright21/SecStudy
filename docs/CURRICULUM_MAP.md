@@ -28,7 +28,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 6 | Change management and its security impact | 1.2.a, 1.2.b, 1.2.c, 1.2.d | 1.1 | 60 | les-1-2-change-management (authored) |
 | 7 | Encryption: symmetric, asymmetric and key exchange | 1.3.c | 1.1, 1.2 | 60 | les-1-3-encryption (authored) |
 | 8 | Hashing, salting and digital signatures | 1.3.d, 1.3.e | 1.1, 1.3 | 60 | les-1-3-hashing-signatures (authored) |
-| 9 | PKI and certificates | 1.3.a, 1.3.b | 1.3 | 60 | les-1-3-pki-certificates (planned) |
+| 9 | PKI and certificates | 1.3.a, 1.3.b | 1.3 | 60 | les-1-3-pki-certificates (authored) |
 | 10 | Crypto in practice: TLS, tools and obfuscation | 1.3.c, 1.3.f | 1.1, 1.2, 1.3 | 60 | les-1-3-tls-tools (planned) |
 | 11 | Domain 1 cumulative review | 1.1, 1.2, 1.3 | 1.1, 1.2, 1.3 | 60 | - |
 | 12 | Threat actors and motivations | 2.2.a, 2.2.b, 2.2.c | 1.1, 1.3 | 60 | les-2-2-threat-actors (planned) |

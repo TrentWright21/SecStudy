@@ -7,6 +7,7 @@ import { ControlGrid } from "./control-grid";
 import { ChangeSequence } from "./exercises";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
+import { CertChain } from "./cert-chain";
 
 /** Maps lesson `visuals[].component` names to interactive components. */
 export const DIAGRAMS: Record<DiagramName, ComponentType> = {
@@ -16,6 +17,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   ChangeSequence,
   EncryptionDemo,
   HashSignatureDemo,
+  CertChain,
 };
 
 export function Diagram({ name }: { name: string }) {
