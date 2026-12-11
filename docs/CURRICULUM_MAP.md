@@ -51,7 +51,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 29 | Resilience: sites, diversity and redundancy | 3.4.a, 3.4.b | 3.1, 3.3 | 60 | les-3-4-resilience (authored) |
 | 30 | Backups, recovery testing and recovery metrics | 3.4.c, 3.4.d | 3.4, 1.2 | 60 | les-3-4-backups-metrics (authored) |
 | 31 | Domain 3 cumulative review | 3.1, 3.2, 3.3, 3.4 | 3.1, 3.2, 3.3, 3.4, 2.5 | 60 | - |
-| 32 | Hardening, segmentation and deception | 4.1.a, 4.1.b | 3.2, 2.5 | 60 | les-4-1-hardening-deception (planned) |
+| 32 | Hardening, segmentation and deception | 4.1.a, 4.1.b | 3.2, 2.5 | 60 | les-4-1-hardening-deception (authored) |
 | 33 | Endpoint and network defenses | 4.1.c, 4.1.d | 3.2, 4.1 | 60 | les-4-1-endpoint-network-defenses (planned) |
 | 34 | Content filtering, application and email security | 4.1.e, 4.1.f | 2.4, 2.3 | 60 | les-4-1-app-email-security (planned) |
 | 35 | Asset management and finding vulnerabilities | 4.2.a, 4.3.a | 2.1, 2.4 | 60 | les-4-2-assets-identification (planned) |

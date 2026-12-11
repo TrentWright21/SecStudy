@@ -20,6 +20,7 @@ import { DataLabeler } from "./data-labeler";
 import { DataTransformer } from "./data-transformer";
 import { DrStrategyLab } from "./dr-strategy-lab";
 import { RecoveryTimeline } from "./recovery-timeline";
+import { ServerHardeningLab } from "./server-hardening-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -52,6 +53,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   DataTransformer,
   DrStrategyLab,
   RecoveryTimeline,
+  ServerHardeningLab,
 };
 
 export function Diagram({ name }: { name: string }) {
