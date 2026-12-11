@@ -1,0 +1,17 @@
+"use client";
+import type { ComponentType } from "react";
+import type { DiagramName } from "./names";
+import { CiaTriadClassifier } from "./cia-triad-classifier";
+import { AaaFlow } from "./aaa-flow";
+
+/** Maps lesson `visuals[].component` names to interactive components. */
+export const DIAGRAMS: Record<DiagramName, ComponentType> = {
+  CiaTriadClassifier,
+  AaaFlow,
+};
+
+export function Diagram({ name }: { name: string }) {
+  const C = DIAGRAMS[name as DiagramName];
+  if (!C) return <p className="text-sm text-danger">Unknown diagram: {name}</p>;
+  return <C />;
+}

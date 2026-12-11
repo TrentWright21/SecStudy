@@ -19,7 +19,10 @@ export function scoreAnswer(q: Scorable, selected: string[]): { correct: boolean
   if (q.type === "single") return { correct: exact, score: exact ? 1 : 0 };
   let right = 0;
   let wrong = 0;
-  for (const p of picks) (keys.has(p) ? right++ : wrong++);
+  for (const p of picks) {
+    if (keys.has(p)) right++;
+    else wrong++;
+  }
   const score = Math.max(0, (right - wrong) / keys.size);
   return { correct: exact, score: exact ? 1 : Math.min(score, 0.99) };
 }

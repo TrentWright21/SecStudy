@@ -63,7 +63,10 @@ function check<T>(schema: z.ZodType<T>, items: unknown[], label: string, errors:
 function dupes(ids: string[]): string[] {
   const seen = new Set<string>();
   const d = new Set<string>();
-  for (const i of ids) (seen.has(i) ? d.add(i) : seen.add(i));
+  for (const i of ids) {
+    if (seen.has(i)) d.add(i);
+    else seen.add(i);
+  }
   return [...d];
 }
 
@@ -111,6 +114,7 @@ export function validateContent(b: ContentBundle): ValidationReport {
   const sourceById = new Map(b.sources.map((s) => [s.id, s]));
   const diagrams = new Set(b.diagrams);
   const examVersion = b.blueprint.examVersion;
+  const plannedLessonIds = new Set(b.curriculum.flatMap((d) => d.lessonIds));
 
   const checkSources = (owner: string, ids: string[]) => {
     for (const id of ids) {
@@ -135,7 +139,10 @@ export function validateContent(b: ContentBundle): ValidationReport {
     if (q.examVersion !== examVersion) errors.push(`question ${q.id}: exam version ${q.examVersion} != ${examVersion}`);
     if (!objIds.has(q.objectiveId)) errors.push(`question ${q.id}: unknown objective ${q.objectiveId}`);
     if (!subIds.has(q.subtopicId)) errors.push(`question ${q.id}: unknown subtopic ${q.subtopicId}`);
-    if (!lessonIds.has(q.lessonId)) errors.push(`question ${q.id}: unknown lesson ${q.lessonId}`);
+    if (!lessonIds.has(q.lessonId)) {
+      if (plannedLessonIds.has(q.lessonId)) warnings.push(`question ${q.id}: links to planned lesson ${q.lessonId} (not yet authored)`);
+      else errors.push(`question ${q.id}: unknown lesson ${q.lessonId}`);
+    }
     if (!q.id.startsWith(`q-${q.objectiveId.replace(".", "-")}-`)) errors.push(`question ${q.id}: id does not match objective ${q.objectiveId}`);
     checkSources(`question ${q.id}`, q.sourceIds);
   }
