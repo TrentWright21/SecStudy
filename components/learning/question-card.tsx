@@ -4,6 +4,7 @@ import { Check, X } from "lucide-react";
 import { Badge, Button, cn } from "@/components/ui";
 import type { Question } from "@/lib/content/schemas";
 import { scoreAnswer } from "@/lib/scoring/scoring";
+import { orderChoices } from "@/lib/scoring/choice-order";
 import { DOMAIN_BY_ID } from "@/lib/content";
 import { AskTutor } from "@/components/ai/ask-tutor";
 
@@ -25,6 +26,7 @@ export function QuestionCard({
   initial,
   index,
   total,
+  salt = 0,
 }: {
   q: Question;
   mode: "feedback" | "exam";
@@ -32,10 +34,14 @@ export function QuestionCard({
   initial?: string[];
   index?: number;
   total?: number;
+  /** Varies the choice order between attempts; the parent passes the number of earlier attempts. */
+  salt?: number;
 }) {
   const [selected, setSelected] = useState<string[]>(initial ?? []);
   const [confidence, setConfidence] = useState<QuestionResult["confidence"]>(null);
   const [submitted, setSubmitted] = useState(false);
+  // Shuffled once per mount, so the order can't change while the question is on screen.
+  const [choices] = useState(() => orderChoices(q.id, q.choices, salt));
   // Remounted per question (keyed by id), so the clock starts on mount.
   const started = useRef(0);
   const need = q.type === "multiple" ? q.correct.length : 1;
@@ -72,7 +78,7 @@ export function QuestionCard({
         </pre>
       )}
       <div role={q.type === "single" ? "radiogroup" : "group"} aria-label="Answer choices" className="space-y-2">
-        {q.choices.map((c) => {
+        {choices.map((c, position) => {
           const picked = selected.includes(c.id);
           const isKey = q.correct.includes(c.id);
           const show = submitted && mode === "feedback";
@@ -97,7 +103,7 @@ export function QuestionCard({
                     picked ? "border-accent" : "border-border",
                   )}
                 >
-                  {show && isKey ? <Check className="h-3 w-3 text-success" /> : show && picked ? <X className="h-3 w-3 text-danger" /> : c.id}
+                  {show && isKey ? <Check className="h-3 w-3 text-success" /> : show && picked ? <X className="h-3 w-3 text-danger" /> : String.fromCharCode(97 + position)}
                 </span>
                 <span>{c.text}</span>
               </button>

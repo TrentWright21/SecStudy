@@ -35,6 +35,13 @@ export function QuestionSet({
   const [answered, setAnswered] = useState<Record<string, QuestionAttempt>>({});
   const answeredRef = useRef<Record<string, QuestionAttempt>>({});
   const [done, setDone] = useState<SetSummary | null>(null);
+  // Earlier attempts per question, frozen when the set opens. Used to show the choices
+  // in a different order on each new attempt without reordering them mid-set.
+  const [priorAttempts] = useState(() => {
+    const counts: Record<string, number> = {};
+    for (const a of useStore.getState().state.attempts) counts[a.questionId] = (counts[a.questionId] ?? 0) + 1;
+    return counts;
+  });
   const qs = questionIds.map((id) => QUESTION_BY_ID.get(id)).filter((q): q is NonNullable<typeof q> => !!q);
   const q = qs[i];
 
@@ -107,7 +114,7 @@ export function QuestionSet({
   return (
     <div className="space-y-4">
       <ProgressBar value={i} max={qs.length} label="Question progress" />
-      <QuestionCard key={q.id} q={q} mode={mode} onSubmit={submit} index={i} total={qs.length} />
+      <QuestionCard key={q.id} q={q} mode={mode} onSubmit={submit} index={i} total={qs.length} salt={priorAttempts[q.id] ?? 0} />
       {mode === "feedback" && current && (
         <div className="flex justify-end">
           <Button onClick={advance}>

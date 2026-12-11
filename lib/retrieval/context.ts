@@ -27,10 +27,12 @@ export function retrieve(args: { message: string; lessonId?: string; objectiveId
     citations.add(`objective ${obj.id}`);
   }
   if (q) {
-    const picked = args.selected?.length ? args.selected.join(", ") : "nothing";
+    // The app shows choices in a shuffled order, so the tutor gets their text, never their letters.
+    const pickedTexts = q.choices.filter((c) => args.selected?.includes(c.id)).map((c) => `"${c.text}"`);
+    const picked = pickedTexts.length ? pickedTexts.join("; ") : "nothing";
     parts.push(
       `[Question ${q.id}] ${q.stem}\n${q.exhibit ? "Exhibit:\n" + q.exhibit + "\n" : ""}` +
-        q.choices.map((c) => `${c.id}) ${c.text} -- ${q.correct.includes(c.id) ? "CORRECT" : "incorrect"}: ${c.rationale}`).join("\n") +
+        q.choices.map((c) => `- ${c.text} -- ${q.correct.includes(c.id) ? "CORRECT" : "incorrect"}: ${c.rationale}`).join("\n") +
         `\nLearner selected: ${picked}\nExplanation: ${q.explanation}`,
     );
     citations.add(`question ${q.id}`);
