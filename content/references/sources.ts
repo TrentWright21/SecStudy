@@ -158,6 +158,22 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nist-fips-186-5",
+    title: "NIST FIPS 186-5, Digital Signature Standard (DSS)",
+    url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-63b-4",
+    title: "NIST SP 800-63B-4, Authentication and Authenticator Management",
+    url: "https://pages.nist.gov/800-63-4/sp800-63b.html",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));

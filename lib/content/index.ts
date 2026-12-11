@@ -17,14 +17,17 @@ import { FLASHCARDS_1_2 } from "@/content/flashcards/fc-1-2";
 import { LES_1_3_ENCRYPTION } from "@/content/lessons/les-1-3-encryption";
 import { QUESTIONS_1_3_ENCRYPTION } from "@/content/questions/q-1-3-encryption";
 import { FLASHCARDS_1_3_ENCRYPTION } from "@/content/flashcards/fc-1-3-encryption";
+import { LES_1_3_HASHING_SIGNATURES } from "@/content/lessons/les-1-3-hashing-signatures";
+import { QUESTIONS_1_3_HASHING } from "@/content/questions/q-1-3-hashing";
+import { FLASHCARDS_1_3_HASHING } from "@/content/flashcards/fc-1-3-hashing";
 import { SOURCES } from "@/content/references/sources";
 import type { Flashcard, Lesson, Objective, Question } from "./schemas";
 
 export const BLUEPRINT = SY0_801;
 export const CURRICULUM = CURRICULUM_SY0_801;
-export const LESSONS: Lesson[] = [LES_1_1_CIA_AAA, LES_1_1_CONTROLS, LES_1_2_CHANGE_MANAGEMENT, LES_1_3_ENCRYPTION];
-export const QUESTIONS: Question[] = [...QUESTIONS_1_1, ...QUESTIONS_1_1_CONTROLS, ...QUESTIONS_1_2, ...QUESTIONS_1_3_ENCRYPTION, ...DIAGNOSTIC_QUESTIONS];
-export const FLASHCARDS: Flashcard[] = [...FLASHCARDS_1_1, ...FLASHCARDS_1_1_CONTROLS, ...FLASHCARDS_1_2, ...FLASHCARDS_1_3_ENCRYPTION];
+export const LESSONS: Lesson[] = [LES_1_1_CIA_AAA, LES_1_1_CONTROLS, LES_1_2_CHANGE_MANAGEMENT, LES_1_3_ENCRYPTION, LES_1_3_HASHING_SIGNATURES];
+export const QUESTIONS: Question[] = [...QUESTIONS_1_1, ...QUESTIONS_1_1_CONTROLS, ...QUESTIONS_1_2, ...QUESTIONS_1_3_ENCRYPTION, ...QUESTIONS_1_3_HASHING, ...DIAGNOSTIC_QUESTIONS];
+export const FLASHCARDS: Flashcard[] = [...FLASHCARDS_1_1, ...FLASHCARDS_1_1_CONTROLS, ...FLASHCARDS_1_2, ...FLASHCARDS_1_3_ENCRYPTION, ...FLASHCARDS_1_3_HASHING];
 export { SOURCES };
 
 export const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]));

@@ -6,6 +6,7 @@ import { AaaFlow } from "./aaa-flow";
 import { ControlGrid } from "./control-grid";
 import { ChangeSequence } from "./exercises";
 import { EncryptionDemo } from "./encryption-demo";
+import { HashSignatureDemo } from "./hash-signature-demo";
 
 /** Maps lesson `visuals[].component` names to interactive components. */
 export const DIAGRAMS: Record<DiagramName, ComponentType> = {
@@ -14,6 +15,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   ControlGrid,
   ChangeSequence,
   EncryptionDemo,
+  HashSignatureDemo,
 };
 
 export function Diagram({ name }: { name: string }) {
