@@ -11,14 +11,17 @@ import { QUESTIONS_1_1_CONTROLS } from "@/content/questions/q-1-1-controls";
 import { DIAGNOSTIC_QUESTIONS } from "@/content/questions/diagnostic";
 import { FLASHCARDS_1_1 } from "@/content/flashcards/fc-1-1";
 import { FLASHCARDS_1_1_CONTROLS } from "@/content/flashcards/fc-1-1-controls";
+import { LES_1_2_CHANGE_MANAGEMENT } from "@/content/lessons/les-1-2-change-management";
+import { QUESTIONS_1_2 } from "@/content/questions/q-1-2";
+import { FLASHCARDS_1_2 } from "@/content/flashcards/fc-1-2";
 import { SOURCES } from "@/content/references/sources";
 import type { Flashcard, Lesson, Objective, Question } from "./schemas";
 
 export const BLUEPRINT = SY0_801;
 export const CURRICULUM = CURRICULUM_SY0_801;
-export const LESSONS: Lesson[] = [LES_1_1_CIA_AAA, LES_1_1_CONTROLS];
-export const QUESTIONS: Question[] = [...QUESTIONS_1_1, ...QUESTIONS_1_1_CONTROLS, ...DIAGNOSTIC_QUESTIONS];
-export const FLASHCARDS: Flashcard[] = [...FLASHCARDS_1_1, ...FLASHCARDS_1_1_CONTROLS];
+export const LESSONS: Lesson[] = [LES_1_1_CIA_AAA, LES_1_1_CONTROLS, LES_1_2_CHANGE_MANAGEMENT];
+export const QUESTIONS: Question[] = [...QUESTIONS_1_1, ...QUESTIONS_1_1_CONTROLS, ...QUESTIONS_1_2, ...DIAGNOSTIC_QUESTIONS];
+export const FLASHCARDS: Flashcard[] = [...FLASHCARDS_1_1, ...FLASHCARDS_1_1_CONTROLS, ...FLASHCARDS_1_2];
 export { SOURCES };
 
 export const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]));

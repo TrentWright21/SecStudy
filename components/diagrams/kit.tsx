@@ -1,0 +1,244 @@
+"use client";
+/**
+ * Reusable, data-driven interactive exercises. Lesson-specific visuals in
+ * exercises.tsx feed them content; each still teaches one named skill.
+ */
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
+import { Button, cn } from "@/components/ui";
+
+// ------------------------------------------------------------------ Sorter
+
+export interface SorterItem {
+  text: string;
+  /** Index into buckets. */
+  answer: number;
+  why: string;
+}
+
+/** Assign each item to one bucket, with feedback after every choice. */
+export function Sorter({ buckets, items, prompt, target = 80 }: { buckets: string[]; items: SorterItem[]; prompt: string; target?: number }) {
+  const [i, setI] = useState(0);
+  const [pick, setPick] = useState<number | null>(null);
+  const [score, setScore] = useState({ right: 0, total: 0 });
+  const done = i >= items.length;
+  const item = items[i];
+
+  const choose = (b: number) => {
+    if (pick !== null) return;
+    setPick(b);
+    setScore((s) => ({ right: s.right + (b === item.answer ? 1 : 0), total: s.total + 1 }));
+  };
+  const restart = () => {
+    setI(0);
+    setPick(null);
+    setScore({ right: 0, total: 0 });
+  };
+
+  if (done) return <Score score={score} target={target} onRestart={restart} />;
+
+  return (
+    <div className="space-y-4">
+      <Progress i={i} n={items.length} score={score} />
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{prompt}</p>
+      <p className="rounded-lg bg-surface-2 p-4 text-sm font-medium">{item.text}</p>
+      <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={prompt}>
+        {buckets.map((b, k) => {
+          const state = pick === null ? null : k === item.answer ? true : pick === k ? false : null;
+          return (
+            <button
+              key={b}
+              role="radio"
+              aria-checked={pick === k}
+              disabled={pick !== null}
+              onClick={() => choose(k)}
+              className={cn(
+                "rounded-md border px-3 py-2 text-left text-sm transition-colors",
+                state === true && "border-success/60 bg-success/15",
+                state === false && "border-danger/60 bg-danger/10",
+                state === null && "border-border hover:bg-surface-2 disabled:opacity-70",
+              )}
+            >
+              {b}
+            </button>
+          );
+        })}
+      </div>
+      {pick !== null && (
+        <div className="space-y-3">
+          <Feedback ok={pick === item.answer} title={buckets[item.answer]} why={item.why} />
+          <Button
+            onClick={() => {
+              setI((x) => x + 1);
+              setPick(null);
+            }}
+          >
+            {i + 1 === items.length ? "See score" : "Next"}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ Sequencer
+
+export interface SequenceStep {
+  text: string;
+  why: string;
+}
+
+function shuffled(n: number): number[] {
+  // Deterministic rotation-and-swap so the start order is never already correct.
+  const a = Array.from({ length: n }, (_, k) => k);
+  const out = a.map((_, k) => a[(k * 3 + 1) % n]);
+  return new Set(out).size === n ? out : a.reverse();
+}
+
+/** Put steps in the correct order using up/down buttons (keyboard-accessible). */
+export function Sequencer({ steps, prompt }: { steps: SequenceStep[]; prompt: string }) {
+  const [order, setOrder] = useState<number[]>(() => shuffled(steps.length));
+  const [checked, setChecked] = useState(false);
+  const move = (pos: number, d: -1 | 1) => {
+    const j = pos + d;
+    if (j < 0 || j >= order.length) return;
+    const next = [...order];
+    [next[pos], next[j]] = [next[j], next[pos]];
+    setOrder(next);
+    setChecked(false);
+  };
+  const right = order.filter((s, pos) => s === pos).length;
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{prompt}</p>
+      <ol className="space-y-2">
+        {order.map((s, pos) => {
+          const ok = checked ? s === pos : null;
+          return (
+            <li
+              key={s}
+              className={cn(
+                "flex items-start gap-2 rounded-lg border p-2.5 text-sm",
+                ok === true && "border-success/60 bg-success/10",
+                ok === false && "border-danger/50 bg-danger/5",
+                ok === null && "border-border",
+              )}
+            >
+              <span className="mt-0.5 w-5 shrink-0 text-center font-mono text-xs text-muted">{pos + 1}</span>
+              <div className="min-w-0 flex-1">
+                <p>{steps[s].text}</p>
+                {checked && ok && <p className="mt-1 text-xs text-muted">{steps[s].why}</p>}
+              </div>
+              <div className="flex shrink-0 flex-col">
+                <button aria-label={`Move "${steps[s].text}" up`} onClick={() => move(pos, -1)} disabled={pos === 0} className="rounded p-0.5 text-muted hover:text-text disabled:opacity-30">
+                  <ArrowUp className="h-4 w-4" />
+                </button>
+                <button aria-label={`Move "${steps[s].text}" down`} onClick={() => move(pos, 1)} disabled={pos === order.length - 1} className="rounded p-0.5 text-muted hover:text-text disabled:opacity-30">
+                  <ArrowDown className="h-4 w-4" />
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={() => setChecked(true)}>Check order</Button>
+        <Button variant="ghost" onClick={() => { setOrder(shuffled(steps.length)); setChecked(false); }}>
+          <RotateCcw className="h-4 w-4" /> Reset
+        </Button>
+        {checked && (
+          <span role="status" className={cn("text-sm", right === steps.length ? "text-success" : "text-muted")}>
+            {right === steps.length ? "All steps in the right order." : `${right} of ${steps.length} in the right position. Green steps are placed correctly; keep moving the others.`}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ Stepper
+
+export interface Step {
+  title: string;
+  body: string;
+  /** Optional short label shown in the lane diagram, e.g. "Client -> Server". */
+  lane?: string;
+}
+
+/** Step through a process one stage at a time. */
+export function Stepper({ steps }: { steps: Step[] }) {
+  const [i, setI] = useState(0);
+  const s = steps[i];
+  return (
+    <div className="space-y-4">
+      <ol className="flex flex-wrap gap-1.5" aria-label="Steps">
+        {steps.map((st, k) => (
+          <li key={st.title}>
+            <button
+              onClick={() => setI(k)}
+              aria-current={k === i ? "step" : undefined}
+              className={cn("rounded-md border px-2 py-1 text-xs", k === i ? "border-accent bg-accent/15 text-text" : k < i ? "border-border text-text" : "border-border text-muted")}
+            >
+              {k + 1}. {st.title}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div className="rounded-lg border border-border p-4" aria-live="polite">
+        {s.lane && <p className="mb-1 font-mono text-xs text-accent">{s.lane}</p>}
+        <p className="font-medium">{s.title}</p>
+        <p className="mt-1 text-sm text-muted">{s.body}</p>
+      </div>
+      <div className="flex gap-2">
+        <Button variant="secondary" size="sm" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0}>
+          <ChevronLeft className="h-4 w-4" /> Back
+        </Button>
+        <Button size="sm" onClick={() => setI((x) => Math.min(steps.length - 1, x + 1))} disabled={i === steps.length - 1}>
+          Next <ChevronRight className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ shared bits
+
+function Progress({ i, n, score }: { i: number; n: number; score: { right: number; total: number } }) {
+  return (
+    <div className="flex items-center justify-between text-xs text-muted">
+      <span>
+        {i + 1} of {n}
+      </span>
+      <span>
+        Score {score.right}/{score.total}
+      </span>
+    </div>
+  );
+}
+
+export function Feedback({ ok, title, why }: { ok: boolean; title: string; why: string }) {
+  return (
+    <p className="flex items-start gap-2 text-sm" role="status">
+      {ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden /> : <X className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden />}
+      <span>
+        <b>{title}.</b> {why}
+      </span>
+    </p>
+  );
+}
+
+function Score({ score, target, onRestart }: { score: { right: number; total: number }; target: number; onRestart: () => void }) {
+  const pct = Math.round((score.right / Math.max(1, score.total)) * 100);
+  return (
+    <div className="rounded-lg border border-border p-6 text-center" role="status">
+      <p className="text-lg font-semibold">
+        {score.right} of {score.total} correct ({pct}%)
+      </p>
+      <p className="mt-1 text-sm text-muted">{pct >= target ? `You met the ${target}% target.` : `The target is ${target}%. Review the lesson and try again.`}</p>
+      <Button variant="secondary" className="mt-4" onClick={onRestart}>
+        <RotateCcw className="h-4 w-4" /> Start over
+      </Button>
+    </div>
+  );
+}

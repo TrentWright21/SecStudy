@@ -4,12 +4,14 @@ import type { DiagramName } from "./names";
 import { CiaTriadClassifier } from "./cia-triad-classifier";
 import { AaaFlow } from "./aaa-flow";
 import { ControlGrid } from "./control-grid";
+import { ChangeSequence } from "./exercises";
 
 /** Maps lesson `visuals[].component` names to interactive components. */
 export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   CiaTriadClassifier,
   AaaFlow,
   ControlGrid,
+  ChangeSequence,
 };
 
 export function Diagram({ name }: { name: string }) {
