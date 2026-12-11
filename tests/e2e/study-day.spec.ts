@@ -226,3 +226,25 @@ test("Day 36 priority lab scores ten findings against the model and explains eac
   await expect(page.getByTestId("finding-files")).toContainText("compensating control -2 = 7 points.");
   await expect(page.getByText("Fix order with context")).toBeVisible();
 });
+
+test("Day 37 SIEM lab: threshold and exclusion change true positives, false positives and misses", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-4-4-monitoring");
+  const score = page.getByTestId("siem-score");
+  // Default threshold of 3: both attacks, plus a forgetful user and a broken service account.
+  await expect(score).toHaveText("Alerts: 4. True positives: 2. False positives: 2. Missed attacks: 0.");
+  const threshold = page.getByRole("radiogroup", { name: "Failed sign-in threshold" });
+  await threshold.getByRole("radio", { name: "25" }).click();
+  await expect(score).toHaveText("Alerts: 0. True positives: 0. False positives: 0. Missed attacks: 2.");
+  await expect(page.getByText(/Too quiet/)).toBeVisible();
+  await threshold.getByRole("radio", { name: "5", exact: true }).click();
+  await expect(score).toHaveText("Alerts: 3. True positives: 2. False positives: 1. Missed attacks: 0.");
+  await page.getByRole("checkbox", { name: /Exclude svc-backup/ }).check();
+  await expect(score).toHaveText("Alerts: 2. True positives: 2. False positives: 0. Missed attacks: 0.");
+  await expect(page.getByText("Tuned: both attacks alert, and nothing else does.")).toBeVisible();
+  await expect(page.getByText(/src=203\.0\.113\.77 failures=12 accounts=12 success_after=yes/)).toBeVisible();
+
+  // Part 2: the spray that succeeded comes first.
+  await page.getByRole("radiogroup", { name: "Alert to investigate first" }).getByRole("radio", { name: /198\.51\.100\.23/ }).click();
+  await expect(page.getByText("The spray that ended in a success.", { exact: true })).toBeVisible();
+});

@@ -4,7 +4,7 @@ _Last updated: 2026-12-11._ Keep this file current: it is how work resumes in a 
 
 ## Summary
 
-Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete**: Days 4-10 have full lessons with interactive exercises, and objectives 1.1, 1.2 and 1.3 are all "authored". Day 11 (Domain 1 review) works: a balanced cumulative quiz and a remediation set aimed at the weakest objective. **Domain 2 is complete**: Days 12-21 are written and all six objectives (2.1-2.6) are authored; Day 22 is the Domain 2 review day. **Domain 3 is complete**: Days 23-30 are written and all four objectives (3.1-3.4) are authored; Day 31 is the Domain 3 review day. That is 13 of 27 objectives, covering 59% of the exam by domain weight (16 + 24 + 19). The 50-question diagnostic (days 1-2) works. **Domain 4 is in progress**: Days 32-36 are written; objectives 4.1, 4.2 and 4.3 are authored (16 of 27 objectives in all). Day 3 and Days 37-60 have their plans, timing and objectives, but no lessons yet; the app says so instead of showing filler. Next: Day 37 (`les-4-4-monitoring`).
+Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete**: Days 4-10 have full lessons with interactive exercises, and objectives 1.1, 1.2 and 1.3 are all "authored". Day 11 (Domain 1 review) works: a balanced cumulative quiz and a remediation set aimed at the weakest objective. **Domain 2 is complete**: Days 12-21 are written and all six objectives (2.1-2.6) are authored; Day 22 is the Domain 2 review day. **Domain 3 is complete**: Days 23-30 are written and all four objectives (3.1-3.4) are authored; Day 31 is the Domain 3 review day. That is 13 of 27 objectives, covering 59% of the exam by domain weight (16 + 24 + 19). The 50-question diagnostic (days 1-2) works. **Domain 4 is in progress**: Days 32-37 are written; objectives 4.1 to 4.4 are authored (17 of 27 objectives in all). Day 3 and Days 38-60 have their plans, timing and objectives, but no lessons yet; the app says so instead of showing filler. Next: Day 38 (`les-4-5-federation-sso`).
 
 ## Verified checks (run 2026-12-11, Linux, Node 22)
 
@@ -12,10 +12,10 @@ Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete
 |---|---|
 | `npm run lint` | Clean, 0 problems |
 | `npm run typecheck` | Clean |
-| `npm test` | 14 files, 89 tests passed (after Day 36) |
-| `npm run build` | Succeeded (Next.js 16.5.1, Turbopack), rerun after Day 36 |
-| `npm run test:e2e` | 7 tests passed after Day 36 (new: Day 35 scan review lab with shuffled answer choices, Day 36 priority lab; earlier: Day 4 session, export, Day 5 control grid, Day 19 log hunt and Day 13 CVSS builder, Day 29 DR budget lab, Day 30 metrics calculator and Day 28 data transformer), using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
-| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 30 lessons, 410 questions (360 practice/lesson-check, 50 diagnostic), 450 flashcards (after Day 36). Warnings list the lessons not written yet |
+| `npm test` | 15 files, 94 tests passed (after Day 37) |
+| `npm run build` | Succeeded (Next.js 16.5.1, Turbopack), rerun after Day 37 |
+| `npm run test:e2e` | 8 tests passed after Day 37 (Domain 4: Day 35 scan review lab with shuffled answer choices, Day 36 priority lab, Day 37 SIEM rule tuning; earlier: Day 4 session, export, Day 5 control grid, Day 19 log hunt and Day 13 CVSS builder, Day 29 DR budget lab, Day 30 metrics calculator and Day 28 data transformer), using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
+| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 31 lessons, 422 questions (372 practice/lesson-check, 50 diagnostic), 465 flashcards (after Day 37). Warnings list the lessons not written yet |
 
 Not yet run on Windows. The commands are cross-platform (no shell-specific scripts).
 
@@ -28,7 +28,7 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - **Day 4 lesson** (status "authored"): overview, foundation, technical sections with deep dives, two interactive diagrams (CIA classifier, AAA flow), real-world scenario (fictional company), exam focus, confusions, terminology, memory aids, 6 knowledge checks, summary, verified sources.
 - **Diagnostic**: 50 original questions across all 27 objectives (8 multiple-response, 7 with exhibits), exam mode, weighted lightly in mastery.
 - **Flashcards**: FSRS scheduling (ts-fsrs), keyboard shortcuts, due/difficult/bookmarked queues, browse and add.
-- **Question bank**: filters (domain, objective, difficulty, unanswered, missed), feedback or no-feedback mode, partial credit for multiple response. 360 practice/lesson-check questions exist so far (domains 1 to 3 and Days 32-36 of domain 4). Answer choices are shown in a shuffled order that changes on each new attempt (`lib/scoring/choice-order.ts`); the content files usually list the correct choice first, so nothing may render choices in file order.
+- **Question bank**: filters (domain, objective, difficulty, unanswered, missed), feedback or no-feedback mode, partial credit for multiple response. 372 practice/lesson-check questions exist so far (domains 1 to 3 and Days 32-37 of domain 4). Answer choices are shown in a shuffled order that changes on each new attempt (`lib/scoring/choice-order.ts`); the content files usually list the correct choice first, so nothing may render choices in file order.
 - **Objectives page**: coverage matrix with content counts and mastery with reasons.
 - **Weak areas, readiness, analytics**: computed from your answers and reviews only. Readiness shows benchmark checks, never a pass probability or scaled score.
 - **Notes**: create, edit, delete, tags, search, Markdown preview and export.
@@ -67,13 +67,14 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - **Day 34** DLP and content filtering, application and repository security, SPF, DKIM, DMARC and BIMI (4.1.e-f); email authentication tracer (`lib/email/auth.ts`, unit-tested; simplifications are listed in the file header).
 - **Day 35** asset management life cycle (4.2.a) and vulnerability identification: scanning, IPAM, CSPM, source code review (4.3.a); scan review lab that reconciles a scan with the inventory (`lib/vuln/reconcile.ts`, unit-tested) and triages seven findings.
 - **Day 36** severity assessment (CVSS, KEV, EPSS, SSVC), penetration test report review, remediation and risk responses, verification, internal reporting, bug bounties and responsible disclosure (4.3.b-c); a lab that prioritizes ten findings against a points model (`lib/vuln/prioritize.ts`, unit-tested) and a reporting sorter.
-- Each of Days 32-36 has 12 questions and 15 flashcards, with sources and what was read of each in SOURCES.md.
+- **Day 37** monitoring activities, SIEM, agents, benchmarks, syslog, SNMP, NetFlow, SCAP, port mirroring and dashboards (4.4.a-c); a SIEM lab that tunes a failed sign-in rule on synthetic events (`lib/siem/failed-logins.ts`, unit-tested), asks which alert to investigate first and matches tools to questions.
+- Each of Days 32-37 has 12 questions and 15 flashcards, with sources and what was read of each in SOURCES.md.
 - **Saving**: the IndexedDB adapter issues its writes in one tick and commits at once, so a study day finished just before the tab reloads or closes is kept. The Day 4 end-to-end test reloads immediately after finishing and checks this.
 - **Review days** (11, and later domain reviews): the check block is a 12-question cumulative quiz split evenly across the review objectives, missed questions first; the remediation block serves 8 questions from the objective with the lowest mastery score (no evidence counts as weakest). Selection is frozen when the block opens.
 
 ## Not built yet (shown honestly in the app)
 
-- Lessons for the rest of Domain 4 and Domain 5 (Days 37-55, about 16 lessons) and Day 3, with their questions/flashcards. The flashcard target (300-400) is passed at 450; practice questions stand at 360 of the 500+ target.
+- Lessons for the rest of Domain 4 and Domain 5 (Days 38-55, about 15 lessons) and Day 3, with their questions/flashcards. The flashcard target (300-400) is passed at 465; practice questions stand at 372 of the 500+ target.
 - Labs (30+), PBQs (40+), mock exams (5+ from a reserved pool). Session blocks of these kinds show "not built yet" with a manual "Mark block done".
 - Supabase cloud sync and auth; persistent rate limiting; AI usage dashboard.
 - Custom flashcards and cards from missed questions.
@@ -87,6 +88,7 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - Day 29's lab costs and recovery times are illustrative teaching numbers, labeled as such in the app.
 - Day 35 teaches credentialed vs non-credentialed scans, SAST/DAST and the certificate of destruction as general exam knowledge; the sources read (SP 800-115, SP 800-218) cover the ideas but not those exact terms, and SOURCES.md says so. The IPAM description comes from one vendor's documentation.
 - Day 36's prioritization points model is a teaching aid invented for the lab, and the app says so; it is not CVSS, SSVC or any standard. What makes a good penetration test report is taught as general knowledge: the reporting sections of SP 800-115 could not be read.
+- Day 37: port mirroring, dashboards, network management systems and orchestration are taught as general knowledge without a source read for them; NetFlow is described through the IPFIX standard (RFC 7011), since NetFlow itself is a vendor protocol.
 - The AI tutor is given answer choices by text, not letter, because choices are shuffled on screen. This has not been tested against a live provider.
 - In-memory AI rate limiting is only correct for a single local dev server.
 
@@ -94,7 +96,7 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 
 1. Code is on GitHub at TrentWright21/SecStudy (`main`).
 2. Run the app on Windows and confirm `npm install`, `npm run dev` and `npm test`.
-3. Phase 4: write lessons in curriculum order, continuing with Domain 4 (Day 37, `les-4-4-monitoring`). Day 3 (networking refresher) needs a schema change first: lessons and questions currently require an exam objective, and the refresher maps to none, each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
+3. Phase 4: write lessons in curriculum order, continuing with Domain 4 (Day 38, `les-4-5-federation-sso`). Day 3 (networking refresher) needs a schema change first: lessons and questions currently require an exam objective, and the refresher maps to none, each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
 4. Phase 5: mock exam engine and reserved pool, then PBQ engine.
 5. Phase 6/7: Supabase auth and sync before any deployment with AI.
 
@@ -116,4 +118,5 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - `1e0deb8` Domain 3 complete: e2e test and status
 - `c7d982e` Day 32 · `8aeb9db` Day 33 · `4456d43` Day 34
 - `7c32daf` Shuffled answer choices and durable final save · `c72bf2e` Day 35
-- Day 36 (see `git log` for the hash)
+- `a1bcfed` Day 36
+- Day 37 (see `git log` for the hash)

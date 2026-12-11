@@ -25,6 +25,7 @@ import { FirewallRulesLab } from "./firewall-rules-lab";
 import { EmailAuthTracer } from "./email-auth-tracer";
 import { ScanReviewLab } from "./scan-review-lab";
 import { PriorityLab } from "./priority-lab";
+import { SiemAlertLab } from "./siem-alert-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -62,6 +63,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   EmailAuthTracer,
   ScanReviewLab,
   PriorityLab,
+  SiemAlertLab,
 };
 
 export function Diagram({ name }: { name: string }) {
