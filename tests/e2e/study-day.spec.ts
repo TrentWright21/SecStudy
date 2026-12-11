@@ -107,3 +107,24 @@ test("Day 5 lesson renders and the control grid gives feedback", async ({ page }
   await expect(page.getByText("Technical / Preventive.")).toBeVisible();
   await expect(page.getByText("Score 1/1")).toBeVisible();
 });
+
+test("Day 19 log hunt and Day 13 CVSS builder work", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-2-5-malware-iocs");
+  await expect(page.getByRole("heading", { name: /Malware and indicators of compromise/ }).first()).toBeVisible();
+  const check = page.getByRole("button", { name: "Check my review" });
+  await expect(check).toBeDisabled();
+  await page.getByRole("button", { name: /security log cleared/ }).click();
+  await page.getByRole("button", { name: /defender scan complete/ }).click();
+  await check.click();
+  await expect(page.getByText(/^1 of 10 found, 1 line flagged that is fine/)).toBeVisible();
+  await expect(page.getByText("Log cleared", { exact: true })).toBeVisible();
+
+  await page.goto("/modules/les-2-1-threat-intel-cvss");
+  await page.getByRole("radiogroup", { name: "Confidentiality" }).getByRole("radio", { name: "High" }).click();
+  await page.getByRole("radiogroup", { name: "Integrity" }).getByRole("radio", { name: "High" }).click();
+  await page.getByRole("radiogroup", { name: "Availability" }).getByRole("radio", { name: "High" }).click();
+  const result = page.locator('[aria-live="polite"]').filter({ hasText: "Base score" });
+  await expect(result.getByText("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H")).toBeVisible();
+  await expect(result.getByText("9.8", { exact: true })).toBeVisible();
+});
