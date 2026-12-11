@@ -16,6 +16,7 @@ import { SharedResponsibility } from "./shared-responsibility";
 import { ArchitecturePicker } from "./architecture-picker";
 import { SegmentationLab } from "./segmentation-lab";
 import { ZeroTrustSimulator } from "./zero-trust-simulator";
+import { DataLabeler } from "./data-labeler";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -44,6 +45,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   ArchitecturePicker,
   SegmentationLab,
   ZeroTrustSimulator,
+  DataLabeler,
 };
 
 export function Diagram({ name }: { name: string }) {

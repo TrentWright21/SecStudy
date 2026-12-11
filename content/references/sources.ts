@@ -534,6 +534,30 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "ms-gmsa-overview",
+    title: "Microsoft Learn: Group Managed Service Accounts overview",
+    url: "https://learn.microsoft.com/windows-server/security/group-managed-service-accounts/group-managed-service-accounts-overview",
+    publisher: "Microsoft",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "ms-gmsa-secure",
+    title: "Microsoft Learn: Secure group managed service accounts",
+    url: "https://learn.microsoft.com/en-us/entra/architecture/service-accounts-group-managed",
+    publisher: "Microsoft",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "eo-13526",
+    title: "Executive Order 13526, Classified National Security Information (December 29, 2009)",
+    url: "https://www.archives.gov/isoo/policy-documents/cnsi-eo.html",
+    publisher: "U.S. National Archives (ISOO)",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
