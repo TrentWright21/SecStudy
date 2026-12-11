@@ -13,6 +13,7 @@ import { EndpointLogHunt } from "./endpoint-log-hunt";
 import { PacketCaptureLab } from "./packet-capture-lab";
 import { AuthFailureLab } from "./auth-failure-lab";
 import { SharedResponsibility } from "./shared-responsibility";
+import { ArchitecturePicker } from "./architecture-picker";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -38,6 +39,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   PacketCaptureLab,
   AuthFailureLab,
   SharedResponsibility,
+  ArchitecturePicker,
 };
 
 export function Diagram({ name }: { name: string }) {

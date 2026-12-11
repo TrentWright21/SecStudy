@@ -494,6 +494,14 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nist-sp800-204",
+    title: "NIST SP 800-204, Security Strategies for Microservices-based Application Systems",
+    url: "https://csrc.nist.gov/pubs/sp/800/204/final",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
