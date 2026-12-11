@@ -358,6 +358,30 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nist-ai-100-2e2025",
+    title: "NIST AI 100-2 E2025, Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+    url: "https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-2e2025.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-glossary-prompt-injection",
+    title: "NIST CSRC Glossary: prompt injection",
+    url: "https://csrc.nist.gov/glossary/term/prompt_injection",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-ai-rmf",
+    title: "NIST AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    url: "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
