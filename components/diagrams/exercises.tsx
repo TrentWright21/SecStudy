@@ -65,3 +65,38 @@ export function TlsHandshake() {
     </div>
   );
 }
+
+export function ThreatActorProfiler() {
+  return (
+    <div className="space-y-8">
+      <Sorter
+        prompt="Which threat actor is most likely?"
+        buckets={["Unskilled attacker", "Hacktivist", "Organized crime", "State-sponsored", "Competitor", "Malicious insider", "Accidental insider"]}
+        items={[
+          { text: "A ransomware group encrypts a fictional clinic's servers, runs a payment portal with live chat support, and threatens to publish patient data in 72 hours.", answer: 2, why: "A businesslike operation demanding payment is organized crime with a financial and extortion motive." },
+          { text: "A power grid operator finds custom malware that has quietly mapped its control network for two years. No data is sold and nothing is demanded.", answer: 3, why: "Custom tooling, long-term stealth and no financial demand point to a well-resourced state-sponsored actor pursuing espionage or pre-positioning." },
+          { text: "A school's website is flooded using a free DDoS tool found in a video tutorial. The attacker brags about it in a chat channel.", answer: 0, why: "Borrowed tools, low skill and bragging fit an unskilled attacker seeking notoriety." },
+          { text: "A fictional mining company's homepage is replaced with a protest message about deforestation, and internal emails are posted online.", answer: 1, why: "Defacement plus leaks to promote a cause is classic hacktivism with an ideological motive." },
+          { text: "Days after a rival's sales director joins from a fictional engineering firm, the rival submits a bid with that firm's exact pricing model.", answer: 4, why: "The aim is business advantage through stolen intellectual property: a competitor." },
+          { text: "A database administrator who was just denied a raise deletes production backups before resigning.", answer: 5, why: "Authorized access used deliberately to cause harm, driven by revenge: a malicious insider." },
+          { text: "An analyst shares a spreadsheet of customer records using a public link so a colleague can open it on their phone.", answer: 6, why: "No intent to harm, but carelessness exposes data: an accidental (unintentional) insider." },
+          { text: "A former contractor's VPN account, never disabled, is used to copy design files at 3 a.m.", answer: 5, why: "The contractor had authorized access; misusing access that should have been removed is still an insider threat (and an offboarding failure)." },
+        ]}
+      />
+      <Sorter
+        prompt="What is the most likely motivation?"
+        buckets={["Financial", "Extortion", "Espionage", "Ideological", "Revenge", "Notoriety", "Fear/chaos", "General curiosity"]}
+        items={[
+          { text: "Stolen card numbers from an online store appear for sale on a criminal marketplace.", answer: 0, why: "Selling data is direct financial gain; nobody was threatened." },
+          { text: "An attacker emails a company: pay or we release your board minutes to the press.", answer: 1, why: "Forcing payment by threatening harm is extortion." },
+          { text: "A government-linked group reads a foreign ministry's diplomatic cables for months without being detected.", answer: 2, why: "Covert, long-term intelligence gathering is espionage." },
+          { text: "A group attacks a fictional fur retailer because it opposes animal products, and publishes its customer list.", answer: 3, why: "Acting on a belief about a cause is ideological motivation." },
+          { text: "A fired help-desk worker uses an old admin password to lock every manager out of email.", answer: 4, why: "Harming the employer after a grievance is revenge." },
+          { text: "A teenager defaces a well-known site and posts screenshots with their handle to gain followers.", answer: 5, why: "Seeking fame and bragging rights is notoriety." },
+          { text: "Attackers disable a city's emergency alert system and send false missile warnings to residents.", answer: 6, why: "Causing public panic and disorder is fear/chaos." },
+          { text: "A student runs a scanner against their university's network just to see what it finds, then stops.", answer: 7, why: "Exploring without a goal of gain or harm is general curiosity (still unauthorized)." },
+        ]}
+      />
+    </div>
+  );
+}

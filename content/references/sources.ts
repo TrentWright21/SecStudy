@@ -174,6 +174,30 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "cisa-insider-threats",
+    title: "CISA: Defining Insider Threats",
+    url: "https://www.cisa.gov/defining-insider-threats",
+    publisher: "CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-glossary-threat-source",
+    title: "NIST CSRC Glossary: threat source",
+    url: "https://csrc.nist.gov/glossary/term/threat_source",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-30r1",
+    title: "NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments",
+    url: "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
