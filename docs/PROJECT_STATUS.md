@@ -4,7 +4,7 @@ _Last updated: 2026-12-11._ Keep this file current: it is how work resumes in a 
 
 ## Summary
 
-Phases 1-3 are done and Phase 4 (lessons) has started. The app runs end to end for **Day 4 (CIA, AAA, non-repudiation)**, **Day 5 (control categories and types, defense in depth, least privilege, Zero Trust principles)** and the **50-question diagnostic** (days 1-2). Objective 1.1 is now fully covered (status "authored"). Every other day has its plan, timing and objectives, but its lesson is not written yet; the app says so instead of showing filler.
+Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete**: Days 4-10 have full lessons with interactive exercises, and objectives 1.1, 1.2 and 1.3 are all "authored". Day 11 (Domain 1 review) works: a balanced cumulative quiz and a remediation set aimed at the weakest objective. The 50-question diagnostic (days 1-2) works. Day 3 and Days 12-60 have their plans, timing and objectives, but no lessons yet; the app says so instead of showing filler. Next: Domain 2 from Day 12.
 
 ## Verified checks (run 2026-12-11, Linux, Node 22)
 
@@ -12,10 +12,10 @@ Phases 1-3 are done and Phase 4 (lessons) has started. The app runs end to end f
 |---|---|
 | `npm run lint` | Clean, 0 problems |
 | `npm run typecheck` | Clean |
-| `npm test` | 6 files, 45 tests passed |
-| `npm run build` | Succeeded (Next.js 16.5.1, Turbopack) |
-| `npm run test:e2e` | 3 tests passed (Day 4 session, export, Day 5 control grid), using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
-| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 2 lessons, 74 questions, 30 flashcards. Warnings list the lessons not written yet |
+| `npm test` | 7 files, 51 tests passed |
+| `npm run build` | Succeeded (Next.js 16.5.1, Turbopack), rerun after Day 11 |
+| `npm run test:e2e` | 3 tests passed after Day 11 (Day 4 session, export, Day 5 control grid), using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
+| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 7 lessons, 134 questions (84 practice/lesson-check, 50 diagnostic), 105 flashcards. Warnings list the lessons not written yet |
 
 Not yet run on Windows. The commands are cross-platform (no shell-specific scripts).
 
@@ -28,7 +28,7 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - **Day 4 lesson** (status "authored"): overview, foundation, technical sections with deep dives, two interactive diagrams (CIA classifier, AAA flow), real-world scenario (fictional company), exam focus, confusions, terminology, memory aids, 6 knowledge checks, summary, verified sources.
 - **Diagnostic**: 50 original questions across all 27 objectives (8 multiple-response, 7 with exhibits), exam mode, weighted lightly in mastery.
 - **Flashcards**: FSRS scheduling (ts-fsrs), keyboard shortcuts, due/difficult/bookmarked queues, browse and add.
-- **Question bank**: filters (domain, objective, difficulty, unanswered, missed), feedback or no-feedback mode, partial credit for multiple response. Only 24 practice/lesson-check questions exist so far (all objective 1.1).
+- **Question bank**: filters (domain, objective, difficulty, unanswered, missed), feedback or no-feedback mode, partial credit for multiple response. 84 practice/lesson-check questions exist so far (all domain 1).
 - **Objectives page**: coverage matrix with content counts and mastery with reasons.
 - **Weak areas, readiness, analytics**: computed from your answers and reviews only. Readiness shows benchmark checks, never a pass probability or scaled score.
 - **Notes**: create, edit, delete, tags, search, Markdown preview and export.
@@ -36,11 +36,18 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - **Acronyms and reference**: built from authored content, labeled as partial.
 - **AI tutor (optional)**: Anthropic, OpenAI and OpenAI-compatible adapters, streaming, modes, grounding in verified content, strict request validation, daily limit, refusal in exam mode. Fails closed in production and on Vercel. Never tested against a live provider (no key was used in this build).
 - **Day 5 lesson** (status "authored"): control categories and types as worded in SY0-801, defense in depth, least privilege (SP 800-53 AC-6), Zero Trust principles (SP 800-207), interactive 12-control category/type grid, 12 questions, 15 flashcards.
+- **Day 6** change management (1.2): approval, impact analysis, backout, maintenance windows, technical implications; ordering exercise.
+- **Day 7** encryption (1.3): symmetric/asymmetric, key exchange, at-rest levels, key management; live in-browser AES-GCM and RSA-OAEP demo (WebCrypto).
+- **Day 8** hashing and signatures (1.3): SHA avalanche demo, salting and key stretching, ECDSA sign/verify demo.
+- **Day 9** PKI and certificates (1.3): CAs, chains, CRL/OCSP, CSR, wildcard/SAN, self-signed; six chain-diagnosis scenarios.
+- **Day 10** TLS 1.3 handshake, crypto tools (TPM, HSM, KMS, secure enclave) and obfuscation (steganography, tokenization, masking); handshake stepper and sorter. The tools/obfuscation term lists are marked inferred from SY0-701.
+- Each of Days 6-10 has 12 questions and 15 flashcards, all citing sources read for this build (NIST FIPS 197, 180-4, 186-5, SP 800-57, SP 800-63B-4, RFC 8446, 5280, 6960; see SOURCES.md).
+- **Review days** (11, and later domain reviews): the check block is a 12-question cumulative quiz split evenly across the review objectives, missed questions first; the remediation block serves 8 questions from the objective with the lowest mastery score (no evidence counts as weakest). Selection is frozen when the block opens.
 
 ## Not built yet (shown honestly in the app)
 
 - Lessons for the remaining days (about 44 lessons) and their questions/flashcards. Targets: 500+ practice questions, 300-400 flashcards.
-- Labs (30+), PBQs (40+), mock exams (5+ from a reserved pool), remediation sets. Session blocks of these kinds show "not built yet" with a manual "Mark block done".
+- Labs (30+), PBQs (40+), mock exams (5+ from a reserved pool). Session blocks of these kinds show "not built yet" with a manual "Mark block done".
 - Supabase cloud sync and auth; persistent rate limiting; AI usage dashboard.
 - Custom flashcards and cards from missed questions.
 
@@ -54,7 +61,7 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 
 1. Code is on GitHub at TrentWright21/SecStudy (`main`).
 2. Run the app on Windows and confirm `npm install`, `npm run dev` and `npm test`.
-3. Phase 4: write lessons in curriculum order: days 6-11 (rest of domain 1), then domain 2. Day 3 (networking refresher) needs a schema change first: lessons and questions currently require an exam objective, and the refresher maps to none, each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
+3. Phase 4: write lessons in curriculum order, starting with Day 12 (2.2 threat actors, `les-2-2-threat-actors`). Day 3 (networking refresher) needs a schema change first: lessons and questions currently require an exam objective, and the refresher maps to none, each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
 4. Phase 5: mock exam engine and reserved pool, then PBQ engine.
 5. Phase 6/7: Supabase auth and sync before any deployment with AI.
 
@@ -63,4 +70,8 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - `1b335d0` Research docs, SY0-801 blueprint, 60-day curriculum, content schemas, engines
 - `da43718` App shell, Day 4 vertical slice, diagnostic, all pages, AI tutor endpoint (fail-closed)
 - `80384e3` Unit and e2e tests, env template, README, docs
-- (this commit) Day 5 lesson: controls, defense in depth, least privilege, Zero Trust; control grid
+- `b75d613` Day 5 lesson: controls, defense in depth, least privilege, Zero Trust; control grid
+- `2d15644` Day 6 change management + reusable exercise kit
+- `0772fa3` Day 7 encryption · `2f37663` Day 8 hashing and signatures · `d8d0e3a` Day 9 PKI
+- `606ec3f` Day 10 TLS, crypto tools, obfuscation
+- `13c6755` Review days: cumulative quiz and remediation sets
