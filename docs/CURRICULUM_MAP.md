@@ -53,7 +53,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 31 | Domain 3 cumulative review | 3.1, 3.2, 3.3, 3.4 | 3.1, 3.2, 3.3, 3.4, 2.5 | 60 | - |
 | 32 | Hardening, segmentation and deception | 4.1.a, 4.1.b | 3.2, 2.5 | 60 | les-4-1-hardening-deception (authored) |
 | 33 | Endpoint and network defenses | 4.1.c, 4.1.d | 3.2, 4.1 | 60 | les-4-1-endpoint-network-defenses (authored) |
-| 34 | Content filtering, application and email security | 4.1.e, 4.1.f | 2.4, 2.3 | 60 | les-4-1-app-email-security (planned) |
+| 34 | Content filtering, application and email security | 4.1.e, 4.1.f | 2.4, 2.3 | 60 | les-4-1-app-email-security (authored) |
 | 35 | Asset management and finding vulnerabilities | 4.2.a, 4.3.a | 2.1, 2.4 | 60 | les-4-2-assets-identification (planned) |
 | 36 | Prioritizing, remediating and reporting vulnerabilities | 4.3.b, 4.3.c | 4.3, 2.1 | 60 | les-4-3-vuln-prioritization (planned) |
 | 37 | Alerting and monitoring | 4.4.a, 4.4.b, 4.4.c | 2.5, 4.1 | 60 | les-4-4-monitoring (planned) |

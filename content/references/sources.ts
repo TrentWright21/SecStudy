@@ -654,6 +654,46 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "rfc-7208",
+    title: "RFC 7208, Sender Policy Framework (SPF) for Authorizing Use of Domains in Email, Version 1",
+    url: "https://www.rfc-editor.org/rfc/rfc7208.txt",
+    publisher: "IETF",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "rfc-6376",
+    title: "RFC 6376, DomainKeys Identified Mail (DKIM) Signatures",
+    url: "https://rfc-editor.org/rfc/rfc6376",
+    publisher: "IETF",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "rfc-9989",
+    title: "RFC 9989, Domain-Based Message Authentication, Reporting, and Conformance (DMARC), May 2026",
+    url: "https://www.rfc-editor.org/rfc/rfc9989.txt",
+    publisher: "IETF",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "bimi-guidance-draft",
+    title: "IETF Internet-Draft: BIMI general guidance (draft-brotman-ietf-bimi-guidance-16, October 2026)",
+    url: "https://www.ietf.org/ietf-ftp/internet-drafts/draft-brotman-ietf-bimi-guidance-16.html",
+    publisher: "IETF (individual Internet-Draft, work in progress)",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "rfc-6265",
+    title: "RFC 6265, HTTP State Management Mechanism",
+    url: "https://www.rfc-editor.org/rfc/rfc6265.txt",
+    publisher: "IETF",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
