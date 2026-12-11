@@ -23,6 +23,7 @@ import { RecoveryTimeline } from "./recovery-timeline";
 import { ServerHardeningLab } from "./server-hardening-lab";
 import { FirewallRulesLab } from "./firewall-rules-lab";
 import { EmailAuthTracer } from "./email-auth-tracer";
+import { ScanReviewLab } from "./scan-review-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -58,6 +59,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   ServerHardeningLab,
   FirewallRulesLab,
   EmailAuthTracer,
+  ScanReviewLab,
 };
 
 export function Diagram({ name }: { name: string }) {

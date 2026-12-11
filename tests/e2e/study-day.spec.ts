@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { choiceOrder } from "../../lib/scoring/choice-order";
 
 async function onboard(page: Page) {
   await page.goto("/");
@@ -169,4 +170,43 @@ test("Domain 3 labs: DR strategy within budget, recovery metrics and data transf
   await page.getByRole("button", { name: "Hashing", exact: true }).first().click();
   await expect(page.getByRole("cell", { name: "4000 1234 5678 9010" })).toHaveCount(0);
   await expect(page.getByRole("cell", { name: "**** **** **** 9010" })).toHaveCount(0);
+});
+
+test("Day 35 scan review lab works, and answer choices are shuffled out of file order", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-4-2-assets-identification");
+  await expect(page.getByRole("heading", { name: /Asset management and finding vulnerabilities/ }).first()).toBeVisible();
+
+  // Part 1: reconcile the scan with the inventory.
+  await page.getByRole("radiogroup", { name: "Which responding address has no inventory record?" }).getByRole("radio", { name: "10.40.1.77" }).click();
+  await expect(page.getByText("Unknown device.", { exact: true })).toBeVisible();
+  await page.getByRole("radiogroup", { name: "Which in-service asset did the scan not reach?" }).getByRole("radio", { name: "web-01 (10.40.1.10)" }).click();
+  await expect(page.getByText("Coverage gap.", { exact: true })).toBeVisible();
+  await page.getByRole("radiogroup", { name: /recorded as decommissioned/ }).getByRole("radio", { name: "old-app-01 (10.40.1.40)" }).click();
+  await expect(page.getByText("Reconciliation: 2 of 3 correct.")).toBeVisible();
+
+  // Part 2: the first finding is confirmed by the scanner's own handshake.
+  const triage = page.getByRole("radiogroup", { name: "What should happen to this finding?" });
+  await expect(page.getByText(/TLS 1\.0 enabled/)).toBeVisible();
+  await triage.getByRole("radio", { name: "Remediate" }).click();
+  await expect(page.getByText(/The scanner demonstrated the weakness directly/)).toBeVisible();
+
+  // Knowledge check: choices appear in the shuffled order, lettered by position, not in file order.
+  await page.getByRole("button", { name: "Start knowledge check" }).click();
+  const question = page.getByTestId("question");
+  await expect(question).toHaveAttribute("data-question-id", "q-4-2-001");
+  const fileOrder = [
+    "Planning, acquisition, assignment, monitoring, disposal",
+    "Acquisition, planning, monitoring, assignment, disposal",
+    "Assignment, acquisition, planning, disposal, monitoring",
+    "Planning, assignment, acquisition, disposal, monitoring",
+  ];
+  const expected = choiceOrder("q-4-2-001", 4, 0).map((i) => fileOrder[i]);
+  const radios = question.getByRole("radio");
+  await expect(radios).toHaveCount(4);
+  for (let i = 0; i < 4; i++) await expect(radios.nth(i)).toHaveText(`${"abcd"[i]}${expected[i]}`);
+  // Picking the correct text is marked correct wherever it is shown.
+  await radios.filter({ hasText: fileOrder[0] }).click();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByText("Correct.", { exact: true })).toBeVisible();
 });
