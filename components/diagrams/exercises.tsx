@@ -100,3 +100,40 @@ export function ThreatActorProfiler() {
     </div>
   );
 }
+
+export function FacilityWalk() {
+  return (
+    <div className="space-y-8">
+      <Sorter
+        prompt="Walk the floor of Riverbend Water's (fictional) treatment plant office. Weakness or acceptable?"
+        buckets={["Weakness", "Acceptable"]}
+        items={[
+          { text: "Lobby: visitors sign in, show ID, get a dated badge, and are escorted beyond reception.", answer: 1, why: "Visitor management with ID checks, expiring badges and escorts is good practice." },
+          { text: "Lobby: the badge door to the offices is propped open with a fire extinguisher during deliveries.", answer: 0, why: "A propped door defeats the access control and invites tailgating." },
+          { text: "Staff entrance: an access vestibule lets only one badge holder through at a time; the second door opens after the first closes.", answer: 1, why: "An access vestibule (mantrap) prevents tailgating and piggybacking." },
+          { text: "Server room: protected by a pin-tumbler key lock; nobody knows how many copies of the key exist.", answer: 0, why: "Unaccounted keys mean no control over who can enter, and simple locks can be picked or bumped. Use key control or badge access with logs." },
+          { text: "Print room: the network printer still has its default admin password and its management page is reachable from the guest Wi-Fi.", answer: 0, why: "IoT devices like printers often ship with default credentials and store copies of documents." },
+          { text: "Control room: the plant's PLCs sit on a separate OT network, reachable only through a monitored jump host.", answer: 1, why: "Segmenting operational technology from IT is the core OT control." },
+          { text: "Car park: security cameras are on the corporate network, with firmware not updated since installation.", answer: 0, why: "Unpatched IP cameras are common IoT footholds, and can be used to watch or pivot." },
+          { text: "Open-plan office: a contractor in a hi-vis vest asks to be let into the comms cupboard 'to check the fiber', with no work order.", answer: 0, why: "Impersonation of a contractor; verify with a work order and the facilities team before granting access." },
+          { text: "Meeting room: a conference speaker is permanently in Bluetooth discoverable mode with no pairing PIN.", answer: 0, why: "Discoverable, unauthenticated Bluetooth allows unauthorized pairing and eavesdropping." },
+          { text: "Reception: badges use contactless cards; staff are told to report lost badges immediately so they can be disabled.", answer: 1, why: "Prompt revocation of lost access passes limits cloning and misuse." },
+        ]}
+      />
+      <Sorter
+        prompt="Classify the weakness by vector"
+        buckets={["Human-based", "IoT-based", "OT-based", "Physical-based", "Signal-based"]}
+        items={[
+          { text: "An attacker phones the help desk claiming to be the CFO and asks for a password reset.", answer: 0, why: "Impersonation is a human-based vector." },
+          { text: "Industry staff are infected after visiting a trade association website the attackers had compromised.", answer: 0, why: "A watering hole attack targets a group through a site its members frequently visit; it is listed under human-based vectors in SY0-801." },
+          { text: "Thermostats on the building network use hardcoded passwords published online.", answer: 1, why: "Sensors and smart building devices are IoT." },
+          { text: "Malware changes setpoints on a programmable logic controller that doses chemicals.", answer: 2, why: "PLCs controlling physical processes are operational technology, where safety is at stake." },
+          { text: "Someone clones an employee's access card by standing close to them in a lift.", answer: 4, why: "Reading or cloning contactless cards over radio is signal-based (RF/NFC)." },
+          { text: "A thief walks in behind an employee before the door closes.", answer: 3, why: "Defeating door controls is a physical vector; vestibules and guards counter it." },
+          { text: "An attacker in the car park jams the wireless alarm sensors.", answer: 4, why: "Interfering with radio frequency communications is signal-based." },
+          { text: "A visitor is left alone in a meeting room with a live network port.", answer: 0, why: "Unescorted visitors are a human-based vector; escort them and disable unused ports." },
+        ]}
+      />
+    </div>
+  );
+}

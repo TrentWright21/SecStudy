@@ -4,7 +4,7 @@ import type { DiagramName } from "./names";
 import { CiaTriadClassifier } from "./cia-triad-classifier";
 import { AaaFlow } from "./aaa-flow";
 import { ControlGrid } from "./control-grid";
-import { ChangeSequence, ThreatActorProfiler, TlsHandshake } from "./exercises";
+import { ChangeSequence, FacilityWalk, ThreatActorProfiler, TlsHandshake } from "./exercises";
 import { CvssBuilder } from "./cvss-builder";
 import { InboxTriage } from "./inbox-triage";
 import { AttackSurfaceMap } from "./attack-surface-map";
@@ -26,6 +26,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   CvssBuilder,
   InboxTriage,
   AttackSurfaceMap,
+  FacilityWalk,
 };
 
 export function Diagram({ name }: { name: string }) {

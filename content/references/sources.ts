@@ -294,6 +294,38 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nist-sp800-82r3",
+    title: "NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security",
+    url: "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-121r2",
+    title: "NIST SP 800-121 Rev. 2, Guide to Bluetooth Security",
+    url: "https://csrc.nist.gov/pubs/sp/800/121/r2/upd1/final",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-glossary-watering-hole",
+    title: "NIST CSRC Glossary: watering hole attack",
+    url: "https://csrc.nist.gov/glossary/term/watering_hole_attack",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-glossary-nfc",
+    title: "NIST CSRC Glossary: near field communication",
+    url: "https://csrc.nist.gov/glossary/term/near_field_communication",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
