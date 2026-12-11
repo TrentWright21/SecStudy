@@ -242,3 +242,79 @@ function Score({ score, target, onRestart }: { score: { right: number; total: nu
     </div>
   );
 }
+
+// ------------------------------------------------------------------ LineFlagger
+
+export interface FlagLine {
+  text: string;
+  finding?: { title: string; category: string; fix: string };
+}
+
+/** Click the lines of a file or log that matter, then compare with the expected findings. */
+export function LineFlagger({ lines: LINES, intro, fixLabel = "Fix" }: { lines: FlagLine[]; intro: string; fixLabel?: string }) {
+  const FINDINGS = LINES.map((l, i) => (l.finding ? i : -1)).filter((i) => i >= 0);
+  const [flagged, setFlagged] = useState<Set<number>>(new Set());
+  const [checked, setChecked] = useState(false);
+
+  const toggle = (i: number) => {
+    if (checked) return;
+    setFlagged((s) => {
+      const n = new Set(s);
+      if (n.has(i)) n.delete(i);
+      else n.add(i);
+      return n;
+    });
+  };
+  const found = FINDINGS.filter((i) => flagged.has(i)).length;
+  const falsePos = [...flagged].filter((i) => !LINES[i].finding).length;
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted">{intro} There are {FINDINGS.length} to find.</p>
+      <ol className="overflow-x-auto rounded-lg border border-border bg-surface-2 p-2 font-mono text-xs">
+        {LINES.map((l, i) => {
+          const isFlagged = flagged.has(i);
+          const reveal = checked && (l.finding || isFlagged);
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                aria-pressed={isFlagged}
+                onClick={() => toggle(i)}
+                className={cn(
+                  "flex w-full gap-3 rounded px-2 py-0.5 text-left",
+                  !checked && isFlagged && "bg-warning/20",
+                  !checked && !isFlagged && "hover:bg-surface",
+                  checked && l.finding && isFlagged && "bg-success/15",
+                  checked && l.finding && !isFlagged && "bg-danger/15",
+                  checked && !l.finding && isFlagged && "bg-warning/20",
+                )}
+              >
+                <span className="w-5 shrink-0 select-none text-right text-muted">{i + 1}</span>
+                <span className="whitespace-pre">{l.text}</span>
+              </button>
+              {reveal && l.finding && (
+                <div className="mb-1 ml-10 mt-0.5 rounded bg-surface p-2 font-sans text-xs">
+                  <b>{l.finding.title}</b> · <span className="text-muted">{l.finding.category}</span>
+                  <p className="mt-0.5">{fixLabel}: {l.finding.fix}</p>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {!checked ? (
+        <Button onClick={() => setChecked(true)} disabled={flagged.size === 0}>Check my review</Button>
+      ) : (
+        <div className="space-y-2">
+          <Feedback
+            ok={found === FINDINGS.length && falsePos === 0}
+            title={`${found} of ${FINDINGS.length} found${falsePos ? `, ${falsePos} line${falsePos > 1 ? "s" : ""} flagged that ${falsePos > 1 ? "are" : "is"} fine` : ""}`}
+            why="Green: found. Red: missed. Amber: flagged but acceptable. Each finding shows its category and what it means."
+          />
+          <Button variant="secondary" onClick={() => { setFlagged(new Set()); setChecked(false); }}>Try again</Button>
+        </div>
+      )}
+    </div>
+  );
+}

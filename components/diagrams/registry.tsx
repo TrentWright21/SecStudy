@@ -9,6 +9,7 @@ import { CvssBuilder } from "./cvss-builder";
 import { InboxTriage } from "./inbox-triage";
 import { AttackSurfaceMap } from "./attack-surface-map";
 import { PipelineReview } from "./pipeline-review";
+import { EndpointLogHunt } from "./endpoint-log-hunt";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -30,6 +31,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   FacilityWalk,
   PipelineReview,
   AiIncidentClassifier,
+  EndpointLogHunt,
 };
 
 export function Diagram({ name }: { name: string }) {

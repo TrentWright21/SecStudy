@@ -382,6 +382,30 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nist-sp800-83r1",
+    title: "NIST SP 800-83 Rev. 1, Guide to Malware Incident Prevention and Handling for Desktops and Laptops",
+    url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-83r1.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cisa-ransomware-101",
+    title: "CISA #StopRansomware: Ransomware 101",
+    url: "https://www.cisa.gov/stopransomware/ransomware-101",
+    publisher: "CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "mitre-attack-t1070",
+    title: "MITRE ATT&CK T1070: Indicator Removal",
+    url: "https://attack.mitre.org/techniques/T1070/",
+    publisher: "MITRE",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
