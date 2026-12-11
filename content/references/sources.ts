@@ -406,6 +406,30 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "rfc-5452",
+    title: "RFC 5452, Measures for Making DNS More Resilient against Forged Answers",
+    url: "https://www.rfc-editor.org/rfc/rfc5452",
+    publisher: "IETF",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "cisa-ddos-guide",
+    title: "CISA, FBI, MS-ISAC: Understanding and Responding to Distributed Denial-of-Service Attacks (v2.0)",
+    url: "https://www.cisa.gov/sites/default/files/2024-03/UPDATED_Joint-DDoS_Guide_03192024_508c%20%281%29.pdf",
+    publisher: "CISA / FBI / MS-ISAC",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "csi-deepfake",
+    title: "NSA, FBI, CISA: Contextualizing Deepfake Threats to Organizations",
+    url: "https://media.defense.gov/2023/Sep/12/2003298925/-1/-1/0/CSI-DEEPFAKE-THREATS.PDF",
+    publisher: "NSA / FBI / CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
