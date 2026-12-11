@@ -49,7 +49,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 27 | Identity architecture and data fundamentals | 3.2.d, 3.3.a, 3.3.b | 3.2, 2.4 | 60 | les-3-3-data-fundamentals (authored) |
 | 28 | Protecting data: methods, roles and compliance | 3.3.c, 3.3.d, 3.3.e, 3.3.f | 3.3, 1.3 | 60 | les-3-3-data-protection (authored) |
 | 29 | Resilience: sites, diversity and redundancy | 3.4.a, 3.4.b | 3.1, 3.3 | 60 | les-3-4-resilience (authored) |
-| 30 | Backups, recovery testing and recovery metrics | 3.4.c, 3.4.d | 3.4, 1.2 | 60 | les-3-4-backups-metrics (planned) |
+| 30 | Backups, recovery testing and recovery metrics | 3.4.c, 3.4.d | 3.4, 1.2 | 60 | les-3-4-backups-metrics (authored) |
 | 31 | Domain 3 cumulative review | 3.1, 3.2, 3.3, 3.4 | 3.1, 3.2, 3.3, 3.4, 2.5 | 60 | - |
 | 32 | Hardening, segmentation and deception | 4.1.a, 4.1.b | 3.2, 2.5 | 60 | les-4-1-hardening-deception (planned) |
 | 33 | Endpoint and network defenses | 4.1.c, 4.1.d | 3.2, 4.1 | 60 | les-4-1-endpoint-network-defenses (planned) |

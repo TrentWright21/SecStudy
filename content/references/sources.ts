@@ -606,6 +606,14 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "cisa-stopransomware-guide",
+    title: "CISA, FBI, NSA, MS-ISAC: #StopRansomware Guide (September 2023)",
+    url: "https://www.cisa.gov/stopransomware/ransomware-guide",
+    publisher: "CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
