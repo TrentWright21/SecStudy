@@ -61,4 +61,4 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 
 - `1b335d0` Research docs, SY0-801 blueprint, 60-day curriculum, content schemas, engines
 - `da43718` App shell, Day 4 vertical slice, diagnostic, all pages, AI tutor endpoint (fail-closed)
-- (next) Tests, e2e, docs
+- `80384e3` Unit and e2e tests, env template, README, docs
