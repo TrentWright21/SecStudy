@@ -22,7 +22,8 @@ import {
   startSession,
   upsertNote,
 } from "@/lib/state/actions";
-import { dueCardIds, scheduleFor } from "@/lib/state/derived";
+import { dueCardIds, masteryAll, scheduleFor } from "@/lib/state/derived";
+import { cumulativeQuizIds, remediationPlan } from "@/lib/scheduling/review-sets";
 import { dayMinutes } from "@/lib/scheduling/schedule";
 import { LessonView } from "./lesson-view";
 import { QuestionSet } from "./question-set";
@@ -245,6 +246,13 @@ function BlockView({
     const st = useStore.getState().state;
     return lesson ? FLASHCARDS.filter((f) => f.lessonId === lesson.id && st.srs[f.id] && st.srs[f.id].reps === 0).map((f) => f.id) : [];
   });
+  // Review-day question sets, frozen when the block opens so answering does not reshuffle them.
+  const reviewObjectives = day.reviewObjectiveIds.length ? day.reviewObjectiveIds : day.objectiveIds;
+  const [quizIds] = useState(() => cumulativeQuizIds(QUESTIONS, useStore.getState().state.attempts, reviewObjectives, 12));
+  const [remediation] = useState(() => {
+    const st = useStore.getState().state;
+    return remediationPlan(QUESTIONS, st.attempts, masteryAll(st, new Date()), reviewObjectives, 8);
+  });
 
   const doneButton = ({ label = "Mark block complete", before }: { label?: string; before?: () => void } = {}) =>
     done ? (
@@ -346,7 +354,7 @@ function BlockView({
       );
     }
     case "check": {
-      const ids = lesson ? lesson.checks.map((c) => c.questionId) : QUESTIONS.filter((q) => q.pool === "practice" && day.objectiveIds.includes(q.objectiveId)).map((q) => q.id).slice(0, 8);
+      const ids = lesson ? lesson.checks.map((c) => c.questionId) : quizIds;
       return (
         <div>
           {header}
@@ -356,6 +364,26 @@ function BlockView({
             <p className="text-sm text-muted">No practice questions exist for these objectives yet.</p>
           )}
           {!ids.length && <div className="mt-4">{doneButton()}</div>}
+        </div>
+      );
+    }
+    case "remediation": {
+      return (
+        <div>
+          {header}
+          {remediation && remediation.questionIds.length ? (
+            <>
+              <p className="mb-4 text-sm text-muted">
+                Focus: objective {remediation.objectiveId}, {OBJECTIVE_BY_ID.get(remediation.objectiveId)?.title}. {remediation.reason} Questions you missed before come first.
+              </p>
+              <QuestionSet questionIds={remediation.questionIds} mode="feedback" context="session" onComplete={() => !done && onDone()} />
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted">No practice questions exist for these objectives yet.</p>
+              <div className="mt-4">{doneButton()}</div>
+            </>
+          )}
         </div>
       );
     }
@@ -432,7 +460,7 @@ function BlockView({
             <CardBody className="pt-5 text-sm">
               <p className="font-medium text-warning">{KIND_LABEL[block.kind]} blocks are not built yet.</p>
               <p className="mt-1 text-muted">
-                PBQs, mock exams and remediation sets are scheduled for Phase 5. Until then you can mark this block done, or use{" "}
+                PBQs and mock exams are scheduled for Phase 5. Until then you can mark this block done, or use{" "}
                 <Link href="/flashcards" className="text-accent hover:underline">flashcards</Link> and the{" "}
                 <Link href="/questions" className="text-accent hover:underline">question bank</Link> for {BLUEPRINT.examVersion} review.
               </p>
