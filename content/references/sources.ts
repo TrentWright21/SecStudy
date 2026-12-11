@@ -558,6 +558,46 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nist-sp800-188",
+    title: "NIST SP 800-188, De-Identifying Government Datasets: Techniques and Governance (September 2023)",
+    url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "gdpr-art-4",
+    title: "GDPR Article 4, Definitions",
+    url: "https://gdpr-info.eu/art-4-gdpr/",
+    publisher: "Regulation (EU) 2016/679, via gdpr-info.eu",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "gdpr-art-28",
+    title: "GDPR Article 28, Processor",
+    url: "https://gdpr-info.eu/art-28-gdpr/",
+    publisher: "Regulation (EU) 2016/679, via gdpr-info.eu",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-88r2",
+    title: "NIST SP 800-88 Rev. 2, Guidelines for Media Sanitization (September 2025)",
+    url: "https://csrc.nist.gov/pubs/sp/800/88/r2/final",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-88r2-faq",
+    title: "NIST SP 800-88 Rev. 2 FAQ",
+    url: "https://csrc.nist.gov/files/pubs/sp/800/88/r2/final/docs/sp800-88r2-faq.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
