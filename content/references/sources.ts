@@ -518,6 +518,22 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nsa-cisa-vpn-hardening",
+    title: "NSA and CISA: Selecting and Hardening Remote Access VPN Solutions (September 2021)",
+    url: "https://media.defense.gov/2021/Sep/28/2002863184/-1/-1/0/csi_selecting-hardening-remote-access-vpns-20210928.pdf",
+    publisher: "NSA and CISA",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp1800-35",
+    title: "NIST SP 1800-35, Implementing a Zero Trust Architecture (June 2025)",
+    url: "https://pages.nist.gov/zero-trust-architecture/",
+    publisher: "NIST NCCoE",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
