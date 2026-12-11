@@ -40,7 +40,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 18 | Identity sprawl, wireless, mobile and AI threats | 2.4.d, 2.4.e, 2.6.a, 2.6.b | 2.3, 2.4 | 60 | les-2-6-ai-threats (authored) |
 | 19 | Malware and indicators of compromise | 2.5.a, 2.5.e | 2.2, 2.4 | 60 | les-2-5-malware-iocs (authored) |
 | 20 | Physical, network and social engineering attacks | 2.5.b, 2.5.c, 2.5.d | 2.3, 2.5 | 60 | les-2-5-network-social-attacks (authored) |
-| 21 | Application and credential attacks | 2.5.f, 2.5.g | 2.4, 1.3 | 60 | les-2-5-app-credential-attacks (planned) |
+| 21 | Application and credential attacks | 2.5.f, 2.5.g | 2.4, 1.3 | 60 | les-2-5-app-credential-attacks (authored) |
 | 22 | Domain 2 cumulative review | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6 | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 1.3 | 60 | - |
 | 23 | Cloud architecture and shared responsibility | 3.1.a | 2.4, 1.1 | 60 | les-3-1-cloud (planned) |
 | 24 | On-premises, OT, microservices and segmentation | 3.1.b, 3.1.c, 3.1.d | 3.1, 2.3 | 60 | les-3-1-infrastructure-models (planned) |

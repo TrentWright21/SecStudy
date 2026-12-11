@@ -11,6 +11,7 @@ import { AttackSurfaceMap } from "./attack-surface-map";
 import { PipelineReview } from "./pipeline-review";
 import { EndpointLogHunt } from "./endpoint-log-hunt";
 import { PacketCaptureLab } from "./packet-capture-lab";
+import { AuthFailureLab } from "./auth-failure-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -34,6 +35,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   AiIncidentClassifier,
   EndpointLogHunt,
   PacketCaptureLab,
+  AuthFailureLab,
 };
 
 export function Diagram({ name }: { name: string }) {
