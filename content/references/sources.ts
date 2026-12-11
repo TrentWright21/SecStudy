@@ -638,6 +638,22 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nist-sp800-167",
+    title: "NIST SP 800-167, Guide to Application Whitelisting (October 2015)",
+    url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-167.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-124r2",
+    title: "NIST SP 800-124 Rev. 2, Guidelines for Managing the Security of Mobile Devices in the Enterprise (May 2023)",
+    url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-124r2.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));
