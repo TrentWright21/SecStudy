@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Security+ Academy
 
-## Getting Started
+A personal study app for the CompTIA Security+ **SY0-801 (V8)** exam: a 60-day plan at about an hour a day, built-in lessons, interactive diagrams, practice questions, spaced-repetition flashcards, progress tracking and an optional AI tutor.
 
-First, run the development server:
+It runs on your own computer. Your progress is stored in your browser (IndexedDB), and nothing is sent anywhere unless you turn on the optional AI tutor.
 
-```bash
+> **Status:** early build. The full 60-day plan, every exam objective, a 50-question diagnostic, and one complete study day (Day 4: CIA, AAA and non-repudiation) work end to end. Most lessons, labs, PBQs and mock exams are not written yet. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exactly what works.
+
+## Requirements
+
+- **Node.js 20.9 or newer** (22 LTS recommended). Download from <https://nodejs.org>.
+- Git.
+- A modern browser (Chrome, Edge or Firefox).
+
+## Run it on Windows
+
+Open **PowerShell** (or Windows Terminal) and run:
+
+```powershell
+git clone https://github.com/<your-account>/security-plus-academy.git
+cd security-plus-academy
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>. The first visit walks you through setup (start date, exam date, study days).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To stop the server press `Ctrl+C`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The same commands work in macOS and Linux terminals.
 
-## Learn More
+### Run the faster production build locally
 
-To learn more about Next.js, take a look at the following resources:
+```powershell
+npm run build
+npm run start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The AI tutor is always off in this mode (see below).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Everyday commands
 
-## Deploy on Vercel
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` / `npm run start` | Production build and server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Generates route types, then runs the TypeScript compiler |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | Browser tests (Playwright). Run `npx playwright install chromium` once first |
+| `npm run validate:content` | Checks every lesson, question, flashcard and curriculum day against the official objectives. Add `-- --strict` to fail on warnings |
+| `npm run docs:generate` | Regenerates docs/EXAM_OBJECTIVES.md and docs/CURRICULUM_MAP.md from the content files |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Your data
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Progress lives in this browser's IndexedDB. Clearing site data deletes it.
+- **Settings → Export JSON** saves everything (sessions, answers, flashcard schedule, notes) to a file. **Import JSON** restores it. Export regularly.
+- **Settings → Reset** deletes everything after you type `RESET`.
+- Exports never contain API keys.
+
+## Optional AI tutor
+
+The app is complete without AI. If you want the tutor:
+
+1. Copy the template: `Copy-Item .env.example .env.local` (PowerShell) or `cp .env.example .env.local`.
+2. Open `.env.local` in an editor and set `AI_ENABLED=true`, `AI_PROVIDER`, `AI_MODEL` and the matching key (`ANTHROPIC_API_KEY` or `OPENAI_API_KEY`).
+3. Restart `npm run dev`.
+
+Rules the app enforces:
+
+- Keys are read only on the server. They are never sent to the browser, stored in IndexedDB, logged or shown.
+- `.env.local` is git-ignored. Never commit it, and never paste a key into a chat or issue.
+- The tutor only runs on a local development server. Production builds and Vercel deployments refuse AI requests until sign-in is added (see [docs/SECURITY.md](docs/SECURITY.md)).
+- Using a paid provider costs money on your provider account. The app caps requests per day (`AI_MAX_REQUESTS_PER_DAY`, default 100).
+- The tutor is disabled during exam-mode question sets.
+
+## Documentation
+
+- [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md): what works, what doesn't, and what's next
+- [docs/RESEARCH.md](docs/RESEARCH.md) and [docs/SOURCES.md](docs/SOURCES.md): exam facts and where they came from
+- [docs/EXAM_OBJECTIVES.md](docs/EXAM_OBJECTIVES.md) and [docs/CURRICULUM_MAP.md](docs/CURRICULUM_MAP.md): generated objective and curriculum maps
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)
+- [docs/CONTENT_GUIDELINES.md](docs/CONTENT_GUIDELINES.md): how to write lessons and questions
+- [docs/SECURITY.md](docs/SECURITY.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+
+## Disclaimer
+
+This is an independent study tool, not affiliated with or endorsed by CompTIA. All questions are original; no exam dumps or copyrighted question banks are used. Readiness benchmarks are the app's own conservative guidance, not CompTIA criteria, and the app never predicts a scaled score or a probability of passing.

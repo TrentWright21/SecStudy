@@ -1,0 +1,96 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function onboard(page: Page) {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/onboarding/);
+  await page.getByLabel(/What should we call you/).fill("Trent");
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /Continue/ }).click();
+  await page.getByRole("button", { name: "Create my plan" }).click();
+  await expect(page.getByRole("heading", { name: /Welcome back, Trent/ })).toBeVisible();
+}
+
+/** Answer every question in a feedback-mode set by picking the first choice(s). */
+async function answerAll(page: Page) {
+  for (let i = 0; i < 30; i++) {
+    const q = page.getByTestId("question");
+    if (!(await q.isVisible().catch(() => false))) return;
+    const multi = (await q.getByRole("checkbox").count()) > 0;
+    const choices = q.getByRole(multi ? "checkbox" : "radio");
+    await choices.nth(0).click();
+    if (multi) await choices.nth(1).click();
+    await page.getByRole("button", { name: "Check answer" }).click();
+    const next = page.getByRole("button", { name: /Next question|Finish/ });
+    const label = await next.textContent();
+    await next.click();
+    if (label?.includes("Finish")) return;
+  }
+}
+
+test("onboarding, a full Day 4 session, persistence, and AI disabled", async ({ page }) => {
+  await onboard(page);
+
+  // The tutor is off and the app says so honestly.
+  await page.goto("/tutor");
+  await expect(page.getByText("The tutor is turned off")).toBeVisible();
+
+  // Day 4: CIA and AAA vertical slice.
+  await page.goto("/today?day=4");
+  await page.getByTestId("start-session").click();
+
+  // Block 1: review (nothing due yet for a new learner).
+  await expect(page.getByText(/No flashcards are due/)).toBeVisible();
+  await page.getByTestId("complete-block").click();
+
+  // Block 2: the lesson.
+  await expect(page.getByRole("heading", { name: /CIA/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: "I've finished the lesson" }).click();
+
+  // Block 3: interactive visuals.
+  await expect(page.getByText(/AAA/).first()).toBeVisible();
+  await page.getByTestId("complete-block").click();
+
+  // Pause and reload: the session and its place survive.
+  await page.getByTestId("pause").click();
+  await expect(page.getByText(/Paused/)).toBeVisible();
+  await page.waitForTimeout(700); // allow the debounced autosave
+  await page.reload();
+  await expect(page.getByTestId("resume")).toBeVisible();
+  await page.getByTestId("resume").click();
+
+  // Block 4: knowledge checks.
+  await answerAll(page);
+  // Finishing the set completes the block and advances to Reflect.
+
+  // Block 5: reflect, with a first pass of the new flashcards.
+  await expect(page.getByRole("heading", { name: "Summary, notes and weak areas" })).toBeVisible();
+  const card = page.getByTestId("flashcard");
+  await expect(card).toBeVisible();
+  await page.getByRole("button", { name: "Show answer" }).click();
+  await page.getByRole("group", { name: "Rate your recall" }).getByRole("button").nth(2).click();
+  await page.getByLabel(/In your own words/).fill("CIA vs AAA is clear; non-repudiation needs review.");
+  await page.getByTestId("complete-block").click();
+
+  await page.getByTestId("finish-session").click();
+
+  // Reload: completion, notes, deck and answers persist in IndexedDB.
+  await page.reload();
+  await page.goto("/notes");
+  await expect(page.getByText("Day 4 reflection")).toBeVisible();
+  await page.goto("/flashcards");
+  await expect(page.getByText(/15/).first()).toBeVisible();
+  await page.goto("/roadmap");
+  await expect(page.getByRole("link", { name: /Day 4 Security goals.*Done/ })).toBeVisible();
+  await page.goto("/analytics");
+  await expect(page.getByText("Accuracy by domain")).toBeVisible();
+});
+
+test("settings export produces a JSON file without secrets", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/settings");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export JSON" }).click()]);
+  const path = await download.path();
+  const fs = await import("node:fs/promises");
+  const text = await fs.readFile(path, "utf8");
+  expect(JSON.parse(text).app).toBe("security-plus-academy");
+  expect(text).not.toMatch(/api[_-]?key/i);
+});
