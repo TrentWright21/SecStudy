@@ -502,6 +502,22 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-11",
   },
+  {
+    id: "nist-sp800-41r1",
+    title: "NIST ITL Bulletin (October 2009) summarizing SP 800-41 Rev. 1, Guidelines on Firewalls and Firewall Policy",
+    url: "https://csrc.nist.gov/files/pubs/shared/itlb/itlbul2009-10.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
+  {
+    id: "nist-sp800-94",
+    title: "NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems (IDPS)",
+    url: "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-94.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-11",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));

@@ -44,7 +44,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 22 | Domain 2 cumulative review | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6 | 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 1.3 | 60 | - |
 | 23 | Cloud architecture and shared responsibility | 3.1.a | 2.4, 1.1 | 60 | les-3-1-cloud (authored) |
 | 24 | On-premises, OT, microservices and segmentation | 3.1.b, 3.1.c, 3.1.d | 3.1, 2.3 | 60 | les-3-1-infrastructure-models (authored) |
-| 25 | Security zones, device placement and failure modes | 3.2.a | 3.1, 2.5 | 60 | les-3-2-zones-placement (planned) |
+| 25 | Security zones, device placement and failure modes | 3.2.a | 3.1, 2.5 | 60 | les-3-2-zones-placement (authored) |
 | 26 | Zero Trust architecture and secure access | 3.2.b, 3.2.c | 1.1, 3.2 | 60 | les-3-2-zero-trust-access (planned) |
 | 27 | Identity architecture and data fundamentals | 3.2.d, 3.3.a, 3.3.b | 3.2, 2.4 | 60 | les-3-3-data-fundamentals (planned) |
 | 28 | Protecting data: methods, roles and compliance | 3.3.c, 3.3.d, 3.3.e, 3.3.f | 3.3, 1.3 | 60 | les-3-3-data-protection (planned) |

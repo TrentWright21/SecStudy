@@ -14,6 +14,7 @@ import { PacketCaptureLab } from "./packet-capture-lab";
 import { AuthFailureLab } from "./auth-failure-lab";
 import { SharedResponsibility } from "./shared-responsibility";
 import { ArchitecturePicker } from "./architecture-picker";
+import { SegmentationLab } from "./segmentation-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -40,6 +41,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   AuthFailureLab,
   SharedResponsibility,
   ArchitecturePicker,
+  SegmentationLab,
 };
 
 export function Diagram({ name }: { name: string }) {
