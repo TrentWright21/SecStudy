@@ -128,3 +128,45 @@ test("Day 19 log hunt and Day 13 CVSS builder work", async ({ page }) => {
   await expect(result.getByText("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H")).toBeVisible();
   await expect(result.getByText("9.8", { exact: true })).toBeVisible();
 });
+
+test("Domain 3 labs: DR strategy within budget, recovery metrics and data transformer", async ({ page }) => {
+  await onboard(page);
+
+  // Day 29: choose the cheapest strategy that meets each RTO.
+  await page.goto("/modules/les-3-4-resilience");
+  await expect(page.getByRole("heading", { name: /Resilience: sites, diversity and redundancy/ }).first()).toBeVisible();
+  const plan = page.getByRole("button", { name: "Check my plan" });
+  await expect(plan).toBeDisabled();
+  const pick = async (system: string, strategy: string) => {
+    const row = page.locator("div").filter({ has: page.getByText(system, { exact: true }) }).last();
+    await row.getByRole("button", { name: strategy, exact: true }).click();
+  };
+  // Everything on a hot site meets every RTO but blows the budget.
+  for (const s of ["Card payment processing", "Customer support portal", "Internal knowledge wiki", "Archived sales reports"]) await pick(s, "Hot site");
+  await expect(page.getByText("Budget used: 240 of 100")).toBeVisible();
+  await plan.click();
+  await expect(page.getByText("Over budget.", { exact: true })).toBeVisible();
+  await pick("Customer support portal", "Warm site");
+  await pick("Internal knowledge wiki", "Cold site");
+  await pick("Archived sales reports", "Backups only");
+  await expect(page.getByText("Budget used: 100 of 100")).toBeVisible();
+  await plan.click();
+  await expect(page.getByText("Plan passes.", { exact: true })).toBeVisible();
+
+  // Day 30: default calculator values give the lesson's worked example.
+  await page.goto("/modules/les-3-4-backups-metrics");
+  const calc = page.locator('[aria-live="polite"]').filter({ hasText: "MTBF = uptime" });
+  await expect(calc.getByText("245 h")).toBeVisible();
+  await expect(calc.getByText("5 h", { exact: true })).toBeVisible();
+  await expect(calc.getByText("98.00%")).toBeVisible();
+  // Nightly backups miss the order database's one-hour RPO.
+  await expect(page.getByText(/Worst-case data loss: 24 h\. Misses the 1 h RPO/)).toBeVisible();
+
+  // Day 28: masking shows only the last four card digits; hashing runs in the browser.
+  await page.goto("/modules/les-3-3-data-protection");
+  await page.getByRole("button", { name: "Masking", exact: true }).first().click();
+  await expect(page.getByRole("cell", { name: "**** **** **** 9010" })).toBeVisible();
+  await page.getByRole("button", { name: "Hashing", exact: true }).first().click();
+  await expect(page.getByRole("cell", { name: "4000 1234 5678 9010" })).toHaveCount(0);
+  await expect(page.getByRole("cell", { name: "**** **** **** 9010" })).toHaveCount(0);
+});

@@ -71,7 +71,7 @@ export const LES_3_2_ZERO_TRUST_ACCESS: Lesson = {
         "- **Secure web gateway (SWG)**: filters web traffic and blocks malicious sites.\n" +
         "- **Cloud access security broker (CASB)**: discovers and controls use of cloud applications and the data in them.\n" +
         "- **Zero Trust network access (ZTNA)**: per-application access based on identity and device, replacing broad VPN access.\n\n" +
-        "Add software-defined networking (SD-WAN) and you get **SASE** (secure access service edge). NIST's Zero Trust implementation project (SP 1800-35) includes builds in which secure web gateway, ZTNA and CASB products act as policy enforcement components.",
+        "Add software-defined networking (SD-WAN) and you get **SASE** (secure access service edge). NIST's Zero Trust implementation project (SP 1800-35) includes SASE example builds assembled from secure web gateway, ZTNA and cloud access security broker products.",
       deepDive:
         "SSE is a product category, not a standard, so vendors bundle slightly different features. For the exam, remember the idea: cloud-delivered security that follows the user, enforcing Zero Trust policy per application.",
     },

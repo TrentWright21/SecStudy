@@ -103,7 +103,7 @@ export const QUESTIONS_3_2_ZERO_TRUST: Question[] = [
     ],
     correct: ["a"],
     explanation: "SSE moves secure web gateway, cloud access security broker and Zero Trust network access into a cloud service that follows the user.",
-    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp1800-35"],
+    sourceIds: ["comptia-secplus-v8-objectives"],
   },
   {
     ...base,

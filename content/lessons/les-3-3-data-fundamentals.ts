@@ -31,7 +31,7 @@ export const LES_3_3_DATA_FUNDAMENTALS: Lesson = {
         "**Group Managed Service Accounts (gMSAs)** solve this in Windows domains. Per Microsoft's documentation:\n\n" +
         "- The operating system manages the password, not an administrator. It is 240 bytes, randomly generated, and changed every 30 days automatically.\n" +
         "- One gMSA can be used by the same service on **multiple servers** (a server farm or load-balanced service), so there's no manual password synchronization.\n" +
-        "- Only approved member hosts can retrieve the password from a domain controller.\n" +
+        "- The servers that run the service (member hosts) get the current password from a domain controller; no person needs to know or type it.\n" +
         "- Still apply least privilege: remove gMSAs from privileged groups, grant only the rights the service needs, and audit their access.\n\n" +
         "**Least privilege access accounts**: every user and service gets only the access needed for its job. Administrators use a separate, privileged account only for admin tasks, and a standard account for email and browsing.\n\n" +
         "**Privilege creep**: access builds up over time as people change roles, join projects, or get temporary exceptions that are never removed. Fix it with access reviews (recertification), removing old-role access when someone moves, expiring temporary grants, and role-based access so permissions follow the role, not the person's history.",
