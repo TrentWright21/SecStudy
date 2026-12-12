@@ -2,10 +2,17 @@
 /**
  * Reusable, data-driven interactive exercises. Lesson-specific visuals in
  * exercises.tsx feed them content; each still teaches one named skill.
+ *
+ * Sorter, Sequencer and LineFlagger take an optional `task`: the id of the lab
+ * task they grade. Inside a lab they report the learner's result under that
+ * id and register their answer key (components/labs/lab-context.tsx). Outside
+ * a lab the prop does nothing.
  */
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, RotateCcw, X } from "lucide-react";
 import { Button, cn } from "@/components/ui";
+import { useLabTask, type LabKeyItem } from "@/components/labs/lab-context";
+import { flagResult } from "@/lib/labs/score";
 
 // ------------------------------------------------------------------ Sorter
 
@@ -19,17 +26,21 @@ export interface SorterItem {
 }
 
 /** Assign each item to one bucket, with feedback after every choice. */
-export function Sorter({ buckets, items, prompt, target = 80 }: { buckets: string[]; items: SorterItem[]; prompt: string; target?: number }) {
+export function Sorter({ buckets, items, prompt, target = 80, task }: { buckets: string[]; items: SorterItem[]; prompt: string; target?: number; task?: string }) {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
   const [score, setScore] = useState({ right: 0, total: 0 });
+  const report = useLabTask(task, () => items.map((it) => ({ text: it.text, answer: buckets[it.answer], why: it.why })));
   const done = i >= items.length;
   const item = items[i];
 
   const choose = (b: number) => {
     if (pick !== null) return;
     setPick(b);
-    setScore((s) => ({ right: s.right + (b === item.answer ? 1 : 0), total: s.total + 1 }));
+    const next = { right: score.right + (b === item.answer ? 1 : 0), total: score.total + 1 };
+    setScore(next);
+    // The last answer completes the pass through the items; that pass is what a lab grades.
+    if (next.total === items.length) report(next);
   };
   const restart = () => {
     setI(0);
@@ -112,9 +123,10 @@ function shuffled(n: number): number[] {
 }
 
 /** Put steps in the correct order using up/down buttons (keyboard-accessible). */
-export function Sequencer({ steps, prompt }: { steps: SequenceStep[]; prompt: string }) {
+export function Sequencer({ steps, prompt, task }: { steps: SequenceStep[]; prompt: string; task?: string }) {
   const [order, setOrder] = useState<number[]>(() => shuffled(steps.length));
   const [checked, setChecked] = useState(false);
+  const report = useLabTask(task, () => steps.map((st, k) => ({ text: st.text, answer: `Step ${k + 1}`, why: st.why })));
   const move = (pos: number, d: -1 | 1) => {
     const j = pos + d;
     if (j < 0 || j >= order.length) return;
@@ -159,7 +171,14 @@ export function Sequencer({ steps, prompt }: { steps: SequenceStep[]; prompt: st
         })}
       </ol>
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => setChecked(true)}>Check order</Button>
+        <Button
+          onClick={() => {
+            setChecked(true);
+            report({ right, total: steps.length });
+          }}
+        >
+          Check order
+        </Button>
         <Button variant="ghost" onClick={() => { setOrder(shuffled(steps.length)); setChecked(false); }}>
           <RotateCcw className="h-4 w-4" /> Reset
         </Button>
@@ -267,10 +286,16 @@ export interface FlagLine {
 }
 
 /** Click the lines of a file or log that matter, then compare with the expected findings. */
-export function LineFlagger({ lines: LINES, intro, fixLabel = "Fix" }: { lines: FlagLine[]; intro: string; fixLabel?: string }) {
+/** The answer key of a line review: every line with a finding, and why. */
+export function flagKey(lines: FlagLine[], fixLabel = "Fix"): LabKeyItem[] {
+  return lines.flatMap((l, i) => (l.finding ? [{ text: `Line ${i + 1}: ${l.text.trim()}`, answer: l.finding.title, why: `${fixLabel}: ${l.finding.fix}` }] : []));
+}
+
+export function LineFlagger({ lines: LINES, intro, fixLabel = "Fix", task }: { lines: FlagLine[]; intro: string; fixLabel?: string; task?: string }) {
   const FINDINGS = LINES.map((l, i) => (l.finding ? i : -1)).filter((i) => i >= 0);
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [checked, setChecked] = useState(false);
+  const report = useLabTask(task, () => flagKey(LINES, fixLabel));
 
   const toggle = (i: number) => {
     if (checked) return;
@@ -320,7 +345,15 @@ export function LineFlagger({ lines: LINES, intro, fixLabel = "Fix" }: { lines: 
         })}
       </ol>
       {!checked ? (
-        <Button onClick={() => setChecked(true)} disabled={flagged.size === 0}>Check my review</Button>
+        <Button
+          onClick={() => {
+            setChecked(true);
+            report(flagResult(found, falsePos, FINDINGS.length));
+          }}
+          disabled={flagged.size === 0}
+        >
+          Check my review
+        </Button>
       ) : (
         <div className="space-y-2">
           <Feedback

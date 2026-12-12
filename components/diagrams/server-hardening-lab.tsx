@@ -32,8 +32,8 @@ const LINES: FlagLine[] = [
 export function ServerHardeningLab() {
   return (
     <div className="space-y-8">
-      <LineFlagger lines={LINES} intro="This server is about to go live. Click every line you would fix before it does, then check." />
-      <Sorter
+      <LineFlagger task="hardening-review" lines={LINES} intro="This server is about to go live. Click every line you would fix before it does, then check." />
+      <Sorter task="deception-tools"
         prompt="Which deception tool is being described?"
         buckets={["Honeypot", "Honeynet", "Honeyfile", "Honeytoken", "Canary account"]}
         items={[

@@ -27,6 +27,7 @@ export function initialState(now = new Date()): AppState {
     attempts: [],
     exams: [],
     pbqs: [],
+    labs: [],
     srs: {},
     reviewLog: [],
     lessons: {},

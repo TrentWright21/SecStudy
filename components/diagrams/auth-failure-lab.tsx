@@ -22,5 +22,5 @@ const LINES: FlagLine[] = [
 ];
 
 export function AuthFailureLab() {
-  return <LineFlagger lines={LINES} intro="Flag every line that shows a credential or application attack, then check." fixLabel="What it shows" />;
+  return <LineFlagger task="auth-failures" lines={LINES} intro="Flag every line that shows a credential or application attack, then check." fixLabel="What it shows" />;
 }

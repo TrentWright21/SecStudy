@@ -210,7 +210,7 @@ export function IntrusionModelsLab() {
           Northgate Robotics (fictional). On 30 October an alert fires: 4 GB has been uploaded from the finance file server to an address on the internet. The investigators work backwards from the alert. Here is what they find, in the
           order they find it. For each finding, choose the Kill Chain step it belongs to.
         </p>
-        <Sorter prompt="Which Kill Chain step is this?" buckets={[...KILL_CHAIN]} items={CHAIN_ITEMS} />
+        <Sorter task="kill-chain" prompt="Which Kill Chain step is this?" buckets={[...KILL_CHAIN]} items={CHAIN_ITEMS} />
       </section>
 
       <section className="space-y-4" aria-label="Name the ATT&CK tactic">
@@ -219,7 +219,7 @@ export function IntrusionModelsLab() {
           The same intrusion, described with ATT&amp;CK tactics. A tactic is what the adversary is trying to achieve at that moment. Ten of the fifteen enterprise tactics are offered here. Notice how several different tactics sit
           inside the single Kill Chain step &lsquo;Actions on Objectives&rsquo;.
         </p>
-        <Sorter prompt="Which ATT&CK tactic is this?" buckets={TACTIC_BUCKETS} items={TACTIC_ITEMS} />
+        <Sorter task="attack-tactics" prompt="Which ATT&CK tactic is this?" buckets={TACTIC_BUCKETS} items={TACTIC_ITEMS} />
         <details className="rounded-lg border border-border p-4 text-sm">
           <summary className="cursor-pointer font-medium">Show the reconstructed timeline (open after Parts 1 and 2)</summary>
           <ol className="mt-3 space-y-2 text-xs">
@@ -244,7 +244,7 @@ export function IntrusionModelsLab() {
       <section className="space-y-4" aria-label="Sort the facts onto the Diamond Model">
         <h4 className="text-sm font-semibold">Part 3: the Diamond Model</h4>
         <p className="text-sm text-muted">The Diamond Model describes every event by four connected features. Sort each fact from the investigation onto the corner of the diamond it belongs to.</p>
-        <Sorter
+        <Sorter task="diamond-corners"
           prompt="Which corner of the diamond is this?"
           buckets={["Adversary", "Capability", "Infrastructure", "Victim"]}
           items={[
@@ -272,7 +272,7 @@ export function IntrusionModelsLab() {
 
       <section className="space-y-4" aria-label="Classify the test">
         <h4 className="text-sm font-semibold">Part 4: what kind of test is this?</h4>
-        <Sorter
+        <Sorter task="test-types"
           prompt="Which term describes this?"
           buckets={["Known environment", "Unknown environment", "Partially known environment", "Physical", "Offensive", "Defensive", "Integrated", "Passive reconnaissance", "Active reconnaissance"]}
           items={[
@@ -327,13 +327,13 @@ export function IntrusionModelsLab() {
 
       <section className="space-y-4" aria-label="Test a control by sampling">
         <h4 className="text-sm font-semibold">Part 5: test a control by sampling</h4>
-        <LineFlagger
+        <LineFlagger task="control-sample"
           lines={SAMPLE_LINES}
           fixLabel="Why it counts"
           intro={`Riverbend Water (fictional) has a control: a leaver's account is disabled within one day of the leaving date. ${POPULATION} people left this year. The auditor cannot check every one, so she tests a sample of ${SAMPLE_SIZE}: every ${POPULATION / SAMPLE_SIZE}th leaver, starting from the ${START}th. All dates are in 2026. Select every sampled record that deviates from the control.`}
         />
         <p className="text-sm text-muted">Now the conclusion. The auditor decided before testing that she could tolerate deviations in up to {percent(TOLERABLE_RATE)} of cases. The first result below is the one you have just reviewed.</p>
-        <Sorter prompt="What does the sample show?" buckets={["Supports relying on the control", "Does not support relying on it"]} items={[verdictItem(DEVIATIONS, SAMPLE.length), verdictItem(1, 60), verdictItem(2, 25)]} />
+        <Sorter task="sample-verdicts" prompt="What does the sample show?" buckets={["Supports relying on the control", "Does not support relying on it"]} items={[verdictItem(DEVIATIONS, SAMPLE.length), verdictItem(1, 60), verdictItem(2, 25)]} />
       </section>
     </div>
   );

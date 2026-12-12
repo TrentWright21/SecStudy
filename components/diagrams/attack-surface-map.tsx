@@ -124,7 +124,7 @@ export function AttackSurfaceMap() {
           })}
         </div>
       </div>
-      <Sorter
+      <Sorter task="surface-vectors"
         prompt="Which vector category fits?"
         buckets={["Browser-based", "Network-based", "Remote access", "Endpoint-based", "Supply chain", "External media"]}
         items={[

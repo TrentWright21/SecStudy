@@ -155,7 +155,7 @@ export function RecoveryTimeline() {
         </div>
       </section>
 
-      <Sorter
+      <Sorter task="recovery-metrics"
         prompt="Which metric or term is being described?"
         buckets={["RTO", "RPO", "MTTR", "MTBF"]}
         items={[

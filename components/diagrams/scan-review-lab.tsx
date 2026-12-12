@@ -9,6 +9,7 @@ import { useState } from "react";
 import { cn } from "@/components/ui";
 import { reconcile, type Asset } from "@/lib/vuln/reconcile";
 import { Feedback, Sorter } from "./kit";
+import { useFirstTries } from "@/components/labs/lab-context";
 
 const INVENTORY: Asset[] = [
   { ip: "10.40.1.10", name: "web-01", owner: "Web team", status: "in-service" },
@@ -64,6 +65,8 @@ function Reconcile() {
   const [picks, setPicks] = useState<Record<string, string>>({});
   const right = CHECKS.filter((c) => picks[c.id] === c.answer).length;
   const done = CHECKS.every((c) => picks[c.id] !== undefined);
+  // In a lab, the first answer to each question is the one that is graded.
+  const first = useFirstTries("scan-reconcile", CHECKS.length, () => CHECKS.map((c) => ({ text: c.question, answer: c.answer, why: `${c.title}. ${c.why}` })));
 
   return (
     <section className="space-y-4" aria-label="Reconcile the scan with the inventory">
@@ -120,7 +123,10 @@ function Reconcile() {
                     role="radio"
                     aria-checked={pick === o}
                     disabled={pick !== undefined}
-                    onClick={() => setPicks((p) => ({ ...p, [c.id]: o }))}
+                    onClick={() => {
+                      setPicks((p) => ({ ...p, [c.id]: o }));
+                      first(c.id, o === c.answer);
+                    }}
                     className={cn(
                       "rounded-md border px-3 py-1.5 font-mono text-xs transition-colors",
                       state === true && "border-success/60 bg-success/15",
@@ -156,7 +162,7 @@ export function ScanReviewLab() {
       <section className="space-y-4" aria-label="Triage the findings">
         <h4 className="text-sm font-semibold">Part 2: triage the findings</h4>
         <p className="text-sm text-muted">The scanner listed these findings. Read the evidence for each one and decide what happens next.</p>
-        <Sorter
+        <Sorter task="scan-triage"
           prompt="What should happen to this finding?"
           buckets={["Remediate", "False positive: document and close", "Rescan with credentials"]}
           items={[

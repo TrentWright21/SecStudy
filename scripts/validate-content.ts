@@ -27,6 +27,9 @@ const formatsUsed = r.pbq.byFormat.filter((f) => f.count > 0).length;
 console.log(`Performance-based questions: ${r.pbq.total} in ${formatsUsed} of ${r.pbq.byFormat.length} formats, ${r.pbq.unassigned} on no set`);
 for (const set of r.pbq.sets)
   console.log(`  ${set.setId}: ${set.pbqs} PBQ(s), ${set.mode} mode, about ${set.minutes} min, ${set.days.length ? `day ${set.days.join(", ")}` : "no day"}`);
+console.log(
+  `Labs: ${r.labs.total} with ${r.labs.tasks} graded tasks (${r.labs.byDomain.map((d) => `domain ${d.domain}: ${d.count}`).join(", ")}); simulations without a lab: ${r.labs.simulationsWithoutLab.join(", ") || "none"}`,
+);
 console.log("");
 
 console.log("Objective  Status     Lessons  Qs  Cards  Subtopics taught/scheduled/total");

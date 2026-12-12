@@ -29,7 +29,7 @@ import { dayMinutes } from "@/lib/scheduling/schedule";
 import { LessonView } from "./lesson-view";
 import { QuestionSet } from "./question-set";
 import { FlashcardReviewer } from "@/components/flashcards/reviewer";
-import { Diagram } from "@/components/diagrams/registry";
+import { LabVisual } from "@/components/labs/lab-visual";
 import { MockExam } from "@/components/exams/mock-exam";
 import { formStatus } from "@/lib/exams/blueprint";
 import { PbqSessionResults, PbqSetRunner } from "@/components/pbq/pbq-set";
@@ -363,7 +363,7 @@ function BlockView({
                 <Card key={v.component}>
                   <CardHeader title={v.caption} description={v.teaches} />
                   <CardBody>
-                    <Diagram name={v.component} />
+                    <LabVisual name={v.component} />
                   </CardBody>
                 </Card>
               ))}

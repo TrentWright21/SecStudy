@@ -4,7 +4,7 @@ import { BookOpen, ChevronDown, Lightbulb, Scale, Target } from "lucide-react";
 import type { Lesson } from "@/lib/content/schemas";
 import { Badge, Card, CardBody } from "@/components/ui";
 import { RichText } from "./rich-text";
-import { Diagram } from "@/components/diagrams/registry";
+import { LabVisual } from "@/components/labs/lab-visual";
 import { SOURCE_BY_ID } from "@/content/references/sources";
 import { DOMAIN_BY_ID } from "@/lib/content";
 import { useStore } from "@/lib/state/store";
@@ -73,7 +73,7 @@ export function LessonView({ lesson, visualsInline = true }: { lesson: Lesson; v
             <p className="mb-3 text-sm text-muted">{v.teaches}</p>
             <Card>
               <CardBody className="pt-5">
-                <Diagram name={v.component} />
+                <LabVisual name={v.component} />
               </CardBody>
             </Card>
           </Section>

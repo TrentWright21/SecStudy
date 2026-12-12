@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import { Button, cn } from "@/components/ui";
 import { evaluateEmail, type Disposition, type DnsRecords, type EmailMessage } from "@/lib/email/auth";
 import { Feedback, Sorter } from "./kit";
+import { useFirstTries } from "@/components/labs/lab-context";
 
 const DNS: DnsRecords = {
   spf: {
@@ -89,6 +90,10 @@ export function EmailAuthTracer() {
   const s = SCENARIOS[si];
   const v = evaluateEmail(s.msg, DNS);
   const spfRecord = DNS.spf[s.msg.mailFrom];
+  // In a lab, the first prediction for each message is the one that is graded.
+  const first = useFirstTries("email-trace", SCENARIOS.length, () =>
+    SCENARIOS.map((sc, i) => ({ text: `${i + 1}. ${sc.name}: ${sc.story}`, answer: LABEL[evaluateEmail(sc.msg, DNS).disposition], why: sc.lesson })),
+  );
 
   return (
     <div className="space-y-8">
@@ -128,7 +133,7 @@ export function EmailAuthTracer() {
           <p className="text-sm font-medium">What should the receiving mail server do with this message?</p>
           <div className="flex flex-wrap gap-2">
             {OPTIONS.map((o) => (
-              <Button key={o} variant="secondary" aria-pressed={guess === o} className={cn(guess === o && (o === v.disposition ? "border-success" : "border-danger"))} onClick={() => setGuess(o)}>
+              <Button key={o} variant="secondary" aria-pressed={guess === o} className={cn(guess === o && (o === v.disposition ? "border-success" : "border-danger"))} onClick={() => { setGuess(o); first(si, o === v.disposition); }}>
                 {LABEL[o]}
               </Button>
             ))}
@@ -180,7 +185,7 @@ export function EmailAuthTracer() {
         )}
       </section>
 
-      <Sorter
+      <Sorter task="app-controls"
         prompt="Which application or repository control fits?"
         buckets={["Secrets scanning", "Static code analysis", "Code signing", "Input validation", "Secure cookies"]}
         items={[

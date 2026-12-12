@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, cn } from "@/components/ui";
 import { Feedback, Sorter } from "./kit";
+import { useFirstTries } from "@/components/labs/lab-context";
 
 interface Option {
   label: string;
@@ -67,6 +68,13 @@ const SCENARIOS: Scenario[] = [
 export function ArchitecturePicker() {
   const [picks, setPicks] = useState<(number | null)[]>(SCENARIOS.map(() => null));
   const done = picks.filter((p, i) => p !== null && SCENARIOS[i].options[p].ok).length;
+  // In a lab, the first choice for each business is the one that is graded.
+  const first = useFirstTries("architecture-fit", SCENARIOS.length, () =>
+    SCENARIOS.map((x) => {
+      const best = x.options.find((o) => o.ok)!;
+      return { text: `${x.org}: ${x.brief}`, answer: best.label, why: best.why };
+    }),
+  );
 
   return (
     <div className="space-y-8">
@@ -87,7 +95,10 @@ export function ArchitecturePicker() {
                   variant="secondary"
                   aria-pressed={p === oi}
                   className={cn("h-auto justify-start whitespace-normal py-2 text-left", p === oi && (o.ok ? "border-success" : "border-danger"))}
-                  onClick={() => setPicks((prev) => prev.map((x, i) => (i === si ? oi : x)))}
+                  onClick={() => {
+                    setPicks((prev) => prev.map((x, i) => (i === si ? oi : x)));
+                    first(si, o.ok);
+                  }}
                 >
                   {o.label}
                 </Button>
@@ -98,7 +109,7 @@ export function ArchitecturePicker() {
         );
       })}
       <p className="text-sm font-medium" aria-live="polite">{done} of {SCENARIOS.length} businesses matched to a fitting architecture.</p>
-      <Sorter
+      <Sorter task="architecture-considerations"
         prompt="Is this a technical or a business consideration (objective 3.1)?"
         buckets={["Technical", "Business"]}
         items={[

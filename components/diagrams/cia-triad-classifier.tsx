@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import { Button, cn } from "@/components/ui";
+import { useLabTask } from "@/components/labs/lab-context";
 
 type Goal = "C" | "I" | "A";
 const GOALS: Record<Goal, { name: string; color: string; question: string; controls: string }> = {
@@ -26,6 +27,7 @@ export function CiaTriadClassifier() {
   const [picked, setPicked] = useState<Goal[]>([]);
   const [revealed, setRevealed] = useState(false);
   const [score, setScore] = useState({ right: 0, total: 0 });
+  const report = useLabTask("cia-classify", () => SCENARIOS.map((x) => ({ text: x.text, answer: x.answer.map((g) => GOALS[g].name).join(" + "), why: x.why })));
   const s = SCENARIOS[i];
   const done = i >= SCENARIOS.length;
   const correct = !done && revealed && picked.length === s.answer.length && picked.every((g) => s.answer.includes(g));
@@ -34,7 +36,9 @@ export function CiaTriadClassifier() {
   const check = () => {
     setRevealed(true);
     const ok = picked.length === s.answer.length && picked.every((g) => s.answer.includes(g));
-    setScore((x) => ({ right: x.right + (ok ? 1 : 0), total: x.total + 1 }));
+    const next = { right: score.right + (ok ? 1 : 0), total: score.total + 1 };
+    setScore(next);
+    if (next.total === SCENARIOS.length) report(next);
   };
   const nextOne = () => {
     setI((x) => x + 1);

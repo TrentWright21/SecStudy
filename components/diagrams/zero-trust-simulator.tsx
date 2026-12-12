@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { Button, cn } from "@/components/ui";
 import { Feedback, Sorter } from "./kit";
+import { useFirstTries } from "@/components/labs/lab-context";
 
 const DECISIONS = ["Allow", "Require step-up MFA", "Deny"] as const;
 
@@ -85,6 +86,8 @@ const REQUESTS: Request[] = [
 export function ZeroTrustSimulator() {
   const [picks, setPicks] = useState<(number | null)[]>(REQUESTS.map(() => null));
   const right = REQUESTS.filter((r, i) => picks[i] === r.answer).length;
+  // In a lab, the first decision on each request is the one that is graded.
+  const first = useFirstTries("zt-decisions", REQUESTS.length, () => REQUESTS.map((r) => ({ text: `${r.who} requests ${r.resource}`, answer: DECISIONS[r.answer], why: r.why })));
 
   return (
     <div className="space-y-8">
@@ -117,7 +120,10 @@ export function ZeroTrustSimulator() {
                   variant="secondary"
                   aria-pressed={p === di}
                   className={cn(p === di && (di === r.answer ? "border-success" : "border-danger"))}
-                  onClick={() => setPicks((prev) => prev.map((x, j) => (j === ri ? di : x)))}
+                  onClick={() => {
+                    setPicks((prev) => prev.map((x, j) => (j === ri ? di : x)));
+                    first(ri, di === r.answer);
+                  }}
                 >
                   {d}
                 </Button>
@@ -128,7 +134,7 @@ export function ZeroTrustSimulator() {
         );
       })}
       <p className="text-sm font-medium" aria-live="polite">{right} of {REQUESTS.length} decisions match the policy.</p>
-      <Sorter
+      <Sorter task="secure-access-options"
         prompt="Which secure access option fits the need best?"
         buckets={["Site-to-site VPN / tunnel", "SSE (cloud-delivered security)", "Out-of-band management", "Secure file transfer (SFTP/FTPS)"]}
         items={[

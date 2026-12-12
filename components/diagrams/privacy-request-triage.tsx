@@ -145,11 +145,11 @@ export function PrivacyRequestTriage() {
           Lakeside Outfitters (fictional) sells outdoor clothing online to customers in Europe, so the GDPR applies. Eight requests are waiting. For each one, choose what the privacy team should do first. Every request must be
           answered within one month of the day it arrived.
         </p>
-        <Sorter prompt="What should the privacy team do?" buckets={ACTIONS.map((a) => ACTION_LABEL[a])} items={TRIAGE_ITEMS} />
+        <Sorter task="privacy-triage" prompt="What should the privacy team do?" buckets={ACTIONS.map((a) => ACTION_LABEL[a])} items={TRIAGE_ITEMS} />
       </section>
       <section className="space-y-4" aria-label="Name the consequence">
         <h4 className="text-sm font-semibold">Part 2: what kind of consequence is this?</h4>
-        <Sorter
+        <Sorter task="compliance-consequences"
           prompt="Which consequence of non-compliance is this?"
           buckets={["Reputational damage", "Financial", "Legal", "Contractual", "Sanctions", "Loss of license"]}
           items={[
@@ -188,7 +188,7 @@ export function PrivacyRequestTriage() {
       </section>
       <section className="space-y-4" aria-label="Name the compliance term">
         <h4 className="text-sm font-semibold">Part 3: which term is being described?</h4>
-        <Sorter
+        <Sorter task="compliance-terms"
           prompt="Which compliance term is this?"
           buckets={["Opt-in", "Opt-out", "Legal hold", "Legal order", "Retention requirement", "Attestation", "Acknowledgement", "AML/CTF"]}
           items={[

@@ -23,6 +23,8 @@ import {
   type SourceRef,
 } from "@/lib/content/schemas";
 import { formStatus } from "@/lib/exams/blueprint";
+import { labProblems, labSetProblems } from "@/lib/labs/integrity";
+import { LabSchema, type Lab } from "@/lib/labs/schema";
 import { pbqProblems } from "@/lib/pbq/integrity";
 import { PBQ_WEAKEST_REF, PbqSchema, PbqSetSchema, type Pbq, type PbqFormat, type PbqSet } from "@/lib/pbq/schema";
 import { ANSWER_LENGTH_MIN_SAMPLE, ANSWER_LENGTH_WARN_PCT, answerLengthStat, type AnswerLengthStat } from "@/lib/validation/answer-length";
@@ -42,6 +44,18 @@ export interface ContentBundle {
   pbqs?: Pbq[];
   /** The PBQ sets that study days run. When absent, PBQ blocks in the curriculum are not checked. */
   pbqSets?: PbqSet[];
+  /** Labs. Optional so older bundles (and small test bundles) still validate. */
+  labs?: Lab[];
+}
+
+export interface LabReport {
+  total: number;
+  /** Graded tasks across all labs. */
+  tasks: number;
+  /** How many labs each domain has, by the domain of the lab's first objective. */
+  byDomain: { domain: string; count: number }[];
+  /** Registered simulations that no lab uses. */
+  simulationsWithoutLab: string[];
 }
 
 export interface PbqSetReport {
@@ -92,6 +106,7 @@ export interface ValidationReport {
   /** The same answer-length measurement for each pool the learner practises from (practice, lesson-check, diagnostic). */
   answerLengthByPool: { pool: string; stat: AnswerLengthStat }[];
   pbq: PbqReport;
+  labs: LabReport;
 }
 
 function check<T>(schema: z.ZodType<T>, items: unknown[], label: string, errors: string[]) {
@@ -339,6 +354,37 @@ export function validateContent(b: ContentBundle): ValidationReport {
     unassigned: pbqs.filter((p) => !setOf.has(p.id)).length,
   };
 
+  // --- Labs --------------------------------------------------------------------
+  // Every lab is well formed, runs a registered simulation that its lesson
+  // shows, and cites verified sources that the lesson also cites.
+  const labs = b.labs ?? [];
+  check(LabSchema, labs, "lab", errors);
+  const soundLabs = labs.filter((l) => LabSchema.safeParse(l).success);
+  for (const problem of labSetProblems(soundLabs)) errors.push(`labs: ${problem}`);
+  const lessonById = new Map(b.lessons.map((l) => [l.id, l]));
+  for (const l of soundLabs) {
+    if (l.examVersion !== examVersion) errors.push(`lab ${l.id}: exam version ${l.examVersion} != ${examVersion}`);
+    for (const o of l.objectiveIds) if (!objIds.has(o)) errors.push(`lab ${l.id}: unknown objective ${o}`);
+    if (!b.diagrams.includes(l.component)) errors.push(`lab ${l.id}: simulation ${l.component} is not registered`);
+    checkSources(`lab ${l.id}`, l.sourceIds);
+    for (const problem of labProblems(l)) errors.push(`lab ${l.id}: ${problem}`);
+    const lesson = lessonById.get(l.lessonId);
+    if (!lesson) {
+      errors.push(`lab ${l.id}: unknown lesson ${l.lessonId}`);
+      continue;
+    }
+    if (!lesson.visuals.some((v) => v.component === l.component)) errors.push(`lab ${l.id}: lesson ${lesson.id} does not show simulation ${l.component}`);
+    for (const o of l.objectiveIds) if (!lesson.objectiveIds.includes(o)) errors.push(`lab ${l.id}: objective ${o} is not an objective of lesson ${lesson.id}`);
+    for (const id of l.sourceIds) if (!lesson.sourceIds.includes(id)) errors.push(`lab ${l.id}: source ${id} is not cited by lesson ${lesson.id}`);
+  }
+  const usedSims = new Set(soundLabs.map((l) => l.component));
+  const labReport: LabReport = {
+    total: labs.length,
+    tasks: soundLabs.reduce((n, l) => n + l.tasks.length, 0),
+    byDomain: b.blueprint.domains.map((d) => ({ domain: d.id, count: soundLabs.filter((l) => l.objectiveIds[0].startsWith(d.id + ".")).length })),
+    simulationsWithoutLab: b.diagrams.filter((d) => !usedSims.has(d as Lab["component"])),
+  };
+
   const scheduledSubs = new Set<string>();
   for (const d of b.curriculum) {
     for (const o of [...d.objectiveIds, ...d.reviewObjectiveIds]) if (!objIds.has(o)) errors.push(`day ${d.day}: unknown objective ${o}`);
@@ -395,5 +441,6 @@ export function validateContent(b: ContentBundle): ValidationReport {
     examForms,
     answerLengthByPool,
     pbq: pbqReport,
+    labs: labReport,
   };
 }

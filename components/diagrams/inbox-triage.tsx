@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileText, Mail, MessageSquare, QrCode, RotateCcw, Smartphone, Users } from "lucide-react";
 import { Button, cn } from "@/components/ui";
 import { Feedback } from "./kit";
+import { useLabTask } from "@/components/labs/lab-context";
 
 type Channel = "Email" | "SMS" | "RCS" | "Instant message" | "Collaboration tool" | "QR code";
 
@@ -112,6 +113,9 @@ export function InboxTriage() {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<boolean | null>(null);
   const [right, setRight] = useState(0);
+  const report = useLabTask("inbox-triage", () =>
+    MESSAGES.map((x) => ({ text: `${x.channel}, from ${x.from}${x.subject ? `: "${x.subject}"` : ""}`, answer: x.phish ? "Phishing" : "Legitimate", why: `${x.why} Indicators: ${x.indicators.join("; ")}.` })),
+  );
 
   if (i >= MESSAGES.length) {
     return (
@@ -132,7 +136,9 @@ export function InboxTriage() {
   const choose = (phish: boolean) => {
     if (pick !== null) return;
     setPick(phish);
-    if (phish === m.phish) setRight((r) => r + 1);
+    const after = right + (phish === m.phish ? 1 : 0);
+    setRight(after);
+    if (i + 1 === MESSAGES.length) report({ right: after, total: MESSAGES.length });
   };
 
   return (

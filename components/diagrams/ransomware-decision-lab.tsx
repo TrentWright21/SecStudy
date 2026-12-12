@@ -6,10 +6,11 @@
  * Part 4 reviews a draft post-incident report.
  * The organization, people, times and counts are invented for the exercise.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
+import { useLabTask } from "@/components/labs/lab-context";
 import { Button, cn } from "@/components/ui";
-import { assess, ENCRYPTED_AT_START, ENCRYPTED_IF_LEFT_CONNECTED, type DecisionKey, type Decisions, type Issue } from "@/lib/ir/ransomware-response";
+import { assess, ENCRYPTED_AT_START, ENCRYPTED_IF_LEFT_CONNECTED, SOUND, type DecisionKey, type Decisions, type Issue } from "@/lib/ir/ransomware-response";
 import { Feedback, LineFlagger, Sorter, type FlagLine } from "./kit";
 
 // ------------------------------------------------------------------ Part 1: decisions
@@ -143,6 +144,19 @@ function DecisionRunner() {
   const chosen = DECISIONS.filter((d) => picks[d.key] !== undefined).length;
   const complete = chosen === DECISIONS.length;
   const outcome = complete ? assess(picks as Decisions) : null;
+  // In a lab the first complete set of six decisions is the one that is graded.
+  const report = useLabTask("ransomware-decisions", () =>
+    DECISIONS.map((d) => ({ text: `${d.title}: ${d.situation}`, answer: (d.options as { id: string; label: string }[]).find((o) => o.id === SOUND[d.key])?.label ?? "" })),
+  );
+  const graded = useRef(false);
+  const choose = (key: DecisionKey, id: string) => {
+    const next = { ...picks, [key]: id } as Partial<Decisions>;
+    setPicks(next);
+    if (!graded.current && DECISIONS.every((d) => next[d.key] !== undefined)) {
+      graded.current = true;
+      report({ right: DECISIONS.filter((d) => next[d.key] === SOUND[d.key]).length, total: DECISIONS.length });
+    }
+  };
 
   return (
     <section className="space-y-4" aria-label="Make incident response decisions in a ransomware scenario">
@@ -158,7 +172,7 @@ function DecisionRunner() {
             <p className="text-xs text-muted">{d.situation}</p>
             {d.options.map((o) => (
               <label key={o.id} className={cn("flex items-start gap-2 rounded-md border px-2 py-1.5 text-sm", picks[d.key] === o.id ? "border-accent bg-accent/10" : "border-transparent hover:bg-surface-2")}>
-                <input type="radio" name={`ir-${d.key}`} checked={picks[d.key] === o.id} onChange={() => setPicks((p) => ({ ...p, [d.key]: o.id }))} className="mt-1" />
+                <input type="radio" name={`ir-${d.key}`} checked={picks[d.key] === o.id} onChange={() => choose(d.key, o.id)} className="mt-1" />
                 <span>{o.label}</span>
               </label>
             ))}
@@ -281,7 +295,7 @@ export function RansomwareDecisionLab() {
       <DecisionRunner />
       <section className="space-y-4" aria-label="Sort actions into response stages">
         <h4 className="text-sm font-semibold">Part 2: which stage is this?</h4>
-        <Sorter
+        <Sorter task="response-stages"
           prompt="Which stage of the response is this?"
           buckets={["Containment", "Eradication", "Recovery", "Post-incident activity"]}
           items={[
@@ -330,7 +344,7 @@ export function RansomwareDecisionLab() {
       </section>
       <section className="space-y-4" aria-label="Sort notifications by audience">
         <h4 className="text-sm font-semibold">Part 3: who is being told?</h4>
-        <Sorter
+        <Sorter task="notification-audiences"
           prompt="Which kind of notification is this?"
           buckets={["Stakeholders", "Customers", "Law enforcement", "Mandatory reporting"]}
           items={[
@@ -369,7 +383,7 @@ export function RansomwareDecisionLab() {
       </section>
       <section className="space-y-4" aria-label="Review the post-incident report">
         <h4 className="text-sm font-semibold">Part 4: review the post-incident report</h4>
-        <LineFlagger
+        <LineFlagger task="report-review"
           lines={REPORT}
           fixLabel="Better"
           intro="This is the first draft of the report on the Copperline incident. A good report records what happened, finds causes the organization can fix and turns them into actions that will be completed. Select every line that falls short."

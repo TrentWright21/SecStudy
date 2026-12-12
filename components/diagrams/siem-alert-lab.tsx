@@ -5,10 +5,11 @@
  * The organization, accounts, addresses and events are invented.
  */
 import { useState } from "react";
-import { cn } from "@/components/ui";
+import { Button, cn } from "@/components/ui";
 import { failedLoginAlerts, scoreAlerts } from "@/lib/siem/failed-logins";
 import { BACKUP_SERVER, BRUTE_SOURCE, MALICIOUS_SOURCES, SAMPLE_EVENTS, SPRAY_SOURCE, WORKSTATION_FORGOT, WORKSTATION_TYPO } from "@/lib/siem/sample-events";
 import { Feedback, Sorter } from "./kit";
+import { useFirstTries, useLabTask } from "@/components/labs/lab-context";
 
 const THRESHOLDS = [3, 5, 10, 25];
 const WINDOW_SECONDS = 300;
@@ -36,6 +37,20 @@ const MISSED: Record<string, string> = {
   [BRUTE_SOURCE]: "Missed: 6 failed sign-ins against admin from 198.51.100.23. The threshold is too high to see it.",
 };
 
+/** Sources that are not attacks but can raise an alert when the rule is too sensitive. */
+const BENIGN = Object.values(VERDICT).filter((v) => !v.real).length;
+
+/** Every setting that alerts on both attacks and nothing else, for the lab's answer key. */
+function tunedSettings(): string[] {
+  const out: string[] = [];
+  for (const threshold of THRESHOLDS)
+    for (const exclude of [false, true]) {
+      const sc = scoreAlerts(failedLoginAlerts(SAMPLE_EVENTS, { threshold, windowSeconds: WINDOW_SECONDS, excludeUsers: exclude ? ["svc-backup"] : [] }), MALICIOUS_SOURCES);
+      if (sc.falsePositives === 0 && sc.missed === 0) out.push(`Alert at ${threshold} failures in 5 minutes, ${exclude ? "with svc-backup excluded" : "without excluding svc-backup"}`);
+    }
+  return out;
+}
+
 function RuleTuner() {
   const [threshold, setThreshold] = useState(3);
   const [exclude, setExclude] = useState(false);
@@ -43,6 +58,17 @@ function RuleTuner() {
   const score = scoreAlerts(alerts, MALICIOUS_SOURCES);
   const fired = new Set(alerts.map((a) => a.source));
   const tuned = score.falsePositives === 0 && score.missed === 0;
+  // The alerts re-run on every change, so a lab needs a moment to grade: the learner submits the rule.
+  // One point for each attack that alerts and for each harmless source that stays quiet.
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const report = useLabTask("siem-tune", () => [
+    {
+      text: "The setting with no false positives and no missed attacks",
+      answer: tunedSettings().join("; or ") || "None",
+      why: "The threshold has to sit above the failures an ordinary user makes and below the smaller attack. The backup job reaches more failures in five minutes than that attack does, so any threshold low enough to catch the attack also fires on the backup job: it is fixed at its source and excluded.",
+    },
+    ...Object.entries(VERDICT).map(([source, v]) => ({ text: `Source ${source}`, answer: v.label, why: v.why })),
+  ]);
 
   return (
     <section className="space-y-4" aria-label="Tune the failed sign-in rule">
@@ -113,6 +139,20 @@ function RuleTuner() {
           </p>
         )}
       </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setSubmitted(`threshold ${threshold}${exclude ? ", svc-backup excluded" : ""}`);
+            report({ right: score.truePositives + (BENIGN - score.falsePositives), total: MALICIOUS_SOURCES.length + BENIGN });
+          }}
+        >
+          Submit this rule
+        </Button>
+        <span className="text-xs text-muted" role="status">
+          {submitted === null ? "Submit when you are happy with the setting. As a lab task, the first rule you submit is the one that is graded." : `Submitted: ${submitted}.`}
+        </span>
+      </div>
     </section>
   );
 }
@@ -126,6 +166,14 @@ const FIRST_OPTIONS = [
 
 function FirstResponse() {
   const [pick, setPick] = useState<string | null>(null);
+  // In a lab, the first choice is the one that is graded.
+  const first = useFirstTries("siem-first", 1, () => [
+    {
+      text: "Which alert do you investigate first?",
+      answer: FIRST_OPTIONS.find((o) => o.id === "spray")!.text,
+      why: "An outside address now holds a working password, so an account is already compromised. The brute force failed, and the other two are not attacks.",
+    },
+  ]);
   return (
     <section className="space-y-3" aria-label="Choose the alert to investigate first">
       <h4 className="text-sm font-semibold">Part 2: which alert do you investigate first?</h4>
@@ -139,7 +187,10 @@ function FirstResponse() {
               role="radio"
               aria-checked={pick === o.id}
               disabled={pick !== null}
-              onClick={() => setPick(o.id)}
+              onClick={() => {
+                setPick(o.id);
+                first("first", o.id === "spray");
+              }}
               className={cn(
                 "rounded-md border px-3 py-2 text-left font-mono text-xs transition-colors",
                 state === true && "border-success/60 bg-success/15",
@@ -175,7 +226,7 @@ export function SiemAlertLab() {
       <FirstResponse />
       <section className="space-y-4" aria-label="Match monitoring tools to questions">
         <h4 className="text-sm font-semibold">Part 3: which tool answers the question?</h4>
-        <Sorter
+        <Sorter task="monitoring-tools"
           prompt="Which protocol or technique fits best?"
           buckets={["NetFlow", "SNMP", "Syslog", "SCAP", "Port mirroring with a packet analyzer"]}
           items={[

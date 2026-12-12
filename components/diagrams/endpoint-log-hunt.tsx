@@ -20,5 +20,5 @@ const LINES: FlagLine[] = [
 ];
 
 export function EndpointLogHunt() {
-  return <LineFlagger lines={LINES} intro="Flag every log line that is an indicator of compromise, then check." fixLabel="Why" />;
+  return <LineFlagger task="endpoint-hunt" lines={LINES} intro="Flag every log line that is an indicator of compromise, then check." fixLabel="Why" />;
 }

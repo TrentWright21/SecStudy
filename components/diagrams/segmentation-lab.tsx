@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { Button, cn } from "@/components/ui";
 import { Feedback, Sorter } from "./kit";
+import { useFirstTries, useLabTask } from "@/components/labs/lab-context";
 
 const ZONES = ["Internet-facing DMZ", "Internal user LAN", "Restricted data zone", "Management zone", "Guest network"] as const;
 
@@ -37,8 +38,8 @@ interface Placement {
 const PLACEMENTS: Placement[] = [
   {
     device: "Network IPS that must block exploits aimed at the public website",
-    options: ["Inline, between the internet firewall and the DMZ", "Passive, on a copy of traffic in the guest network", "On each employee laptop"],
-    answer: 0,
+    options: ["Passive, on a copy of traffic in the guest network", "Inline, between the internet firewall and the DMZ", "On each employee laptop"],
+    answer: 1,
     why: "An IPS can only block traffic that passes through it, so it goes inline at the division between networks, where the attack traffic flows. NIST SP 800-94 places inline sensors at network divisions such as external connections.",
   },
   {
@@ -49,20 +50,20 @@ const PLACEMENTS: Placement[] = [
   },
   {
     device: "Reverse proxy that terminates TLS and filters requests for the public website",
-    options: ["In the DMZ, in front of the web servers", "In the restricted data zone, next to the database", "On the guest network"],
-    answer: 0,
+    options: ["In the restricted data zone, next to the database", "On the guest network", "In the DMZ, in front of the web servers"],
+    answer: 2,
     why: "A reverse proxy receives internet requests on behalf of the web servers, so it sits in the DMZ in front of them and can inspect and filter what reaches them.",
   },
   {
     device: "Forward web proxy that filters staff browsing",
-    options: ["Between the internal user LAN and the internet", "In the management zone", "Between the DMZ and the database"],
-    answer: 0,
+    options: ["In the management zone", "Between the internal user LAN and the internet", "Between the DMZ and the database"],
+    answer: 1,
     why: "A forward proxy acts for internal users going out to the web, so it sits on the outbound path from the user LAN.",
   },
   {
     device: "Firewall rule set between the DMZ and the restricted data zone",
-    options: ["Allow only the web servers to reach the database on its one database port; deny everything else", "Allow all traffic so the application never breaks", "Allow the internet to reach the database directly for speed"],
-    answer: 0,
+    options: ["Allow all traffic so the application never breaks", "Allow the internet to reach the database directly for speed", "Allow only the web servers to reach the database on its one database port; deny everything else"],
+    answer: 2,
     why: "Traffic not expressly permitted should be blocked (NIST SP 800-41). Only the specific flow the application needs is allowed.",
   },
 ];
@@ -74,6 +75,9 @@ export function SegmentationLab() {
 
   const zoneScore = ASSETS.filter((a, i) => zones[i] === a.zone).length;
   const placeScore = PLACEMENTS.filter((p, i) => place[i] === p.answer).length;
+  // In a lab: the zone design is graded when it is first checked, and each device on its first placement.
+  const reportZones = useLabTask("segment-zones", () => ASSETS.map((a) => ({ text: a.name, answer: ZONES[a.zone], why: a.why })));
+  const firstPlacement = useFirstTries("segment-devices", PLACEMENTS.length, () => PLACEMENTS.map((p) => ({ text: p.device, answer: p.options[p.answer], why: p.why })));
 
   return (
     <div className="space-y-8">
@@ -106,7 +110,15 @@ export function SegmentationLab() {
             );
           })}
         </ul>
-        <Button onClick={() => setChecked(true)} disabled={zones.some((z) => z === null)}>Check my zones</Button>
+        <Button
+          onClick={() => {
+            setChecked(true);
+            reportZones({ right: zoneScore, total: ASSETS.length });
+          }}
+          disabled={zones.some((z) => z === null)}
+        >
+          Check my zones
+        </Button>
         {checked && (
           <p className="text-sm font-medium" role="status">
             {zoneScore} of {ASSETS.length} assets in the right zone.
@@ -126,7 +138,10 @@ export function SegmentationLab() {
                   variant="secondary"
                   aria-pressed={place[i] === oi}
                   className={cn("h-auto justify-start whitespace-normal py-2 text-left", place[i] === oi && (oi === p.answer ? "border-success" : "border-danger"))}
-                  onClick={() => setPlace((prev) => prev.map((x, j) => (j === i ? oi : x)))}
+                  onClick={() => {
+                    setPlace((prev) => prev.map((x, j) => (j === i ? oi : x)));
+                    firstPlacement(i, oi === p.answer);
+                  }}
                 >
                   {o}
                 </Button>
@@ -138,7 +153,7 @@ export function SegmentationLab() {
         <p className="text-sm font-medium" aria-live="polite">{placeScore} of {PLACEMENTS.length} devices placed well.</p>
       </section>
 
-      <Sorter
+      <Sorter task="segment-failure-modes"
         prompt="Part 3: should this device fail open or fail closed?"
         buckets={["Fail closed (block when it fails)", "Fail open (pass traffic when it fails)"]}
         items={[

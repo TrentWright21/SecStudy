@@ -124,7 +124,7 @@ export function IncidentLifecycleWalkthrough() {
       </section>
       <section className="space-y-4" aria-label="Sort preparation activities">
         <h4 className="text-sm font-semibold">Part 2: which preparation activity?</h4>
-        <Sorter
+        <Sorter task="preparation-activities"
           prompt="Which preparation activity is this?"
           buckets={["Training", "Testing", "Tabletop exercise", "Simulation", "Playbook"]}
           items={[
@@ -163,7 +163,7 @@ export function IncidentLifecycleWalkthrough() {
       </section>
       <section className="space-y-4" aria-label="Order evidence by volatility">
         <h4 className="text-sm font-semibold">Part 3: what do you collect first?</h4>
-        <Sequencer
+        <Sequencer task="volatility-order"
           prompt="Order of volatility: put the evidence that disappears soonest at the top"
           steps={[
             { text: "Memory contents, running processes and open network connections", why: "Gone the moment the machine is powered off, and changing every second while it runs." },
@@ -176,7 +176,7 @@ export function IncidentLifecycleWalkthrough() {
       </section>
       <section className="space-y-4" aria-label="Review the chain of custody log">
         <h4 className="text-sm font-semibold">Part 4: is the chain of custody intact?</h4>
-        <LineFlagger
+        <LineFlagger task="custody-review"
           lines={CUSTODY_LINES}
           fixLabel="Why it matters"
           intro="This is the custody log for one evidence item. A sound log shows who held the item at every moment, each handover from one named person to the next, and a hash that never changes. Select every entry that breaks the chain."

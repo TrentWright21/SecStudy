@@ -154,7 +154,7 @@ export function DataTransformer() {
         )}
       </section>
 
-      <Sorter
+      <Sorter task="data-methods"
         prompt="Which method fits each need best?"
         buckets={["Masking", "Tokenization", "Hashing", "Encryption"]}
         items={[

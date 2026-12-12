@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import { Button, cn } from "@/components/ui";
+import { useLabTask } from "@/components/labs/lab-context";
 
 /** Category and type names exactly as worded in the SY0-801 objectives (1.1). */
 const CATEGORIES = ["Technical", "Managerial", "Operational", "Physical"] as const;
@@ -37,13 +38,16 @@ export function ControlGrid() {
   const [type, setType] = useState<Type | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [score, setScore] = useState({ right: 0, total: 0 });
+  const report = useLabTask("control-grid", () => ITEMS.map((x) => ({ text: x.text, answer: `${x.cat} / ${x.type}`, why: x.why })));
   const done = i >= ITEMS.length;
   const item = ITEMS[i];
 
   const check = () => {
     if (!cat || !type) return;
     setRevealed(true);
-    setScore((s) => ({ right: s.right + (cat === item.cat && type === item.type ? 1 : 0), total: s.total + 1 }));
+    const after = { right: score.right + (cat === item.cat && type === item.type ? 1 : 0), total: score.total + 1 };
+    setScore(after);
+    if (after.total === ITEMS.length) report(after);
   };
   const next = () => {
     setI((x) => x + 1);

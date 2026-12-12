@@ -8,10 +8,11 @@
  */
 import { useState } from "react";
 import { Check, X } from "lucide-react";
-import { cn } from "@/components/ui";
+import { Button, cn } from "@/components/ui";
 import { auditPasswordPolicy, type PasswordPolicy, type PolicyFinding } from "@/lib/iam/password-policy";
 import { compareToRequired, decide, sodConflicts, type RbacModel } from "@/lib/iam/rbac";
 import { LineFlagger, Sorter, type FlagLine } from "./kit";
+import { useLabTask } from "@/components/labs/lab-context";
 
 // ------------------------------------------------------------------ Part 1: RBAC
 
@@ -77,6 +78,18 @@ function RbacConfigurator() {
   const conflicts = sodConflicts(model, SOD_PAIRS);
   const { missing, excess } = compareToRequired(grants, REQUIRED);
   const done = passed === TESTS.length && conflicts.length === 0 && missing.length === 0 && excess.length === 0;
+  // The tests re-run on every change, so a lab needs a moment to grade: the learner submits the configuration.
+  // One point per access test, plus one each for no conflict, nothing extra and nothing missing.
+  const [submitted, setSubmitted] = useState<number | null>(null);
+  const points = passed + (conflicts.length === 0 ? 1 : 0) + (excess.length === 0 ? 1 : 0) + (missing.length === 0 ? 1 : 0);
+  const report = useLabTask("rbac-configure", () => [
+    ...ROLES.map((r) => ({ text: `${r.label}: ${r.job}`, answer: REQUIRED[r.id].map((id) => perm(id).label).join(", "), why: "Only what the job description calls for." })),
+    {
+      text: "Holiday cover: also give s.lindqvist the clerk role",
+      answer: "Leave it off",
+      why: "One person holding both roles could create an invoice and approve its payment, which breaks separation of duties even though each role is clean on its own.",
+    },
+  ]);
 
   const toggle = (role: string, permission: string) =>
     setGrants((g) => {
@@ -172,6 +185,22 @@ function RbacConfigurator() {
           </p>
         )}
       </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setSubmitted(points);
+            report({ right: points, total: TESTS.length + 3 });
+          }}
+        >
+          Submit this configuration
+        </Button>
+        <span className="text-xs text-muted" role="status">
+          {submitted === null
+            ? "Submit when the tests pass and nothing extra is granted. As a lab task, the first configuration you submit is the one that is graded."
+            : `Submitted with ${submitted} of ${TESTS.length + 3} checks met.`}
+        </span>
+      </div>
     </section>
   );
 }
@@ -243,7 +272,7 @@ export function AccessControlLab() {
       <RbacConfigurator />
       <section className="space-y-4" aria-label="Name the access control model">
         <h4 className="text-sm font-semibold">Part 2: which access control model?</h4>
-        <Sorter
+        <Sorter task="access-models"
           prompt="Which access control model is this?"
           buckets={["Role-based", "Rule-based", "Time-based", "Mandatory", "Discretionary", "Just-in-time"]}
           items={[
@@ -292,7 +321,7 @@ export function AccessControlLab() {
       </section>
       <section className="space-y-4" aria-label="Decide whether a sign-in is multifactor">
         <h4 className="text-sm font-semibold">Part 3: two factors, or one factor twice?</h4>
-        <Sorter
+        <Sorter task="mfa-or-not"
           prompt="Is this sign-in multifactor?"
           buckets={["Multifactor", "Single factor"]}
           items={[
@@ -331,7 +360,7 @@ export function AccessControlLab() {
       </section>
       <section className="space-y-4" aria-label="Audit the password policy report">
         <h4 className="text-sm font-semibold">Part 4: read the password policy report</h4>
-        <LineFlagger
+        <LineFlagger task="password-policy"
           lines={POLICY_LINES}
           fixLabel="Change"
           intro="Harborview Dental (fictional) exported the password settings of its directory. Several are habits that current NIST guidance (SP 800-63B-4) now tells verifiers to avoid. Select every setting that conflicts with that guidance."

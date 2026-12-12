@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { Button, cn } from "@/components/ui";
 import { Feedback, Sorter } from "./kit";
+import { useFirstTries, useLabTask } from "@/components/labs/lab-context";
 
 const STATES = ["At rest", "In transit", "In use"] as const;
 
@@ -77,6 +78,9 @@ export function DataLabeler() {
   const [reviewed, setReviewed] = useState(false);
 
   const creepRight = GRANTS.filter((g, i) => removed[i] === !g.keep).length;
+  // In a lab: the first state and the first protection chosen for each item are graded, and the permission review when it is first checked.
+  const firstPick = useFirstTries("data-states", ITEMS.length * 2, () => ITEMS.map((it) => ({ text: it.text, answer: `${STATES[it.state]}; ${it.protections[it.answer]}`, why: it.why })));
+  const reportCreep = useLabTask("privilege-creep", () => GRANTS.map((g) => ({ text: g.name, answer: g.keep ? "Keep" : "Remove", why: g.why })));
 
   return (
     <div className="space-y-8">
@@ -95,7 +99,10 @@ export function DataLabeler() {
                     variant="secondary"
                     aria-pressed={s === si}
                     className={cn(s === si && (si === it.state ? "border-success" : "border-danger"))}
-                    onClick={() => setStates((prev) => prev.map((x, j) => (j === i ? si : x)))}
+                    onClick={() => {
+                      setStates((prev) => prev.map((x, j) => (j === i ? si : x)));
+                      firstPick(`state-${i}`, si === it.state);
+                    }}
                   >
                     {st}
                   </Button>
@@ -111,7 +118,10 @@ export function DataLabeler() {
                         variant="secondary"
                         aria-pressed={p === oi}
                         className={cn("h-auto justify-start whitespace-normal py-2 text-left", p === oi && (oi === it.answer ? "border-success" : "border-danger"))}
-                        onClick={() => setProts((prev) => prev.map((x, j) => (j === i ? oi : x)))}
+                        onClick={() => {
+                          setProts((prev) => prev.map((x, j) => (j === i ? oi : x)));
+                          firstPick(`protection-${i}`, oi === it.answer);
+                        }}
                       >
                         {o}
                       </Button>
@@ -125,7 +135,7 @@ export function DataLabeler() {
         })}
       </section>
 
-      <Sorter
+      <Sorter task="data-labels"
         prompt="Part 2: Willowcreek Analytics (fictional) uses four labels. Which one fits each item? Organizations define their own schemes; this is one example."
         buckets={["Public", "Confidential", "Restricted", "Critical"]}
         items={[
@@ -158,7 +168,14 @@ export function DataLabeler() {
             </li>
           ))}
         </ul>
-        <Button onClick={() => setReviewed(true)}>Review my changes</Button>
+        <Button
+          onClick={() => {
+            setReviewed(true);
+            reportCreep({ right: creepRight, total: GRANTS.length });
+          }}
+        >
+          Review my changes
+        </Button>
         {reviewed && (
           <p className="text-sm font-medium" role="status">
             {creepRight} of {GRANTS.length} permissions handled correctly.

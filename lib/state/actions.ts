@@ -2,8 +2,9 @@
  * Pure state transitions. The zustand store (store.ts) calls these and then
  * persists. Keeping them pure makes them easy to unit test.
  */
-import type { AppState, ExamAttempt, PbqAttempt, QuestionAttempt, StudySession } from "./types";
-import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARD_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import type { AppState, ExamAttempt, LabAttempt, PbqAttempt, QuestionAttempt, StudySession } from "./types";
+import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARD_BY_ID, LAB_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import type { LabContext } from "@/lib/labs/schema";
 import type { PbqMode } from "@/lib/pbq/schema";
 import { initialResponse, sanitizeResponse } from "@/lib/pbq/response";
 import * as exam from "@/lib/exams/attempt";
@@ -13,6 +14,8 @@ import { newCardState, review, type RatingName } from "@/lib/srs/fsrs";
 import { toISODate } from "@/lib/scheduling/dates";
 
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2));
+/** A new record id. Call it from an event handler or an action, never while rendering. */
+export const newId = uid;
 const touch = (s: AppState, now: Date): AppState => ({ ...s, updatedAt: now.toISOString() });
 
 // ---------------------------------------------------------------- sessions
@@ -324,6 +327,78 @@ export function discardPbq(s: AppState, attemptId: string, now: Date): AppState 
   const a = s.pbqs.find((x) => x.id === attemptId);
   if (!a || a.submittedAt !== null) return s;
   return touch({ ...s, pbqs: s.pbqs.filter((x) => x.id !== a.id) }, now);
+}
+
+// ---------------------------------------------------------------- labs
+
+/** The lab attempt that is still being worked on, if any. At most one per lab is open. */
+export function openLab(s: AppState, labId: string): LabAttempt | undefined {
+  return s.labs.find((x) => x.labId === labId && x.finishedAt === null);
+}
+
+interface LabRef {
+  labId: string;
+  /** The run this belongs to. An attempt with this id is created when there is none. */
+  attemptId: string;
+  taskId: string;
+  context: LabContext;
+}
+
+/**
+ * Apply a change to one run of a lab, creating its attempt on first use. A new
+ * attempt replaces any other unfinished attempt at the same lab. A finished
+ * attempt is history: `f` is told so and may only return it unchanged or with
+ * a retry counted.
+ */
+function withLabAttempt(s: AppState, ref: LabRef, now: Date, f: (x: LabAttempt, fresh: boolean) => LabAttempt): AppState {
+  const lab = LAB_BY_ID.get(ref.labId);
+  if (!lab || !ref.attemptId || !lab.tasks.some((t) => t.id === ref.taskId)) return s;
+  const iso = now.toISOString();
+  const existing = s.labs.find((x) => x.id === ref.attemptId);
+  if (existing && existing.labId !== lab.id) return s;
+  const base: LabAttempt = existing ?? { id: ref.attemptId, labId: lab.id, context: ref.context, results: {}, hints: [], revealed: [], startedAt: iso, updatedAt: iso, finishedAt: null };
+  const changed = f(base, !existing);
+  if (changed === base) return s;
+  const done = lab.tasks.every((t) => changed.results[t.id]);
+  const next: LabAttempt = { ...changed, updatedAt: iso, finishedAt: changed.finishedAt ?? (done ? iso : null) };
+  const labs = existing ? s.labs.map((x) => (x.id === existing.id ? next : x)) : [...s.labs.filter((x) => !(x.labId === lab.id && x.finishedAt === null)), next];
+  return touch({ ...s, labs }, now);
+}
+
+/**
+ * Record what a simulation reported for one task. The first completed try of
+ * a task in an attempt is its graded result; a later try only counts as a
+ * retry. A report that makes no sense (no checks, more right than there were)
+ * is dropped.
+ */
+export function recordLabTask(s: AppState, args: LabRef & { right: number; total: number }, now: Date): AppState {
+  const { right, total } = args;
+  if (!Number.isInteger(right) || !Number.isInteger(total) || total < 1 || total > 500 || right < 0 || right > total) return s;
+  return withLabAttempt(s, args, now, (x) => {
+    const had = x.results[args.taskId];
+    if (had) return { ...x, results: { ...x.results, [args.taskId]: { ...had, retries: had.retries + 1 } } };
+    if (x.finishedAt !== null) return x;
+    return { ...x, results: { ...x.results, [args.taskId]: { right, total, retries: 0, at: now.toISOString() } } };
+  });
+}
+
+/** Record that a task's hint was opened. */
+export function revealLabHint(s: AppState, args: LabRef, now: Date): AppState {
+  return withLabAttempt(s, args, now, (x) => (x.finishedAt !== null || x.hints.includes(args.taskId) ? x : { ...x, hints: [...x.hints, args.taskId] }));
+}
+
+/** Record that a task's solution was opened before the task was graded. Opening it afterwards records nothing. */
+export function revealLabSolution(s: AppState, args: LabRef, now: Date): AppState {
+  return withLabAttempt(s, args, now, (x) =>
+    x.finishedAt !== null || x.results[args.taskId] || x.revealed.includes(args.taskId) ? x : { ...x, revealed: [...x.revealed, args.taskId] },
+  );
+}
+
+/** Throw away an unfinished lab attempt. Finished attempts are history and stay. */
+export function discardLab(s: AppState, attemptId: string, now: Date): AppState {
+  const a = s.labs.find((x) => x.id === attemptId);
+  if (!a || a.finishedAt !== null) return s;
+  return touch({ ...s, labs: s.labs.filter((x) => x.id !== a.id) }, now);
 }
 
 // ---------------------------------------------------------------- flashcards

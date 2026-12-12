@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowDown, ShieldCheck, ShieldAlert } from "lucide-react";
 import { Button, cn } from "@/components/ui";
 import { Feedback } from "./kit";
+import { useLabTask } from "@/components/labs/lab-context";
 
 interface Cert {
   role: "Root CA" | "Intermediate CA" | "Server";
@@ -94,6 +95,7 @@ export function CertChain() {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  const report = useLabTask("cert-diagnose", () => SCENARIOS.map((x) => ({ text: `https://${x.site}`, answer: PROBLEMS[x.problem], why: x.why })));
   const s = SCENARIOS[i];
   const done = i >= SCENARIOS.length;
 
@@ -161,7 +163,9 @@ export function CertChain() {
               disabled={pick !== null}
               onClick={() => {
                 setPick(k);
-                if (k === s.problem) setScore((x) => x + 1);
+                const after = score + (k === s.problem ? 1 : 0);
+                setScore(after);
+                if (i + 1 === SCENARIOS.length) report({ right: after, total: SCENARIOS.length });
               }}
               className={cn(
                 "rounded-md border px-3 py-2 text-left text-sm",

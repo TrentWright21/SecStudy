@@ -87,7 +87,7 @@ export function GovernanceHierarchySorter() {
     <div className="space-y-8">
       <section className="space-y-4" aria-label="Sort statements into the governance hierarchy">
         <h4 className="text-sm font-semibold">Part 1: policy, standard, procedure or guideline?</h4>
-        <Sorter
+        <Sorter task="document-types"
           prompt="Which kind of document does this sentence come from?"
           buckets={["Policy", "Standard", "Procedure", "Guideline"]}
           items={[
@@ -136,7 +136,7 @@ export function GovernanceHierarchySorter() {
       </section>
       <section className="space-y-4" aria-label="Match situations to policies">
         <h4 className="text-sm font-semibold">Part 2: which policy covers it?</h4>
-        <Sorter
+        <Sorter task="policy-match"
           prompt="Which policy answers this question?"
           buckets={["Acceptable use (AUP)", "BYOD", "Clean desk", "Data classification and retention", "Data disposal", "Vulnerability disclosure", "Privacy", "Access control"]}
           items={[
@@ -185,7 +185,7 @@ export function GovernanceHierarchySorter() {
       </section>
       <section className="space-y-4" aria-label="Match needs to guidance documents and plans">
         <h4 className="text-sm font-semibold">Part 3: which document do you reach for?</h4>
-        <Sorter
+        <Sorter task="guidance-documents"
           prompt="Which document fits?"
           buckets={["Benchmark", "Advisory", "Implementation guide", "Reference architecture", "RFC", "Runbook", "Business continuity plan", "Disaster recovery plan"]}
           items={[
@@ -234,7 +234,7 @@ export function GovernanceHierarchySorter() {
       </section>
       <section className="space-y-4" aria-label="Review the document register">
         <h4 className="text-sm font-semibold">Part 4: review the document register</h4>
-        <LineFlagger
+        <LineFlagger task="register-review"
           lines={REGISTER_LINES}
           fixLabel="Why it matters"
           intro="Harborview Dental (fictional) keeps a register of its security documents. It is December 2026, and documents are due for review every twelve months. Each row shows the document it supports, its owner, who approved it, when it was last reviewed and whether it is worded as 'must' or 'should'. Select every row with a problem."

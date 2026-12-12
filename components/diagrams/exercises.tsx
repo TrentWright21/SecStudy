@@ -5,7 +5,7 @@ import { Sequencer, Sorter, Stepper } from "./kit";
 export function ChangeSequence() {
   return (
     <div className="space-y-8">
-      <Sequencer
+      <Sequencer task="change-order"
         prompt="Order the steps for a production firewall change at a fictional retailer"
         steps={[
           { text: "Submit a change request naming the owner, the business reason and the systems affected", why: "Every change needs a documented request and an accountable owner before anything else." },
@@ -18,7 +18,7 @@ export function ChangeSequence() {
           { text: "Verify the result, then update diagrams, documentation and version control", why: "Documentation must match reality, or the next change starts from wrong assumptions." },
         ]}
       />
-      <Sorter
+      <Sorter task="change-elements"
         prompt="Which change-management element does this describe?"
         buckets={["Impact analysis", "Backout plan", "Maintenance window", "Fail forward", "Dependencies", "Allow list update"]}
         items={[
@@ -49,7 +49,7 @@ export function TlsHandshake() {
           { title: "Application data", lane: "Both directions", body: "HTTP requests and responses flow encrypted with symmetric keys (for example AES-GCM or ChaCha20-Poly1305): confidentiality, integrity and server authentication, with forward secrecy from the ephemeral key exchange." },
         ]}
       />
-      <Sorter
+      <Sorter task="crypto-tools"
         prompt="Which tool or obfuscation technique fits?"
         buckets={["TPM", "HSM", "Key management system", "Secure enclave", "Tokenization", "Data masking", "Steganography"]}
         items={[
@@ -69,7 +69,7 @@ export function TlsHandshake() {
 export function ThreatActorProfiler() {
   return (
     <div className="space-y-8">
-      <Sorter
+      <Sorter task="actor-profile"
         prompt="Which threat actor is most likely?"
         buckets={["Unskilled attacker", "Hacktivist", "Organized crime", "State-sponsored", "Competitor", "Malicious insider", "Accidental insider"]}
         items={[
@@ -83,7 +83,7 @@ export function ThreatActorProfiler() {
           { text: "A former contractor's VPN account, never disabled, is used to copy design files at 3 a.m.", answer: 5, why: "The contractor had authorized access; misusing access that should have been removed is still an insider threat (and an offboarding failure)." },
         ]}
       />
-      <Sorter
+      <Sorter task="actor-motive"
         prompt="What is the most likely motivation?"
         buckets={["Financial", "Extortion", "Espionage", "Ideological", "Revenge", "Notoriety", "Fear/chaos", "General curiosity"]}
         items={[
@@ -104,7 +104,7 @@ export function ThreatActorProfiler() {
 export function FacilityWalk() {
   return (
     <div className="space-y-8">
-      <Sorter
+      <Sorter task="facility-walk"
         prompt="Walk the floor of Riverbend Water's (fictional) treatment plant office. Weakness or acceptable?"
         buckets={["Weakness", "Acceptable"]}
         items={[
@@ -120,7 +120,7 @@ export function FacilityWalk() {
           { text: "Reception: badges use contactless cards; staff are told to report lost badges immediately so they can be disabled.", answer: 1, why: "Prompt revocation of lost access passes limits cloning and misuse." },
         ]}
       />
-      <Sorter
+      <Sorter task="facility-vectors"
         prompt="Classify the weakness by vector"
         buckets={["Human-based", "IoT-based", "OT-based", "Physical-based", "Signal-based"]}
         items={[
@@ -141,7 +141,7 @@ export function FacilityWalk() {
 export function AiIncidentClassifier() {
   return (
     <div className="space-y-8">
-      <Sorter
+      <Sorter task="ai-attacks"
         prompt="Attacks on models: which type is this?"
         buckets={["Prompt injection", "Jailbreaking", "Poisoning", "Evasion", "Model manipulation", "Session hijacking", "Code execution"]}
         items={[
@@ -154,7 +154,7 @@ export function AiIncidentClassifier() {
           { text: "An AI coding agent with shell access is tricked by text in a README into running a command that downloads malware.", answer: 6, why: "When model output is executed with real privileges, manipulation becomes code execution. Limit tools and require approval." },
         ]}
       />
-      <Sorter
+      <Sorter task="ai-risks"
         prompt="Risks of AI output and data: which risk is this?"
         buckets={["Data loss", "Bias", "Explainability", "Hallucinations", "Privacy", "Ethical considerations"]}
         items={[

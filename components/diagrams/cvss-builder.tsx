@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, cn } from "@/components/ui";
 import { cvss31, type Cvss31Base } from "@/lib/cvss/cvss31";
 import { Feedback } from "./kit";
+import { useFirstResults } from "@/components/labs/lab-context";
 
 type Key = keyof Cvss31Base;
 
@@ -80,6 +81,13 @@ export function CvssBuilder() {
   const [m, setM] = useState<Cvss31Base>(START);
   const [challenge, setChallenge] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  // In a lab, the first check of each vulnerability is graded, one point per metric.
+  const first = useFirstResults("cvss-vectors", CHALLENGES.length, () =>
+    CHALLENGES.map((c) => {
+      const t = cvss31(c.target);
+      return { text: c.text, answer: `${t.vector} (${t.score.toFixed(1)} ${t.severity})`, why: c.why };
+    }),
+  );
   const r = cvss31(m);
   const target = challenge === null ? null : CHALLENGES[challenge];
   const wrong = target && checked ? METRICS.filter((x) => target.target[x.key] !== m[x.key]) : [];
@@ -146,7 +154,15 @@ export function CvssBuilder() {
 
       {target && (
         <div className="space-y-2">
-          <Button onClick={() => setChecked(true)} disabled={checked}>Check my vector</Button>
+          <Button
+            onClick={() => {
+              setChecked(true);
+              if (challenge !== null) first(challenge, METRICS.filter((x) => target.target[x.key] === m[x.key]).length, METRICS.length);
+            }}
+            disabled={checked}
+          >
+            Check my vector
+          </Button>
           {checked && (
             wrong.length === 0 ? (
               <Feedback ok title="Matches" why={target.why} />

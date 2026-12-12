@@ -15,6 +15,8 @@ const MIGRATIONS: Record<number, Migration> = {
   1: (doc) => ({ ...doc, schemaVersion: 2, exams: [] }),
   // 2 -> 3: performance-based question attempts were added.
   2: (doc) => ({ ...doc, schemaVersion: 3, pbqs: [] }),
+  // 3 -> 4: lab attempts were added.
+  3: (doc) => ({ ...doc, schemaVersion: 4, labs: [] }),
 };
 
 export class ImportError extends Error {}

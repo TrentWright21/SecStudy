@@ -214,7 +214,7 @@ export function FederationFlowExplorer() {
       <FlowExplorer />
       <section className="space-y-4" aria-label="Choose the protocol or service">
         <h4 className="text-sm font-semibold">Part 2: which one fits?</h4>
-        <Sorter
+        <Sorter task="protocol-fit"
           prompt="Which protocol or service fits best?"
           buckets={["SAML", "OAuth", "OpenID Connect", "LDAP"]}
           items={[
@@ -253,7 +253,7 @@ export function FederationFlowExplorer() {
       </section>
       <section className="space-y-4" aria-label="Sort accounts by type">
         <h4 className="text-sm font-semibold">Part 3: what type of account is it?</h4>
-        <Sorter
+        <Sorter task="account-types"
           prompt="Which account type is this?"
           buckets={["User", "Privileged", "Service", "Third-party", "Emergency access"]}
           items={[
@@ -292,7 +292,7 @@ export function FederationFlowExplorer() {
       </section>
       <section className="space-y-4" aria-label="Review the account list">
         <h4 className="text-sm font-semibold">Part 4: quarterly account review</h4>
-        <LineFlagger
+        <LineFlagger task="account-review"
           lines={ACCOUNT_LINES}
           fixLabel="Action"
           intro="This is the account list at Willowcreek Analytics (fictional). Each row shows the account, its type, who stands behind it, its last sign-in and its status. Policy: disable accounts unused for more than 90 days, accounts whose holder has gone, and accounts with no owner; explain every use of an emergency account. Select every account that needs action."

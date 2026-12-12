@@ -8,9 +8,10 @@
  * The organization, people, addresses and log formats are invented for the exercise.
  */
 import { useState } from "react";
+import { useFirstTries, useLabKey } from "@/components/labs/lab-context";
 import { cn } from "@/components/ui";
 import { buildTimeline, clock, correlate, misplaced, normalizeLine, type LogEvent, type Rule, type SourceSchema, type TimedEvent } from "@/lib/investigation/timeline";
-import { Feedback, LineFlagger, Sorter, type FlagLine } from "./kit";
+import { Feedback, LineFlagger, Sorter, flagKey, type FlagLine } from "./kit";
 
 // ------------------------------------------------------------------ Part 2: the evidence
 
@@ -171,6 +172,12 @@ function TimelineInvestigation() {
   const [utc, setUtc] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
   const picked = CONCLUSIONS.find((c) => c.id === pick);
+  // The corrected timeline is not on screen until the times are converted, so its answer key is registered here.
+  useLabKey("timeline-anomalies", () => flagKey(TIMELINE_LINES, "What it shows"));
+  // In a lab the first conclusion chosen is the one that is graded.
+  const first = useFirstTries("timeline-conclusion", 1, () =>
+    CONCLUSIONS.filter((c) => c.ok).map((c) => ({ text: "What does the evidence support?", answer: c.label, why: c.why })),
+  );
 
   return (
     <section className="space-y-4" aria-label="Investigate suspicious user behavior across log sources">
@@ -223,12 +230,15 @@ function TimelineInvestigation() {
           <p className="text-sm" data-testid="tl-status">
             Sorted in UTC. Every entry is in its true position, and the impossible sequence has gone.
           </p>
-          <LineFlagger key="utc" lines={TIMELINE_LINES} fixLabel="What it shows" intro="This is the corrected timeline, with all times in UTC. Select every entry that shows abnormal activity." />
+          <LineFlagger task="timeline-anomalies" key="utc" lines={TIMELINE_LINES} fixLabel="What it shows" intro="This is the corrected timeline, with all times in UTC. Select every entry that shows abnormal activity." />
           <fieldset className="space-y-2 rounded-lg border border-border p-3">
             <legend className="px-1 text-sm font-semibold">What does the evidence support?</legend>
             {CONCLUSIONS.map((c) => (
               <label key={c.id} className={cn("flex items-start gap-2 rounded-md border px-2 py-1.5 text-sm", pick === c.id ? "border-accent bg-accent/10" : "border-transparent hover:bg-surface-2")}>
-                <input type="radio" name="tl-conclusion" checked={pick === c.id} onChange={() => setPick(c.id)} className="mt-1" />
+                <input type="radio" name="tl-conclusion" checked={pick === c.id} onChange={() => {
+                    setPick(c.id);
+                    first("conclusion", c.ok);
+                  }} className="mt-1" />
                 <span>{c.label}</span>
               </label>
             ))}
@@ -247,7 +257,7 @@ export function InvestigationTimelineLab() {
     <div className="space-y-8">
       <section className="space-y-4" aria-label="Match questions to data sources">
         <h4 className="text-sm font-semibold">Part 1: which source answers the question?</h4>
-        <Sorter
+        <Sorter task="data-sources"
           prompt="Which data source answers this question best?"
           buckets={["Authentication log", "Physical access log", "NetFlow/IPFIX", "Packet capture", "Endpoint log", "Metadata"]}
           items={[
@@ -292,7 +302,7 @@ export function InvestigationTimelineLab() {
       <TimelineInvestigation />
       <section className="space-y-4" aria-label="Sort evidence techniques">
         <h4 className="text-sm font-semibold">Part 3: keeping evidence intact</h4>
-        <Sorter
+        <Sorter task="evidence-techniques"
           prompt="Which technique is this?"
           buckets={["Hashing (file or log integrity)", "Memory dump", "Bit-level copy", "Snapshot"]}
           items={[
@@ -331,7 +341,7 @@ export function InvestigationTimelineLab() {
       </section>
       <section className="space-y-4" aria-label="Sort stakeholders">
         <h4 className="text-sm font-semibold">Part 4: who do you bring in?</h4>
-        <Sorter
+        <Sorter task="investigation-stakeholders"
           prompt="Which stakeholder does the investigator need?"
           buckets={["Human Resources (HR)", "Accounts", "Legal"]}
           items={[

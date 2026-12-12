@@ -9,6 +9,7 @@ import { useNow } from "@/hooks/use-now";
 import { masteryAll } from "@/lib/state/derived";
 import { MASTERY_LABEL, type MasteryLevel } from "@/lib/mastery/mastery";
 import { PBQ_FORMAT_LABEL } from "@/lib/pbq/schema";
+import { LAB_STATUS_LABEL, labRecord } from "@/lib/labs/stats";
 import { formatDate } from "@/lib/scheduling/dates";
 
 const LEVEL_COLOR: Record<MasteryLevel, string> = {
@@ -70,7 +71,7 @@ export default function ObjectivesPage() {
                       <Badge color={LEVEL_COLOR[m.level]}>{MASTERY_LABEL[m.level]}{m.score !== null ? ` · ${m.score}%` : ""}</Badge>
                     </span>
                     <span className="hidden text-xs text-muted md:block">
-                      {c.lessons.length} lesson · {practice} practice q · {c.flashcards.length} cards{c.pbqs.length ? ` · ${c.pbqs.length} PBQ` : ""}
+                      {c.lessons.length} lesson · {practice} practice q · {c.flashcards.length} cards{c.pbqs.length ? ` · ${c.pbqs.length} PBQ` : ""}{c.labs.length ? ` · ${c.labs.length} ${c.labs.length === 1 ? "lab" : "labs"}` : ""}
                     </span>
                     <ChevronDown className={cn("hidden h-4 w-4 text-muted transition-transform md:block", isOpen && "rotate-180")} aria-hidden />
                   </button>
@@ -107,6 +108,21 @@ export default function ObjectivesPage() {
                               <li key={p.id}>
                                 <Link href={`/pbq#${p.id}`} className="text-accent hover:underline">{p.title}</Link>
                                 <span className="text-muted"> · {PBQ_FORMAT_LABEL[p.format]}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-muted">None written for this objective yet.</p>
+                        )}
+                      </div>
+                      <div data-testid={`obj-labs-${o.id}`}>
+                        <p className="mb-1 text-xs text-muted">Labs</p>
+                        {c.labs.length ? (
+                          <ul className="list-disc pl-5">
+                            {c.labs.map((l) => (
+                              <li key={l.id}>
+                                <Link href={`/labs?lab=${l.id}`} className="text-accent hover:underline">{l.title}</Link>
+                                <span className="text-muted"> · {LAB_STATUS_LABEL[labRecord(l, state.labs).status]}</span>
                               </li>
                             ))}
                           </ul>

@@ -50,13 +50,29 @@ Required sections: overview, foundation (for beginners), technical sections (opt
 - `estimatedMinutes` should be honest; the validator warns when a set runs well over its block.
 - Run `npm run validate:content` and `npx vitest run tests/unit/pbq-content.test.ts`. The tests enter each answer key and require full marks, and require an untouched attempt to score zero.
 
+## Labs (`content/labs/lab-dD.ts`)
+
+A lab is a simulation from `components/diagrams/` with a graded write-up around it. The simulation does the grading; the lab says what the tasks are.
+
+- id `lab-D-NNN`, where D is the domain of the first objective. Status `authored`. Add the lab to its domain file; `content/labs/index.ts` builds the list. One lab per simulation, and one simulation per lab.
+- `lessonId` is the lesson whose `visuals` show the simulation. `objectiveIds` must be among that lesson's objectives and `sourceIds` among its verified sources; the validator checks all three.
+- **Task ids are the contract with the simulation.** Each task's `id` must be reported by the simulation: a `task="..."` prop on a `Sorter`, `Sequencer` or `LineFlagger`, or a call to `useLabTask`, `useFirstTries` or `useFirstResults` (see `components/labs/lab-context.tsx`). Every id a simulation reports must be a task of its lab, used once, and unique across all labs. `tests/unit/lab-content.test.ts` reads the source files and fails otherwise.
+- A graded part should report once, at a moment the learner chooses (a Check or Submit button, or the last item answered), and should register its answer key so that the lab can list it under the solution. If a part is not on screen from the start, register its key with `useLabKey`.
+- Before writing the criterion, hint and solution, print the simulation's data and read it. Every item, figure and count the write-up mentions must match what the simulation shows and grades; this is where the first drafts went wrong (examples that were not in the sorter, a per-window count that was really a per-hour count).
+- `criterion` says what to do and what counts ("the first check is the one that counts"). The pass mark is added on screen: 80% unless the task sets `passPct`. Use 100 for a task with a single right end state (a rule set that must pass every test), and a lower mark only for a short task where one slip would otherwise fail it.
+- `hint` points to the method and never states an answer. `solution` explains the reasoning in prose; do not paste the answer key, because the lab lists the simulation's own key beneath it.
+- `scenario`: a fictional organization and what the learner has been asked to do, in plain prose. Fictional names, `.example` domains, private 10.x and documentation address ranges only. Nothing may ask the learner to touch a real system.
+- A simulation with nothing to grade (a demo that only shows something) gets no lab. `npm run validate:content` lists the simulations without a lab.
+- Lab results must stay out of mastery and readiness: a lab gives feedback as the learner works.
+- Run `npm run validate:content` and `npx vitest run tests/unit/lab-content.test.ts`, then open the lab on `/labs`, complete each task once and open each solution to see that every task grades and shows its key.
+
 ## Flashcards (`content/flashcards/fc-D-N.ts`)
 
 id `fc-D-N-NNN`; kinds term, acronym, concept, scenario, comparison, process, port, formula. One fact per card; backs short enough to recall in a few seconds. Acronym cards feed the Acronyms page.
 
 ## Interactive visuals
 
-Add a component in `components/diagrams/`, register it in `registry.tsx` and its name in `names.ts`. It must be keyboard-accessible and teach the thing named in its `teaches` field.
+Add a component in `components/diagrams/`, register it in `registry.tsx` and its name in `names.ts`. It must be keyboard-accessible and teach the thing named in its `teaches` field. If it grades anything, give each graded part a task id and write its lab (see Labs above); a lesson's exercise and its lab are the same simulation.
 
 ## Review workflow
 

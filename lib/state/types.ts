@@ -5,9 +5,10 @@
  * Bump SCHEMA_VERSION and add a step in migrate.ts whenever the shape changes.
  */
 import { z } from "zod";
+import { LabAttemptSchema } from "@/lib/labs/schema";
 import { PbqModeSchema, PbqResponseSchema } from "@/lib/pbq/schema";
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 const isoDateTime = z.iso.datetime({ offset: true });
 const isoDate = z.iso.date();
@@ -125,6 +126,9 @@ export const PbqAttemptSchema = z.object({
 });
 export type PbqAttempt = z.infer<typeof PbqAttemptSchema>;
 
+export { LabAttemptSchema };
+export type { LabAttempt } from "@/lib/labs/schema";
+
 /** Serialized ts-fsrs card state. Dates as ISO strings. */
 export const SrsCardStateSchema = z.object({
   cardId: z.string(),
@@ -186,6 +190,8 @@ export const AppStateSchema = z.object({
   exams: z.array(ExamAttemptSchema),
   /** Performance-based question attempts, oldest first. At most one per PBQ is open (not submitted). */
   pbqs: z.array(PbqAttemptSchema),
+  /** Lab attempts, oldest first. At most one per lab is open (not every task graded yet). */
+  labs: z.array(LabAttemptSchema),
   srs: z.record(z.string(), SrsCardStateSchema),
   reviewLog: z.array(ReviewLogSchema),
   lessons: z.record(z.string(), LessonProgressSchema),

@@ -7,9 +7,10 @@
  * The organization, accounts and workflow are invented for the exercise.
  */
 import { useState } from "react";
-import { cn } from "@/components/ui";
+import { Button, cn } from "@/components/ui";
 import { applyGuardrails, plan, type RunResult, type State } from "@/lib/automation/reconcile";
 import { LineFlagger, Sorter, type FlagLine } from "./kit";
+import { useLabTask } from "@/components/labs/lab-context";
 
 // ------------------------------------------------------------------ Part 1: guardrails
 
@@ -47,6 +48,13 @@ function GuardrailRunner() {
   const normalGood = !normal.halted && leaverDone === 1 && wrongNormal === 0 && joinerDone === 1 && normal.pending.length === 0;
   const truncatedGood = truncated.halted;
   const done = normalGood && truncatedGood;
+  // The two nights re-run on every change, so a lab needs a moment to grade: the learner submits the guardrails.
+  const [submitted, setSubmitted] = useState<number | null>(null);
+  const report = useLabTask("automation-guardrails", () => [
+    { text: "Protected accounts: the job never changes service or emergency access accounts", answer: "On", why: "HR has never listed non-person accounts, so without this the rule disables them every night." },
+    { text: "Change limit: halt the run and alert a person if it would disable more than 2 accounts", answer: "On", why: "An ordinary night disables one leaver. A truncated export asks for far more, so the run stops itself before changing anything." },
+    { text: "Manual approval: hold every change until a person approves it", answer: "Off", why: "It would hold the routine changes too, so the new starter has no account in the morning and reviewers learn to approve without reading." },
+  ]);
 
   const options = [
     { id: "protect", on: protect, set: setProtect, label: "Protected accounts: the job never changes service or emergency access accounts" },
@@ -119,6 +127,23 @@ function GuardrailRunner() {
       ) : (
         <p className="text-sm text-muted">Goal: the normal night disables only the leaver and creates the new starter with nothing waiting, and the truncated export changes nothing.</p>
       )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          onClick={() => {
+            const good = (normalGood ? 1 : 0) + (truncatedGood ? 1 : 0);
+            setSubmitted(good);
+            report({ right: good, total: 2 });
+          }}
+        >
+          Submit these guardrails
+        </Button>
+        <span className="text-xs text-muted" role="status">
+          {submitted === null
+            ? "Submit when both nights end the way they should. As a lab task, the first set you submit is the one that is graded."
+            : `Submitted with ${submitted} of 2 nights ending the way they should.`}
+        </span>
+      </div>
     </section>
   );
 }
@@ -157,14 +182,14 @@ export function AutomationGuardrailsLab() {
       <GuardrailRunner />
       <section className="space-y-4" aria-label="Find insecure steps in a release workflow">
         <h4 className="text-sm font-semibold">Part 2: find the insecure steps in the pipeline</h4>
-        <LineFlagger
+        <LineFlagger task="release-workflow"
           lines={WORKFLOW}
           intro="This is the release workflow for an online shop. Some steps are sound. Select every step that weakens the pipeline's security."
         />
       </section>
       <section className="space-y-4" aria-label="Match automation use cases">
         <h4 className="text-sm font-semibold">Part 3: which automation use case?</h4>
-        <Sorter
+        <Sorter task="automation-use-cases"
           prompt="Which use case of automation is this?"
           buckets={["User provisioning", "Resource provisioning", "Desired state management", "Anomaly detection", "Ticket management"]}
           items={[
@@ -203,7 +228,7 @@ export function AutomationGuardrailsLab() {
       </section>
       <section className="space-y-4" aria-label="Match AI capabilities">
         <h4 className="text-sm font-semibold">Part 4: which AI capability?</h4>
-        <Sorter
+        <Sorter task="ai-capabilities"
           prompt="Which AI capability is being used?"
           buckets={["Agentic", "Chatbot", "Predictive analysis", "AI-augmented baseline"]}
           items={[

@@ -7,6 +7,7 @@
  * The company, the figures and the appetite are invented for the exercise.
  */
 import { useState } from "react";
+import { useFirstResults, useFirstTries } from "@/components/labs/lab-context";
 import { cn, Button } from "@/components/ui";
 import { ale, aroFromInterval, band, compare, score, sle, verdict, type AppetiteBreach, type Treatment } from "@/lib/risk/exposure";
 import { APPETITE, MATH_PROBLEMS, REGISTER, TREATMENT_LABEL, type MathProblem, type RegisterRisk } from "@/lib/risk/scenarios";
@@ -19,7 +20,7 @@ const parse = (s: string) => Number(s.replace(/[$,\s]/g, ""));
 
 // ------------------------------------------------------------------ Part 1: arithmetic
 
-function MathCard({ problem, n }: { problem: MathProblem; n: number }) {
+function MathCard({ problem, n, onCheck }: { problem: MathProblem; n: number; onCheck: (id: string, right: number, total: number) => void }) {
   const [input, setInput] = useState({ sle: "", aro: "", ale: "" });
   const [checked, setChecked] = useState(false);
   const [shown, setShown] = useState(false);
@@ -62,7 +63,14 @@ function MathCard({ problem, n }: { problem: MathProblem; n: number }) {
         {field("aro", "ARO (times a year)")}
         {field("ale", "ALE ($ a year)")}
       </div>
-      <Button variant="secondary" disabled={!filled} onClick={() => setChecked(true)}>
+      <Button
+        variant="secondary"
+        disabled={!filled}
+        onClick={() => {
+          setChecked(true);
+          onCheck(problem.id, [right.sle, right.aro, right.ale].filter(Boolean).length, 3);
+        }}
+      >
         Check problem {n}
       </Button>
       {checked && !allRight && !shown && (
@@ -82,6 +90,28 @@ function MathCard({ problem, n }: { problem: MathProblem; n: number }) {
         />
       )}
     </fieldset>
+  );
+}
+
+function MathProblems() {
+  // In a lab, each problem is graded the first time it is checked: one point for each of its three figures.
+  const first = useFirstResults("risk-arithmetic", MATH_PROBLEMS.length, () =>
+    MATH_PROBLEMS.map((p, i) => {
+      const single = sle(p.assetValue, p.exposureFactor);
+      const perYear = aroFromInterval(p.everyYears);
+      return {
+        text: `Problem ${i + 1}: ${p.text}`,
+        answer: `SLE ${usd(single)}, ARO ${rate(perYear)}, ALE ${usd(ale(single, perYear))} a year`,
+        why: `SLE = ${usd(p.assetValue)} × ${p.exposureFactor}. ${p.everyYears >= 1 ? `ARO = 1 ÷ ${p.everyYears}` : `ARO is the ${rate(perYear)} times a year it happens`}. ALE = SLE × ARO.`,
+      };
+    }),
+  );
+  return (
+    <div className="grid gap-3">
+      {MATH_PROBLEMS.map((p, i) => (
+        <MathCard key={p.id} problem={p} n={i + 1} onCheck={first} />
+      ))}
+    </div>
   );
 }
 
@@ -176,6 +206,10 @@ function Register() {
   const residual = chosen.reduce((sum, o) => sum + (o?.residualAle ?? 0), 0);
   const cost = chosen.reduce((sum, o) => sum + (o?.annualCost ?? 0), 0);
   const outside = chosen.filter((o) => o && !o.withinAppetite).length;
+  // In a lab, the first treatment chosen for each risk is the one that is graded.
+  const first = useFirstTries("risk-treatments", REGISTER.length, () =>
+    results.map((r) => ({ text: `${r.risk.id} ${r.risk.title}: ${r.risk.description}`, answer: r.best ? TREATMENT_LABEL[r.best] : "None", why: r.risk.lesson })),
+  );
 
   return (
     <div className="space-y-4">
@@ -185,7 +219,12 @@ function Register() {
       </p>
       <div className="grid gap-3 lg:grid-cols-2">
         {REGISTER.map((r) => (
-          <RiskCard key={r.id} risk={r} pick={picks[r.id]} onPick={(t) => setPicks((p) => ({ ...p, [r.id]: t }))} />
+          <RiskCard key={r.id} risk={r} pick={picks[r.id]} 
+            onPick={(t) => {
+              setPicks((p) => ({ ...p, [r.id]: t }));
+              first(r.id, t === results.find((x) => x.risk.id === r.id)?.best);
+            }}
+          />
         ))}
       </div>
       <p className={cn("rounded-lg border p-3 text-sm font-medium", done && bestCount === REGISTER.length ? "border-success/50" : "border-border")} data-testid="risk-summary" aria-live="polite">
@@ -209,11 +248,7 @@ export function RiskTreatmentLab() {
         <p className="text-sm text-muted">
           SLE = asset value × exposure factor. ARO = how many times a year the event is expected. ALE = SLE × ARO. Work each one out, then check.
         </p>
-        <div className="grid gap-3">
-          {MATH_PROBLEMS.map((p, i) => (
-            <MathCard key={p.id} problem={p} n={i + 1} />
-          ))}
-        </div>
+        <MathProblems />
       </section>
       <section className="space-y-4" aria-label="Treat the risk register">
         <h4 className="text-sm font-semibold">Part 2: choose a treatment for each risk in the register</h4>
@@ -221,7 +256,7 @@ export function RiskTreatmentLab() {
       </section>
       <section className="space-y-4" aria-label="Name the treatment">
         <h4 className="text-sm font-semibold">Part 3: which treatment is being described?</h4>
-        <Sorter
+        <Sorter task="treatment-names"
           prompt="Which risk treatment is this?"
           buckets={["Accept", "Mitigate", "Transfer", "Avoid"]}
           items={[
@@ -270,7 +305,7 @@ export function RiskTreatmentLab() {
       </section>
       <section className="space-y-4" aria-label="Name the term">
         <h4 className="text-sm font-semibold">Part 4: which term is being described?</h4>
-        <Sorter
+        <Sorter task="risk-terms"
           prompt="Which risk term is this?"
           buckets={["Risk appetite", "Residual risk", "Business impact analysis", "Risk register", "Risk owner", "Qualitative analysis", "Quantitative analysis", "Exposure factor"]}
           items={[

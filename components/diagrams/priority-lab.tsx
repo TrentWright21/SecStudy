@@ -10,6 +10,7 @@ import { Button, cn } from "@/components/ui";
 import { severity } from "@/lib/cvss/cvss31";
 import { prioritize, type PriorityInput, type Tier } from "@/lib/vuln/prioritize";
 import { Sorter } from "./kit";
+import { useLabTask } from "@/components/labs/lab-context";
 
 interface Finding extends PriorityInput {
   id: string;
@@ -57,6 +58,13 @@ function Prioritizer() {
   const [checked, setChecked] = useState(false);
   const complete = FINDINGS.every((f) => picks[f.id]);
   const right = FINDINGS.filter((f) => picks[f.id] === RESULTS[f.id].tier).length;
+  // In a lab, the priorities are graded when they are first checked.
+  const report = useLabTask("vuln-priorities", () =>
+    FINDINGS.map((f) => {
+      const r = RESULTS[f.id];
+      return { text: `${f.title}: ${f.asset}`, answer: TIER_LABEL[r.tier], why: `${r.parts.map((p) => `${p.label} ${p.points >= 0 ? "+" : ""}${p.points}`).join(", ")} = ${r.points} points.` };
+    }),
+  );
 
   return (
     <section className="space-y-4" aria-label="Prioritize ten vulnerabilities">
@@ -122,7 +130,13 @@ function Prioritizer() {
         })}
       </ol>
       {!checked ? (
-        <Button onClick={() => setChecked(true)} disabled={!complete}>
+        <Button
+          onClick={() => {
+            setChecked(true);
+            report({ right, total: FINDINGS.length });
+          }}
+          disabled={!complete}
+        >
           Check my priorities
         </Button>
       ) : (
@@ -177,7 +191,7 @@ export function PriorityLab() {
       <Prioritizer />
       <section className="space-y-4" aria-label="Reporting channels">
         <h4 className="text-sm font-semibold">Part 2: where does this report belong?</h4>
-        <Sorter
+        <Sorter task="report-channels"
           prompt="Which kind of reporting is this?"
           buckets={["Internal reporting", "Bug bounty program", "Responsible disclosure"]}
           items={[

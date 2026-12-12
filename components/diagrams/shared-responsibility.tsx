@@ -70,7 +70,7 @@ export function SharedResponsibility() {
         </ul>
         <p className="text-xs text-muted">The top four rows never move: data, access, endpoints and configuration stay with the customer in every model.</p>
       </div>
-      <Sorter
+      <Sorter task="cloud-responsibility"
         prompt="Who is responsible for fixing this?"
         buckets={["Customer", "Cloud provider"]}
         items={[

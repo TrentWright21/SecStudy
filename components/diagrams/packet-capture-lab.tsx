@@ -20,5 +20,5 @@ const LINES: FlagLine[] = [
 ];
 
 export function PacketCaptureLab() {
-  return <LineFlagger lines={LINES} intro="Flag every packet that shows an attack or exposure, then check." fixLabel="What it shows" />;
+  return <LineFlagger task="packet-capture" lines={LINES} intro="Flag every packet that shows an attack or exposure, then check." fixLabel="What it shows" />;
 }

@@ -9,6 +9,7 @@ import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { Button, cn } from "@/components/ui";
 import { evaluate, type Action, type Packet, type Rule } from "@/lib/firewall/evaluate";
 import { Sorter } from "./kit";
+import { useLabTask } from "@/components/labs/lab-context";
 
 const NAMES: Record<string, string> = {
   any: "any",
@@ -41,6 +42,9 @@ const TESTS: { label: string; packet: Packet; want: Action; why: string }[] = [
   { label: "Known attacker address requests the website", packet: { src: "bad", dst: "web", port: 443 }, want: "deny", why: "A block rule only works if it sits above the rule that would allow the traffic." },
 ];
 
+/** One rule set that passes every test, for the lab's answer key. */
+const MODEL = ["deny-bad", "allow-https", "allow-ssh-jump", "allow-web-db"];
+
 function ruleText(r: Rule) {
   return `${r.action.toUpperCase()}  ${NAMES[r.src]} → ${NAMES[r.dst]}  port ${r.port}`;
 }
@@ -51,6 +55,16 @@ export function FirewallRulesLab() {
   const rules = active.map((id) => RULE_BY_ID[id]);
   const results = TESTS.map((t) => evaluate(rules, t.packet));
   const passed = results.filter((r, i) => r.action === TESTS[i].want).length;
+  // The tests re-run on every change, so a lab needs a moment to grade: the learner submits the rule set.
+  const [submitted, setSubmitted] = useState<number | null>(null);
+  const report = useLabTask("firewall-rules", () => [
+    {
+      text: "A rule set that passes all seven tests, top to bottom",
+      answer: `${MODEL.map((id, i) => `${i + 1}. ${ruleText(RULE_BY_ID[id])}`).join("; ")}; then the implicit deny`,
+      why: "The block rule sits above the allow rule it has to override, each allow rule names one source, one destination and one port, and everything else falls through to the implicit deny.",
+    },
+    ...TESTS.map((t) => ({ text: t.label, answer: t.want === "allow" ? "Must be allowed" : "Must be denied", why: t.why })),
+  ]);
 
   const move = (i: number, d: -1 | 1) =>
     setActive((prev) => {
@@ -142,9 +156,25 @@ export function FirewallRulesLab() {
           {passed} of {TESTS.length} tests behave as required.
           {passed === TESTS.length && " The rule set allows only what the business needs, and the block rule sits above the allow rule it overrides."}
         </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setSubmitted(passed);
+              report({ right: passed, total: TESTS.length });
+            }}
+          >
+            Submit rule set
+          </Button>
+          <span className="text-xs text-muted" role="status">
+            {submitted === null
+              ? "Submit when the tests behave as required. As a lab task, the first rule set you submit is the one that is graded."
+              : `Submitted with ${submitted} of ${TESTS.length} tests behaving as required.`}
+          </span>
+        </div>
       </section>
 
-      <Sorter
+      <Sorter task="defense-controls"
         prompt="Which control fits the need best?"
         buckets={["EDR", "MDM", "WAF", "NAC", "WIPS"]}
         items={[

@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { Button, cn } from "@/components/ui";
 import { Feedback, Sorter } from "./kit";
+import { useLabTask } from "@/components/labs/lab-context";
 
 interface Strategy {
   name: string;
@@ -52,6 +53,13 @@ export function DrStrategyLab() {
     return STRATEGIES[p - 1].hours <= s.rtoHours;
   });
   const pass = allPicked && meets.every(Boolean) && spent <= BUDGET;
+  // In a lab, the plan is graded when it is first checked: one point per system given the cheapest strategy that meets its RTO.
+  const report = useLabTask("dr-plan", () =>
+    SYSTEMS.map((sys) => {
+      const best = STRATEGIES.find((st) => st.hours <= sys.rtoHours)!;
+      return { text: `${sys.name} (RTO ${sys.rtoLabel})`, answer: best.name, why: `Recovers in ${best.label} for ${best.cost} units a year: the cheapest strategy that still meets the objective.` };
+    }),
+  );
 
   return (
     <div className="space-y-8">
@@ -120,7 +128,15 @@ export function DrStrategyLab() {
         <p className={cn("text-sm font-medium", spent > BUDGET && "text-danger")} aria-live="polite">
           Budget used: {spent} of {BUDGET}
         </p>
-        <Button onClick={() => setChecked(true)} disabled={!allPicked}>Check my plan</Button>
+        <Button
+          onClick={() => {
+            setChecked(true);
+            report({ right: SYSTEMS.filter((_, i) => meets[i] && !overspec[i]).length, total: SYSTEMS.length });
+          }}
+          disabled={!allPicked}
+        >
+          Check my plan
+        </Button>
         {checked && (
           <Feedback
             ok={pass}
@@ -136,7 +152,7 @@ export function DrStrategyLab() {
         )}
       </section>
 
-      <Sorter
+      <Sorter task="redundancy-solutions"
         prompt="Which redundancy solution addresses this need?"
         buckets={["UPS", "Generator", "Load balancer", "Failover cluster"]}
         items={[

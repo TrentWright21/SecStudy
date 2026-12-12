@@ -76,7 +76,7 @@ export function ThirdPartyRiskLab() {
     <div className="space-y-8">
       <section className="space-y-4" aria-label="Choose the request to send">
         <h4 className="text-sm font-semibold">Part 1: which request does the buyer send?</h4>
-        <Sorter
+        <Sorter task="request-types"
           prompt="Which request fits this stage of buying?"
           buckets={["RFI", "RFQ", "RFP", "EOI"]}
           items={[
@@ -115,7 +115,7 @@ export function ThirdPartyRiskLab() {
       </section>
       <section className="space-y-4" aria-label="Match situations to agreement types">
         <h4 className="text-sm font-semibold">Part 2: which agreement fits?</h4>
-        <Sorter
+        <Sorter task="agreement-types"
           prompt="Which agreement is this?"
           buckets={["SLA", "SLO", "MOU", "MOA", "NDA", "MSA", "SOW"]}
           items={[
@@ -169,7 +169,7 @@ export function ThirdPartyRiskLab() {
       </section>
       <section className="space-y-4" aria-label="Order the vendor life cycle">
         <h4 className="text-sm font-semibold">Part 3: the life of a vendor relationship</h4>
-        <Sequencer
+        <Sequencer task="vendor-lifecycle"
           prompt="Put the stages in order, from first to last"
           steps={[
             { text: "Define the need and ask the market what is available (RFI or EOI)", why: "You cannot write requirements, or a shortlist, before you know what you need and who could supply it." },
@@ -184,7 +184,7 @@ export function ThirdPartyRiskLab() {
       </section>
       <section className="space-y-4" aria-label="Review the vendor registry">
         <h4 className="text-sm font-semibold">Part 4: review the vendor registry</h4>
-        <LineFlagger
+        <LineFlagger task="registry-review"
           lines={REGISTRY_LINES}
           fixLabel="Why it matters"
           intro="Copperline Freight (fictional) keeps a registry of its vendors. It is December 2026. Its third-party policy says: critical vendors are assessed every 12 months and important ones every 24; a vendor holding confidential data needs a current independent attestation; that vendor, and any critical vendor, needs a right-to-audit clause; confidential data is held in the home country; and a vendor that misses its service level in three of the last six months is escalated. Select every vendor that breaks the policy."

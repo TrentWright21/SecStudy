@@ -25,5 +25,5 @@ const LINES: FlagLine[] = [
 ];
 
 export function PipelineReview() {
-  return <LineFlagger lines={LINES} intro="Click every line you would flag in a security review, then check." />;
+  return <LineFlagger task="pipeline-review" lines={LINES} intro="Click every line you would flag in a security review, then check." />;
 }

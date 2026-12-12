@@ -86,7 +86,7 @@ export function AwarenessProgramLab() {
     <div className="space-y-8">
       <section className="space-y-4" aria-label="Choose how to deliver the training">
         <h4 className="text-sm font-semibold">Part 1: how is the training delivered?</h4>
-        <Sorter
+        <Sorter task="delivery-methods"
           prompt="Which delivery method is this?"
           buckets={["LMS", "Self-service portal", "One-to-one", "One-to-many"]}
           items={[
@@ -152,7 +152,7 @@ export function AwarenessProgramLab() {
           })}
         </div>
         <p className="text-xs text-muted">Yearly awareness module completed by {pct(COMPLETION)} of staff.</p>
-        <Sorter prompt="Do the results support this statement?" buckets={["Supported", "Not supported"]} items={CLAIM_ITEMS} />
+        <Sorter task="report-claims" prompt="Do the results support this statement?" buckets={["Supported", "Not supported"]} items={CLAIM_ITEMS} />
       </section>
 
       <section className="space-y-4" aria-label="Score behavior risk and choose the training">
@@ -161,13 +161,13 @@ export function AwarenessProgramLab() {
           Pinecrest gives each person a simple risk score from their last four simulations: {WEIGHTS.click} points for each click, {WEIGHTS.overdue} if the yearly refresher is overdue, {WEIGHTS.highExposure} for a high-exposure role, and one
           point off for each report. A score of 7 or more is high and 3 to 6 is medium. The score is used to decide who needs help, not to punish. For each person, choose the training they need next.
         </p>
-        <Sorter prompt="Which training does this person need next?" buckets={TYPES.map((t) => TYPE_LABEL[t])} items={PEOPLE_ITEMS} />
+        <Sorter task="training-needs" prompt="Which training does this person need next?" buckets={TYPES.map((t) => TYPE_LABEL[t])} items={PEOPLE_ITEMS} />
       </section>
 
       <section className="space-y-4" aria-label="Match the situation to the training topic">
         <h4 className="text-sm font-semibold">Part 4: which topic covers it?</h4>
         <p className="text-sm text-muted">Several topics overlap. Choose the most specific one.</p>
-        <Sorter
+        <Sorter task="training-topics"
           prompt="Which training topic covers this?"
           buckets={["Social engineering", "Emerging security topics", "Password and credential management", "Remote work", "BYOD", "Business email compromise", "Removable media and cables", "Situational awareness", "Operational security"]}
           items={[
