@@ -12,6 +12,7 @@ import { MOCK_2_D5 } from "./mock-2-d5";
 import { MOCK_3_D1 } from "./mock-3-d1";
 import { MOCK_3_D2 } from "./mock-3-d2";
 import { MOCK_3_D3 } from "./mock-3-d3";
+import { MOCK_3_D4 } from "./mock-3-d4";
 
 /** Mock exam 1: 90 reserved questions, 14/22/17/24/13 across the five domains. */
 const MOCK_1: Question[] = [...MOCK_1_D1, ...MOCK_1_D2, ...MOCK_1_D3, ...MOCK_1_D4, ...MOCK_1_D5];
@@ -20,7 +21,7 @@ const MOCK_1: Question[] = [...MOCK_1_D1, ...MOCK_1_D2, ...MOCK_1_D3, ...MOCK_1_
 const MOCK_2: Question[] = [...MOCK_2_D1, ...MOCK_2_D2, ...MOCK_2_D3, ...MOCK_2_D4, ...MOCK_2_D5];
 
 /** Mock exam 3: being written, one domain at a time. It cannot be started until all 90 questions exist. */
-const MOCK_3: Question[] = [...MOCK_3_D1, ...MOCK_3_D2, ...MOCK_3_D3];
+const MOCK_3: Question[] = [...MOCK_3_D1, ...MOCK_3_D2, ...MOCK_3_D3, ...MOCK_3_D4];
 
 /** Every reserved mock exam question. Added to the question index so answers can be scored and reviewed. */
 export const MOCK_QUESTIONS: Question[] = [...MOCK_1, ...MOCK_2, ...MOCK_3];
