@@ -338,3 +338,24 @@ test("Day 40 automation lab: guardrails decide what a normal and a truncated run
   await page.getByRole("button", { name: "Check my review" }).click();
   await expect(page.getByText("8 of 8 found.", { exact: true })).toBeVisible();
 });
+
+test("Day 41 incident walkthrough: the life cycle steps through, and the custody log has four broken entries", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-4-7-ir-prep-investigation");
+  await expect(page.getByText("Preparation · Govern, Identify, Protect")).toBeVisible();
+  await page.getByRole("button", { name: "5. Preserve the evidence" }).click();
+  await expect(page.getByText(/capture each PC's memory, then image its disk/)).toBeVisible();
+  await page.getByRole("button", { name: "8. Learn" }).click();
+  await expect(page.getByText("Post-incident activity · Identify (Improvement)")).toBeVisible();
+
+  // Part 2: a facilitated discussion is a tabletop, not a simulation.
+  await page.getByRole("radiogroup", { name: "Which preparation activity is this?" }).getByRole("radio", { name: "Simulation" }).click();
+  await expect(page.getByText("Tabletop exercise.", { exact: true })).toBeVisible();
+
+  // Part 4: the custody checker flags an unrecorded handler, an out-of-order entry, an unsigned transfer and a changed hash.
+  for (const name of [/13:15\s+examined/, /12:50\s+stored/, /16:20\s+transferred/, /17:45\s+examined/]) await page.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Check my review" }).click();
+  await expect(page.getByText("4 of 4 found.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Hash differs from the one taken at collection", { exact: true })).toBeVisible();
+  await expect(page.getByText(/The log says T\. Alvarez had the item, yet it arrives from D\. Okoye/)).toBeVisible();
+});
