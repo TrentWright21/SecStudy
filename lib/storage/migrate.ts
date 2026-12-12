@@ -17,6 +17,12 @@ const MIGRATIONS: Record<number, Migration> = {
   2: (doc) => ({ ...doc, schemaVersion: 3, pbqs: [] }),
   // 3 -> 4: lab attempts were added.
   3: (doc) => ({ ...doc, schemaVersion: 4, labs: [] }),
+  // 4 -> 5: mock exams gained a performance-based section. Earlier sittings had none.
+  4: (doc) => ({
+    ...doc,
+    schemaVersion: 5,
+    exams: Array.isArray(doc.exams) ? doc.exams.map((x) => (x && typeof x === "object" ? { pbqIds: [], pbqResponses: {}, ...x } : x)) : doc.exams,
+  }),
 };
 
 export class ImportError extends Error {}

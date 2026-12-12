@@ -3,9 +3,9 @@ import { useState } from "react";
 import { ArrowLeft, Info } from "lucide-react";
 import { Badge, Button, Card, CardBody, EmptyState, PageHeader } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
-import { DOMAIN_BY_ID, PBQS, PBQ_BY_ID } from "@/lib/content";
+import { DOMAIN_BY_ID, EXAM_FORM_OF_PBQ, PBQS, PBQ_BY_ID } from "@/lib/content";
 import { PBQ_FORMAT_LABEL, type PbqFormat, type PbqMode } from "@/lib/pbq/schema";
-import { historyFor, summarize, summarizeByFormat, unseenExamOutcomes } from "@/lib/pbq/stats";
+import { historyFor, practicePbqs, summarize, summarizeByFormat, unseenExamOutcomes } from "@/lib/pbq/stats";
 import { discardPbq, openPbq, startPbq } from "@/lib/state/actions";
 import { pbqReadiness, pbqResults } from "@/lib/state/derived";
 import { PbqPlayer } from "@/components/pbq/pbq-player";
@@ -23,9 +23,12 @@ export default function PbqPage() {
   const unseen = summarize(unseenExamOutcomes(outcomes));
   const guided = summarize(outcomes.filter((o) => o.mode === "guided"));
   const benchmark = pbqReadiness(state);
-  const formats = [...new Set(PBQS.map((p) => p.format))];
+  // PBQs that open a mock exam stay off this page until that exam has been sat.
+  const available = practicePbqs(PBQS, EXAM_FORM_OF_PBQ, state.pbqs);
+  const held = PBQS.length - available.length;
+  const formats = [...new Set(available.map((p) => p.format))];
   const byFormat = summarizeByFormat(unseenExamOutcomes(outcomes));
-  const shown = PBQS.filter((p) => format === "all" || p.format === format);
+  const shown = available.filter((p) => format === "all" || p.format === format);
 
   const begin = (pbqId: string, mode: PbqMode) => {
     apply((s, t) => startPbq(s, { pbqId, mode }, t));
@@ -148,14 +151,21 @@ export default function PbqPage() {
               onChange={(e) => setFormat(e.target.value as PbqFormat | "all")}
               className="h-9 rounded-md border border-border bg-surface px-2 text-sm outline-none focus:border-accent"
             >
-              <option value="all">All formats ({PBQS.length})</option>
+              <option value="all">All formats ({available.length})</option>
               {formats.map((f) => (
                 <option key={f} value={f}>
-                  {PBQ_FORMAT_LABEL[f]} ({PBQS.filter((p) => p.format === f).length})
+                  {PBQ_FORMAT_LABEL[f]} ({available.filter((p) => p.format === f).length})
                 </option>
               ))}
             </select>
           </div>
+
+          {held > 0 && (
+            <p className="text-sm text-muted" data-testid="pbq-held">
+              {held} more {held === 1 ? "PBQ is" : "PBQs are"} held back for the mock exams, three to an exam, so that you meet them there unseen. Each one appears here
+              once you have sat its exam.
+            </p>
+          )}
 
           <ul className="space-y-3">
             {shown.map((pbq) => {
@@ -174,6 +184,7 @@ export default function PbqPage() {
                           </Badge>
                         ))}
                         <Badge>{pbq.difficulty}</Badge>
+                        {EXAM_FORM_OF_PBQ.has(pbq.id) && <Badge color="#fbbf24">From {EXAM_FORM_OF_PBQ.get(pbq.id)!.title}</Badge>}
                         <span className="text-xs text-muted">
                           about {pbq.estimatedMinutes} min · {pbq.parts.length} {pbq.parts.length === 1 ? "part" : "parts"}
                         </span>

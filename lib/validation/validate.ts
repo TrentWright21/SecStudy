@@ -22,7 +22,7 @@ import {
   type Question,
   type SourceRef,
 } from "@/lib/content/schemas";
-import { formStatus } from "@/lib/exams/blueprint";
+import { formStatus, MOCK_EXAM_PBQS } from "@/lib/exams/blueprint";
 import { labProblems, labSetProblems } from "@/lib/labs/integrity";
 import { LabSchema, type Lab } from "@/lib/labs/schema";
 import { pbqProblems } from "@/lib/pbq/integrity";
@@ -73,8 +73,10 @@ export interface PbqReport {
   /** How many PBQs each simulation format has. Formats with none are listed with 0. */
   byFormat: { format: PbqFormat; count: number }[];
   sets: PbqSetReport[];
-  /** PBQs on no set: offered on the PBQ page and to "weakest objectives" blocks. */
+  /** PBQs on no set and on no exam form: offered on the PBQ page and to "weakest objectives" blocks. */
   unassigned: number;
+  /** PBQs that open a mock exam and are held back from practice until it has been sat. */
+  onExamForms: number;
 }
 
 export interface ExamFormReport {
@@ -84,6 +86,10 @@ export interface ExamFormReport {
   need: number;
   /** How often the correct choice is the longest one on this form (a test-taking tell). */
   answerLength: AnswerLengthStat;
+  /** The performance-based questions that open the form. */
+  pbqIds: string[];
+  /** Sum of those PBQs' estimated minutes. */
+  pbqMinutes: number;
 }
 
 export interface ObjectiveCoverage {
@@ -225,25 +231,47 @@ export function validateContent(b: ContentBundle): ValidationReport {
   check(ExamFormSchema, forms, "exam form", errors);
   for (const d of dupes(forms.map((f) => f.id))) errors.push(`duplicate exam form id ${d}`);
   const questionById = new Map(b.questions.map((q) => [q.id, q]));
-  const spec = { questions: b.blueprint.maxQuestions, minutes: b.blueprint.durationMinutes, domains: b.blueprint.domains.map((d) => ({ id: d.id, weight: d.weight })) };
+  const spec = {
+    questions: b.blueprint.maxQuestions,
+    minutes: b.blueprint.durationMinutes,
+    domains: b.blueprint.domains.map((d) => ({ id: d.id, weight: d.weight })),
+    pbqs: MOCK_EXAM_PBQS,
+  };
+  const formPbqById = new Map((b.pbqs ?? []).map((p) => [p.id, p]));
   const formOf = new Map<string, string>();
+  /** The form each performance-based question opens. */
+  const formOfPbq = new Map<string, string>();
   const examForms: ExamFormReport[] = [];
   for (const f of forms) {
-    const st = formStatus(f, questionById, spec);
+    if (!ExamFormSchema.safeParse(f).success) continue;
+    const st = formStatus(f, questionById, spec, formPbqById);
     for (const p of st.problems) errors.push(`exam form ${f.id}: ${p}`);
+    for (const id of new Set(f.pbqIds)) {
+      const other = formOfPbq.get(id);
+      if (other) errors.push(`pbq ${id} is used by two exam forms (${other} and ${f.id})`);
+      else formOfPbq.set(id, f.id);
+    }
+    const formPbqs = f.pbqIds.flatMap((id) => formPbqById.get(id) ?? []);
+    const pbqMinutes = formPbqs.reduce((n, p) => n + p.estimatedMinutes, 0);
+    // The questions need most of the clock: three long PBQs would leave too little for them.
+    if (pbqMinutes > spec.minutes / 3)
+      warnings.push(`exam form ${f.id}: its performance-based questions are estimated at ${pbqMinutes} minutes, more than a third of the ${spec.minutes}-minute exam`);
+    for (const d of dupes(formPbqs.map((p) => (p.objectiveIds?.[0] ?? "").split(".")[0]))) errors.push(`exam form ${f.id}: two of its performance-based questions are from domain ${d}`);
+    if (st.problems.length === 0 && st.have === st.need && st.pbqs.have !== st.pbqs.need)
+      warnings.push(`exam form ${f.id}: ${st.pbqs.have} of ${st.pbqs.need} performance-based questions chosen`);
     for (const id of new Set(f.questionIds)) {
       const other = formOf.get(id);
       if (other) errors.push(`question ${id} is used by two exam forms (${other} and ${f.id})`);
       else formOf.set(id, f.id);
     }
-    if (!st.ready && st.problems.length === 0)
+    if (st.have !== st.need && st.problems.length === 0)
       warnings.push(`exam form ${f.id}: ${st.have} of ${st.need} questions written (${st.byDomain.map((d) => `domain ${d.domainId} ${d.have}/${d.need}`).join(", ")})`);
     const answerLength = answerLengthStat(f.questionIds.flatMap((id) => questionById.get(id) ?? []));
     if (st.ready && answerLength.pct >= ANSWER_LENGTH_WARN_PCT)
       warnings.push(
         `exam form ${f.id}: the correct choice is the longest in ${answerLength.correctLongest} of ${answerLength.single} single-answer questions (${answerLength.pct}%; chance would give about ${answerLength.chancePct}%). Even out the choice lengths.`,
       );
-    examForms.push({ formId: f.id, ready: st.ready, have: st.have, need: st.need, answerLength });
+    examForms.push({ formId: f.id, ready: st.ready, have: st.have, need: st.need, answerLength, pbqIds: [...f.pbqIds], pbqMinutes });
   }
   for (const id of mockIds) if (!formOf.has(id)) errors.push(`question ${id}: reserved mock question is not on any exam form`);
 
@@ -306,6 +334,8 @@ export function validateContent(b: ContentBundle): ValidationReport {
     }
     if (set.pbqIds.length === 0) warnings.push(`pbq set ${set.id}: no PBQs written yet`);
   }
+  // A PBQ that opens a mock exam is held back for it, so a study day cannot run it first.
+  for (const [id, formId] of formOfPbq) if (setOf.has(id)) errors.push(`pbq ${id} opens exam form ${formId} and is also on set ${setOf.get(id)}`);
   const setById = new Map(pbqSets.map((x) => [x.id, x]));
   const daysOfSet = new Map<string, number[]>();
   if (b.pbqSets) {
@@ -351,7 +381,8 @@ export function validateContent(b: ContentBundle): ValidationReport {
       minutes: set.pbqIds.reduce((n, id) => n + (pbqById.get(id)?.estimatedMinutes ?? 0), 0),
       days: daysOfSet.get(set.id) ?? [],
     })),
-    unassigned: pbqs.filter((p) => !setOf.has(p.id)).length,
+    unassigned: pbqs.filter((p) => !setOf.has(p.id) && !formOfPbq.has(p.id)).length,
+    onExamForms: pbqs.filter((p) => formOfPbq.has(p.id)).length,
   };
 
   // --- Labs --------------------------------------------------------------------

@@ -3,9 +3,12 @@ import type { ExamForm, Question } from "@/lib/content/schemas";
 import { allocate, formStatus, serveOrder, type ExamSpec } from "@/lib/exams/blueprint";
 import {
   answer,
+  answerPbqPart,
   canAnswer,
   checkpoint,
   examElapsedMs,
+  examItems,
+  examPbqAttemptId,
   examRemainingMs,
   goTo,
   isPaused,
@@ -17,7 +20,11 @@ import {
   submit,
   toggleFlag,
 } from "@/lib/exams/attempt";
-import { mockBenchmark, pacing, pct, scoreExam, weakestObjectives, type SittingSummary } from "@/lib/exams/results";
+import { mockBenchmark, pacing, pct, scoreExam, scoreExamPbqs, weakestObjectives, type SittingSummary } from "@/lib/exams/results";
+import { PBQ_BY_ID } from "@/lib/content";
+import { initialResponse } from "@/lib/pbq/response";
+import type { Pbq, PbqResponses } from "@/lib/pbq/schema";
+import { modelResponses } from "../helpers/pbq";
 
 const t0 = new Date("2027-02-01T14:00:00Z");
 const at = (min: number, sec = 0) => new Date(t0.getTime() + min * 60_000 + sec * 1000);
@@ -30,7 +37,10 @@ const WEIGHTS = [
   { id: "4", weight: 27 },
   { id: "5", weight: 14 },
 ];
-const SPEC: ExamSpec = { questions: 90, minutes: 90, domains: WEIGHTS };
+const SPEC: ExamSpec = { questions: 90, minutes: 90, domains: WEIGHTS, pbqs: 3 };
+/** The performance-based questions the test form lists. Only their ids matter to the blueprint. */
+const FORM_PBQS = ["pbq-1-901", "pbq-2-901", "pbq-3-901"];
+const PBQ_IDS = new Set([...FORM_PBQS, "pbq-4-901"]);
 
 function question(id: string, objectiveId: string, over: Partial<Question> = {}): Question {
   return {
@@ -58,7 +68,7 @@ function question(id: string, objectiveId: string, over: Partial<Question> = {})
 function fullForm(): { form: ExamForm; byId: Map<string, Question> } {
   const counts: [string, number][] = [["1.1", 14], ["2.1", 22], ["3.1", 17], ["4.1", 24], ["5.1", 13]];
   const qs = counts.flatMap(([o, n]) => Array.from({ length: n }, (_, i) => question(`q-${o.replace(".", "-")}-${String(101 + i)}`, o)));
-  return { form: { id: "mock-1", title: "Mock exam 1", questionIds: qs.map((q) => q.id) }, byId: new Map(qs.map((q) => [q.id, q])) };
+  return { form: { id: "mock-1", title: "Mock exam 1", questionIds: qs.map((q) => q.id), pbqIds: [...FORM_PBQS] }, byId: new Map(qs.map((q) => [q.id, q])) };
 }
 
 describe("exam blueprint", () => {
@@ -93,15 +103,32 @@ describe("exam blueprint", () => {
 
   it("a form is ready only when it matches the blueprint exactly", () => {
     const { form, byId } = fullForm();
-    const st = formStatus(form, byId, SPEC);
-    expect(st).toMatchObject({ ready: true, have: 90, need: 90, problems: [] });
+    const st = formStatus(form, byId, SPEC, PBQ_IDS);
+    expect(st).toMatchObject({ ready: true, have: 90, need: 90, problems: [], pbqs: { have: 3, need: 3 } });
     expect(st.byDomain.map((d) => [d.have, d.need])).toEqual([[14, 14], [22, 22], [17, 17], [24, 24], [13, 13]]);
 
-    const short = formStatus({ ...form, questionIds: form.questionIds.slice(1) }, byId, SPEC);
+    const short = formStatus({ ...form, questionIds: form.questionIds.slice(1) }, byId, SPEC, PBQ_IDS);
     expect(short).toMatchObject({ ready: false, have: 89, problems: [] });
     expect(short.byDomain[0]).toEqual({ domainId: "1", have: 13, need: 14 });
 
-    expect(formStatus({ ...form, questionIds: [] }, byId, SPEC)).toMatchObject({ ready: false, have: 0, problems: [] });
+    expect(formStatus({ ...form, questionIds: [] }, byId, SPEC, PBQ_IDS)).toMatchObject({ ready: false, have: 0, problems: [] });
+  });
+
+  it("a form also needs exactly its performance-based questions, each one real and listed once", () => {
+    const { form, byId } = fullForm();
+    // One short: every question is there, but the form is still not offered.
+    const two = formStatus({ ...form, pbqIds: FORM_PBQS.slice(0, 2) }, byId, SPEC, PBQ_IDS);
+    expect(two).toMatchObject({ ready: false, have: 90, problems: [], pbqs: { have: 2, need: 3 } });
+    expect(formStatus({ ...form, pbqIds: [] }, byId, SPEC, PBQ_IDS)).toMatchObject({ ready: false, pbqs: { have: 0, need: 3 } });
+
+    const bad = formStatus({ ...form, pbqIds: ["pbq-1-901", "pbq-1-901", "pbq-9-999", "pbq-2-901"] }, byId, SPEC, PBQ_IDS);
+    expect(bad.ready).toBe(false);
+    expect(bad.pbqs.have).toBe(2);
+    expect(bad.problems).toEqual(["performance-based question pbq-1-901 is listed twice", "performance-based question pbq-9-999 does not exist"]);
+
+    const four = formStatus({ ...form, pbqIds: [...FORM_PBQS, "pbq-4-901"] }, byId, SPEC, PBQ_IDS);
+    expect(four.ready).toBe(false);
+    expect(four.problems).toEqual(["4 performance-based questions, more than the 3 a form has"]);
   });
 
   it("reports questions that are missing, repeated, not reserved, or over the domain quota", () => {
@@ -110,7 +137,7 @@ describe("exam blueprint", () => {
     byId.set(practice.id, practice);
     const extra = question("q-1-1-199", "1.1");
     byId.set(extra.id, extra);
-    const st = formStatus({ ...form, questionIds: [...form.questionIds, form.questionIds[0], "q-9-9-999", practice.id, extra.id] }, byId, SPEC);
+    const st = formStatus({ ...form, questionIds: [...form.questionIds, form.questionIds[0], "q-9-9-999", practice.id, extra.id] }, byId, SPEC, PBQ_IDS);
     expect(st.ready).toBe(false);
     expect(st.problems).toEqual([
       `${form.questionIds[0]} is listed twice`,
@@ -342,6 +369,119 @@ describe("exam results", () => {
     expect(p.slow.map((l) => l.questionId)).toEqual(["q-1-1-101"]);
     // Questions 3 to 6 were never opened; three of them carry answers set directly in this test, one does not.
     expect(p.notReached).toBe(1);
+  });
+});
+
+describe("performance-based questions inside an exam", () => {
+  // Two real PBQs give the tests real parts to answer and score.
+  const p1 = PBQ_BY_ID.get("pbq-2-007")!;
+  const p2 = PBQ_BY_ID.get("pbq-4-008")!;
+  const blank = (pbq: Pbq): PbqResponses => Object.fromEntries(pbq.parts.map((part) => [part.id, initialResponse(pbq.id, part)]));
+  const begin = (mode: "realistic" | "split" = "realistic") =>
+    newAttempt({ id: "x", formId: "mock-1", mode, questionIds: IDS, limitMs: 90 * MIN, pbqs: [p1, p2].map((p) => ({ id: p.id, responses: blank(p) })) }, t0);
+  const pbqById = new Map([p1, p2].map((p) => [p.id, p]));
+
+  it("serves the performance-based questions first, then the questions", () => {
+    const a = begin();
+    expect(a.pbqIds).toEqual([p1.id, p2.id]);
+    expect(examItems(a)).toEqual([p1.id, p2.id, ...IDS]);
+    expect(a.index).toBe(0);
+    expect(Object.keys(a.pbqResponses)).toEqual([p1.id, p2.id]);
+    // An attempt made without any has an empty section and behaves as before.
+    const plain = start();
+    expect(plain.pbqIds).toEqual([]);
+    expect(plain.pbqResponses).toEqual({});
+    expect(examItems(plain)).toEqual(IDS);
+  });
+
+  it("refuses an item that is listed twice", () => {
+    expect(() => newAttempt({ id: "x", formId: "m", mode: "realistic", questionIds: IDS, limitMs: MIN, pbqs: [p1, p1].map((p) => ({ id: p.id, responses: {} })) }, t0)).toThrow(RangeError);
+  });
+
+  it("navigates across both kinds of item and credits time to the one on screen", () => {
+    let a = begin();
+    a = goTo(a, 1, at(4)); // 4 minutes on the first PBQ
+    a = goTo(a, 2, at(9)); // 5 minutes on the second
+    a = goTo(a, 5, at(10)); // 1 minute on the first question
+    expect(a.index).toBe(5);
+    expect(a.timeMs).toEqual({ [p1.id]: 4 * MIN, [p2.id]: 5 * MIN, [IDS[0]]: MIN });
+    expect(goTo(a, 6, at(11))).toBe(a); // past the last item
+    a = goTo(a, 0, at(12));
+    a = submit(a, at(13));
+    expect(a.timeMs[p1.id]).toBe(5 * MIN);
+    expect(a.timeMs[IDS[3]]).toBe(2 * MIN);
+  });
+
+  it("saves a part only while the exam can be answered, and only for its own PBQs", () => {
+    const model = modelResponses(p1);
+    const partId = p1.parts[0].id;
+    let a = begin("split");
+    a = answerPbqPart(a, p1.id, partId, model[partId], at(1));
+    expect(a.pbqResponses[p1.id][partId]).toEqual(model[partId]);
+    // The other parts keep their starting state.
+    expect(a.pbqResponses[p1.id][p1.parts[1].id]).toEqual(blank(p1)[p1.parts[1].id]);
+    expect(answerPbqPart(a, "pbq-9-999", partId, model[partId], at(2))).toBe(a);
+    const paused = pause(a, at(3));
+    expect(answerPbqPart(paused, p1.id, p1.parts[1].id, model[p1.parts[1].id], at(4))).toBe(paused);
+    const late = begin();
+    expect(answerPbqPart(late, p1.id, partId, model[partId], at(91))).toBe(late);
+    const done = submit(a, at(5));
+    expect(answerPbqPart(done, p1.id, p1.parts[1].id, model[p1.parts[1].id], at(6))).toBe(done);
+  });
+
+  it("flags a performance-based question like any other item", () => {
+    let a = toggleFlag(begin(), p2.id);
+    expect(a.flagged).toEqual([p2.id]);
+    a = toggleFlag(a, p2.id);
+    expect(a.flagged).toEqual([]);
+    expect(toggleFlag(a, "pbq-9-999")).toBe(a);
+  });
+
+  it("scores the section apart from the questions, with partial credit and untouched parts at zero", () => {
+    let a = begin();
+    // Full marks on the first PBQ; only the first part of the second.
+    for (const part of p1.parts) a = answerPbqPart(a, p1.id, part.id, modelResponses(p1)[part.id], at(1));
+    a = answerPbqPart(a, p2.id, p2.parts[0].id, modelResponses(p2)[p2.parts[0].id], at(2));
+    a = toggleFlag(goTo(a, 1, at(6)), p2.id);
+    a = submit(a, at(10));
+    const r = scoreExamPbqs(a, pbqById);
+    const possible1 = p1.parts.reduce((n, part) => n + part.points, 0);
+    const possible2 = p2.parts.reduce((n, part) => n + part.points, 0);
+    expect(r.lines.map((l) => [l.n, l.pbqId, l.result.earned, l.result.possible, l.partsAnswered, l.parts, l.flagged])).toEqual([
+      [1, p1.id, possible1, possible1, p1.parts.length, p1.parts.length, false],
+      [2, p2.id, p2.parts[0].points, possible2, 1, p2.parts.length, true],
+    ]);
+    expect(r.earned).toBe(possible1 + p2.parts[0].points);
+    expect(r.possible).toBe(possible1 + possible2);
+    expect(r.fraction).toBeCloseTo(r.earned / r.possible);
+    expect(r.ms).toBe(10 * MIN);
+    // The question result is untouched by the section: four questions, none answered.
+    expect(scoreExam(a, new Map()).overall.total).toBe(0);
+    expect(a.answers).toEqual({});
+  });
+
+  it("an untouched section earns nothing, and a sitting without one has an empty result", () => {
+    const r = scoreExamPbqs(submit(begin(), at(1)), pbqById);
+    expect(r.earned).toBe(0);
+    expect(r.fraction).toBe(0);
+    expect(r.lines.every((l) => l.partsAnswered === 0)).toBe(true);
+    expect(scoreExamPbqs(submit(start(), at(1)), pbqById)).toEqual({ lines: [], earned: 0, possible: 0, fraction: 0, ms: 0 });
+    // A PBQ that has left the content is left out, like a question that has.
+    expect(scoreExamPbqs(submit(begin(), at(1)), new Map([[p2.id, p2]])).lines.map((l) => [l.n, l.pbqId])).toEqual([[2, p2.id]]);
+  });
+
+  it("takes the time spent on the section out of the pace for the questions", () => {
+    const qs = IDS.map((id) => question(id, `${id[2]}.1`));
+    const byId = new Map(qs.map((q) => [q.id, q]));
+    const a = submit(goTo(begin(), 2, at(30)), at(40));
+    const r = scoreExam(a, byId);
+    expect(pacing(r).budgetMs).toBe((90 * MIN) / 4);
+    expect(pacing(r, scoreExamPbqs(a, pbqById).ms).budgetMs).toBe((60 * MIN) / 4);
+    expect(pacing(r, 200 * MIN).budgetMs).toBe(0);
+  });
+
+  it("derives the id of the PBQ attempt a sitting records", () => {
+    expect(examPbqAttemptId("exam-1", "pbq-2-007")).toBe("exam-1:pbq-2-007");
   });
 });
 

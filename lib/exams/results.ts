@@ -11,9 +11,17 @@
  *   - credit:  the same, plus partial credit on multiple-response questions
  *              (the practice rule in lib/scoring/scoring.ts).
  * An unanswered question scores zero in both.
+ *
+ * The performance-based questions that open a sitting are scored apart from
+ * the multiple-choice questions (scoreExamPbqs), by the partial-credit rules
+ * in lib/pbq/score.ts. The two results are never added into one figure:
+ * CompTIA does not publish how it weighs one kind of question against the
+ * other, so any combined score would be invented.
  */
 import type { ExamAttempt } from "@/lib/state/types";
 import type { Question } from "@/lib/content/schemas";
+import type { Pbq } from "@/lib/pbq/schema";
+import { scorePbq, type PbqResult } from "@/lib/pbq/score";
 import { scoreAnswer } from "@/lib/scoring/scoring";
 
 export interface ExamLine {
@@ -94,6 +102,46 @@ export function scoreExam(a: ExamAttempt, questionById: ReadonlyMap<string, Ques
   };
 }
 
+export interface ExamPbqLine {
+  /** 1-based position among the sitting's performance-based questions. */
+  n: number;
+  pbqId: string;
+  result: PbqResult;
+  /** Parts the learner changed, out of all parts. */
+  partsAnswered: number;
+  parts: number;
+  flagged: boolean;
+  ms: number;
+}
+
+export interface ExamPbqResult {
+  lines: ExamPbqLine[];
+  earned: number;
+  possible: number;
+  /** Share of the section's points earned, 0..1. Zero when the sitting had no performance-based questions. */
+  fraction: number;
+  /** Time the performance-based questions were on screen. */
+  ms: number;
+}
+
+/**
+ * Score the performance-based questions of a sitting from what was entered.
+ * Works on an open attempt too, where it is used only to say which parts are
+ * still untouched. A PBQ that no longer exists in the content is left out.
+ */
+export function scoreExamPbqs(a: ExamAttempt, pbqById: ReadonlyMap<string, Pbq>): ExamPbqResult {
+  const lines: ExamPbqLine[] = [];
+  a.pbqIds.forEach((id, i) => {
+    const pbq = pbqById.get(id);
+    if (!pbq) return;
+    const result = scorePbq(pbq, a.pbqResponses[id] ?? {});
+    lines.push({ n: i + 1, pbqId: id, result, partsAnswered: pbq.parts.length - result.unanswered.length, parts: pbq.parts.length, flagged: a.flagged.includes(id), ms: a.timeMs[id] ?? 0 });
+  });
+  const possible = lines.reduce((s, l) => s + l.result.possible, 0);
+  const earned = Math.round(lines.reduce((s, l) => s + l.result.earned, 0) * 100) / 100;
+  return { lines, earned, possible, fraction: possible ? earned / possible : 0, ms: lines.reduce((s, l) => s + l.ms, 0) };
+}
+
 export interface WeakObjective {
   objectiveId: string;
   missed: number;
@@ -115,7 +163,7 @@ export function weakestObjectives(r: ExamResult, limit = 5): WeakObjective[] {
 }
 
 export interface Pacing {
-  /** Time budget per question if time were spread evenly. */
+  /** Time budget per question if the time not spent on performance-based questions were spread evenly. */
   budgetMs: number;
   /** Average time on the questions that were opened; null when no time was recorded. */
   averageMs: number | null;
@@ -125,8 +173,9 @@ export interface Pacing {
   notReached: number;
 }
 
-export function pacing(r: ExamResult): Pacing {
-  const budgetMs = r.lines.length ? r.limitMs / r.lines.length : 0;
+/** `pbqMs` is the time the sitting's performance-based questions were on screen; it is taken out of the budget for the questions. */
+export function pacing(r: ExamResult, pbqMs = 0): Pacing {
+  const budgetMs = r.lines.length ? Math.max(0, r.limitMs - pbqMs) / r.lines.length : 0;
   const opened = r.lines.filter((l) => l.ms > 0);
   return {
     budgetMs,

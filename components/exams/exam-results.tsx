@@ -4,12 +4,16 @@ import Link from "next/link";
 import { CheckCircle2, CircleSlash, Flag, Info, XCircle } from "lucide-react";
 import { Badge, Button, Card, CardBody, CardHeader, ProgressBar, cn } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
-import { BLUEPRINT, DOMAIN_BY_ID, LESSONS, OBJECTIVE_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import { BLUEPRINT, DOMAIN_BY_ID, LESSONS, OBJECTIVE_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
 import type { ExamAttempt } from "@/lib/state/types";
-import { formatClock } from "@/lib/exams/attempt";
-import { pacing, pct, scoreExam, weakestObjectives, type ExamLine } from "@/lib/exams/results";
-import { examSittings } from "@/lib/state/derived";
+import { examPbqAttemptId, formatClock } from "@/lib/exams/attempt";
+import { pacing, pct, scoreExam, scoreExamPbqs, weakestObjectives, type ExamLine, type ExamPbqResult } from "@/lib/exams/results";
+import { PBQ_FORMAT_LABEL } from "@/lib/pbq/schema";
+import { formatPoints, pctOf } from "@/lib/pbq/score";
+import { PBQ_BENCHMARK } from "@/lib/pbq/stats";
+import { examSittings, pbqResults } from "@/lib/state/derived";
 import { AskTutor } from "@/components/ai/ask-tutor";
+import { PbqReview } from "@/components/pbq/pbq-review";
 import { ExamQuestion } from "./exam-question";
 
 type Filter = "all" | "missed" | "flagged";
@@ -19,6 +23,8 @@ const lessonsFor = (objectiveId: string) => LESSONS.filter((l) => l.objectiveIds
 /**
  * Results of one submitted mock exam, computed from its stored answers.
  * Raw counts and percentages only: no scaled score and no chance of passing.
+ * The performance-based questions are reported in their own section and are
+ * never added to the question count.
  */
 export function ExamResults({ attempt, title }: { attempt: ExamAttempt; title: string }) {
   const state = useStore((s) => s.state);
@@ -26,7 +32,9 @@ export function ExamResults({ attempt, title }: { attempt: ExamAttempt; title: s
   const r = scoreExam(attempt, QUESTION_BY_ID);
   const sitting = examSittings(state).find((x) => x.attemptId === attempt.id);
   const weak = weakestObjectives(r);
-  const pace = pacing(r);
+  const pbqs = scoreExamPbqs(attempt, PBQ_BY_ID);
+  const hasPbqs = pbqs.lines.length > 0;
+  const pace = pacing(r, pbqs.ms);
   const { total, correct, credit, answered } = r.overall;
   const missed = r.lines.filter((l) => !l.correct);
   const shown = filter === "all" ? r.lines : filter === "missed" ? missed : r.lines.filter((l) => l.flagged);
@@ -56,7 +64,15 @@ export function ExamResults({ attempt, title }: { attempt: ExamAttempt; title: s
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className={cn("grid gap-3 sm:grid-cols-2", hasPbqs ? "lg:grid-cols-5" : "lg:grid-cols-4")}>
+        {hasPbqs && (
+          <Figure
+            label="Performance-based"
+            value={`${pctOf(pbqs.fraction)}%`}
+            detail={`${formatPoints(pbqs.earned)} of ${pbqs.possible} points on ${pbqs.lines.length} tasks`}
+            testid="result-pbq"
+          />
+        )}
         <Figure label="Fully correct" value={`${correct} of ${total}`} detail={`${pct(correct, total) ?? 0}%`} testid="result-correct" />
         <Figure label="With partial credit" value={`${pct(credit, total) ?? 0}%`} detail="multiple-response questions can earn part marks" testid="result-credit" />
         <Figure label="Time used" value={formatClock(r.timeUsedMs)} detail={`of ${formatClock(r.limitMs)}`} testid="result-time" />
@@ -70,12 +86,28 @@ export function ExamResults({ attempt, title }: { attempt: ExamAttempt; title: s
             These are raw results. The real exam is scored on a {BLUEPRINT.scaleMin}-{BLUEPRINT.scaleMax} scale and CompTIA does not publish how answers map to it, so
             this page does not estimate a scaled score or a chance of passing.
           </p>
-          <p>
-            The real exam mixes multiple-choice and performance-based questions. This mock exam is multiple choice only. Performance-based questions are
-            practiced separately, on the Performance-Based Qs page and on days 51, 54, 56 and 57, and their results are tracked apart from this one.
-          </p>
+          {hasPbqs ? (
+            <p data-testid="result-two-kinds">
+              The questions and the performance-based questions are reported separately and are not added into one score: CompTIA does not publish how it weighs
+              one kind against the other, or how its performance-based questions are scored. The mock exam benchmark looks at the questions only. The
+              performance-based results count toward the separate PBQ benchmark.
+            </p>
+          ) : (
+            <p data-testid="result-two-kinds">
+              This sitting had no performance-based questions: it was sat before the mock exams had them. A new sitting opens with three.
+            </p>
+          )}
         </div>
       </Card>
+
+      {hasPbqs && (
+        <ExamPbqResults
+          attempt={attempt}
+          section={pbqs}
+          // How many of the tasks this sitting was the learner's first submission of. Only those count toward the PBQ benchmark.
+          firsts={pbqResults(state).filter((o) => o.first && pbqs.lines.some((l) => examPbqAttemptId(attempt.id, l.pbqId) === o.attemptId)).length}
+        />
+      )}
 
       <Card>
         <CardHeader title="By domain" description="Questions per domain follow the official weights." />
@@ -165,7 +197,14 @@ export function ExamResults({ attempt, title }: { attempt: ExamAttempt; title: s
       </Card>
 
       <Card>
-        <CardHeader title="Pacing" description={`An even pace is ${formatClock(pace.budgetMs)} per question.`} />
+        <CardHeader
+          title="Pacing"
+          description={
+            hasPbqs
+              ? `The performance-based questions were on screen for ${formatClock(pbqs.ms)}. Spread evenly, the rest of the time allows ${formatClock(pace.budgetMs)} per question.`
+              : `An even pace is ${formatClock(pace.budgetMs)} per question.`
+          }
+        />
         <CardBody className="space-y-2 text-sm">
           <p>
             {pace.averageMs === null
@@ -210,6 +249,71 @@ export function ExamResults({ attempt, title }: { attempt: ExamAttempt; title: s
         </CardBody>
       </Card>
     </div>
+  );
+}
+
+/** The performance-based section of a sitting: points per task, and each task's full review on request. */
+function ExamPbqResults({ attempt, section, firsts }: { attempt: ExamAttempt; section: ExamPbqResult; firsts: number }) {
+  const tasks = section.lines.length;
+  const rule = `${PBQ_BENCHMARK.thresholdPct}% or more on average across first exam-mode attempts at ${PBQ_BENCHMARK.minPbqs} or more PBQs`;
+  const [expanded, setExpanded] = useState<string | null>(null);
+  return (
+    <Card data-testid="exam-pbq-results">
+      <CardHeader
+        title="Performance-based questions"
+        description="Scored by this app's own partial-credit rules, which are stated with each part. Open a task to see what was right, what was wrong and the worked solution."
+      />
+      <CardBody className="space-y-3">
+        <p className="text-lg font-semibold" data-testid="exam-pbq-score">
+          {formatPoints(section.earned)} of {section.possible} points{" "}
+          <span className="text-sm font-normal text-muted">
+            ({pctOf(section.fraction)}%) · {formatClock(section.ms)} on these tasks
+          </span>
+        </p>
+        <ul className="divide-y divide-border rounded-lg border border-border">
+          {section.lines.map((l) => {
+            const pbq = PBQ_BY_ID.get(l.pbqId);
+            if (!pbq) return null;
+            return (
+              <li key={l.pbqId} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">
+                    {l.n}. {pbq.title}
+                  </p>
+                  <p className="text-xs text-muted">
+                    {PBQ_FORMAT_LABEL[pbq.format]} · {formatClock(l.ms)}
+                    {l.partsAnswered < l.parts ? ` · ${l.parts - l.partsAnswered} of ${l.parts} parts left untouched` : ""}
+                    {l.flagged ? " · flagged" : ""}
+                  </p>
+                </div>
+                <span className="tabular-nums" data-testid={`exam-pbq-row-${l.pbqId}`}>
+                  {formatPoints(l.result.earned)} of {l.result.possible} ({pctOf(l.result.fraction)}%)
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-expanded={expanded === l.pbqId}
+                  onClick={() => setExpanded((x) => (x === l.pbqId ? null : l.pbqId))}
+                  data-testid={`exam-pbq-open-${l.pbqId}`}
+                >
+                  {expanded === l.pbqId ? "Hide review" : "Review"}
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-xs text-muted" data-testid="exam-pbq-benchmark-note">
+          Each task is also recorded as an exam-mode PBQ attempt.{" "}
+          {firsts === tasks
+            ? `You had not submitted any of them before, so all ${tasks} count toward the PBQ benchmark: ${rule}.`
+            : firsts === 0
+              ? "You had submitted these tasks before, so this sitting's results do not count toward the PBQ benchmark."
+              : `You had not submitted ${firsts} of the ${tasks} before, and only ${firsts === 1 ? "that one counts" : "those count"} toward the PBQ benchmark: ${rule}.`}{" "}
+          They are now open for practice on the <Link href="/pbq" className="text-accent hover:underline">Performance-Based Qs</Link> page.
+        </p>
+        {expanded && <PbqReview key={expanded} attemptId={examPbqAttemptId(attempt.id, expanded)} />}
+      </CardBody>
+    </Card>
   );
 }
 

@@ -6,7 +6,20 @@ import { CheckCircle2, Circle, Pause, Play, PlayCircle, Timer } from "lucide-rea
 import { Badge, Button, Card, CardBody, CardHeader, ProgressBar, cn } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { CURRICULUM, DOMAIN_BY_ID, EXAM_FORM_BY_ID, FLASHCARDS, LESSON_BY_ID, OBJECTIVE_BY_ID, PBQS, PBQ_SET_BY_ID, QUESTION_BY_ID, QUESTIONS } from "@/lib/content";
+import {
+  CURRICULUM,
+  DOMAIN_BY_ID,
+  EXAM_FORM_BY_ID,
+  EXAM_FORM_OF_PBQ,
+  FLASHCARDS,
+  LESSON_BY_ID,
+  OBJECTIVE_BY_ID,
+  PBQS,
+  PBQ_BY_ID,
+  PBQ_SET_BY_ID,
+  QUESTION_BY_ID,
+  QUESTIONS,
+} from "@/lib/content";
 import type { CurriculumDay, SessionBlockKind } from "@/lib/content/schemas";
 import {
   EXAM_SPEC,
@@ -271,7 +284,8 @@ function BlockView({
     const st = useStore.getState().state;
     if (block.kind !== "pbq" || block.ref !== PBQ_WEAKEST_REF) return [];
     const scores = new Map(masteryAll(st, new Date()).map((m) => [m.objectiveId, m.score]));
-    const reserved = new Set([...PBQ_SET_BY_ID.values()].filter((set) => set.mode === "exam").flatMap((set) => set.pbqIds));
+    // Held back until submitted once: PBQs on an exam-mode set, and PBQs that open a mock exam.
+    const reserved = new Set([...[...PBQ_SET_BY_ID.values()].filter((set) => set.mode === "exam").flatMap((set) => set.pbqIds), ...EXAM_FORM_OF_PBQ.keys()]);
     return pickWeakestPbqs({ pbqs: PBQS, attempts: st.pbqs, scoreByObjective: scores, count: WEAKEST_PBQ_COUNT, since: activeSession(st)?.startedAt, reserved });
   });
 
@@ -429,7 +443,7 @@ function BlockView({
     }
     case "exam": {
       const form = block.ref ? EXAM_FORM_BY_ID.get(block.ref) : undefined;
-      const ready = !!form && formStatus(form, QUESTION_BY_ID, EXAM_SPEC).ready;
+      const ready = !!form && formStatus(form, QUESTION_BY_ID, EXAM_SPEC, PBQ_BY_ID).ready;
       const sat = !!form && state.exams.some((x) => x.formId === form.id && x.submittedAt !== null);
       return (
         <div className="space-y-4">

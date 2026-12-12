@@ -8,7 +8,7 @@ import { z } from "zod";
 import { LabAttemptSchema } from "@/lib/labs/schema";
 import { PbqModeSchema, PbqResponseSchema } from "@/lib/pbq/schema";
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 const isoDateTime = z.iso.datetime({ offset: true });
 const isoDate = z.iso.date();
@@ -82,12 +82,20 @@ export const ExamAttemptSchema = z.object({
   questionIds: z.array(z.string()).min(1),
   /** Current selection per question id. An unanswered question has no entry. */
   answers: z.record(z.string(), z.array(z.string())),
+  /**
+   * Performance-based questions that open the sitting, in the order served.
+   * Empty for a sitting from before mock exams had a performance-based section.
+   */
+  pbqIds: z.array(z.string()),
+  /** What has been entered for each performance-based question: PBQ id, then part id. */
+  pbqResponses: z.record(z.string(), z.record(z.string(), PbqResponseSchema)),
+  /** Ids of flagged questions and performance-based questions. */
   flagged: z.array(z.string()),
-  /** Milliseconds each question has been on screen. */
+  /** Milliseconds each question or performance-based question has been on screen. */
   timeMs: z.record(z.string(), z.number().int().min(0)),
-  /** Index of the question on screen. */
+  /** Index of the item on screen. The performance-based questions come first, then the questions. */
   index: z.number().int().min(0),
-  /** When the current question came on screen; null while paused and after submission. */
+  /** When the current item came on screen; null while paused and after submission. */
   shownAt: isoDateTime.nullable(),
   limitMs: z.number().int().min(1),
   startedAt: isoDateTime,

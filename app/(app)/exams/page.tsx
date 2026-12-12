@@ -4,7 +4,7 @@ import { ArrowLeft, Info, Timer } from "lucide-react";
 import { Badge, Button, Card, CardBody, PageHeader } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { EXAM_FORM_BY_ID, EXAM_FORMS, QUESTION_BY_ID } from "@/lib/content";
+import { EXAM_FORM_BY_ID, EXAM_FORMS, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
 import type { ExamAttempt } from "@/lib/state/types";
 import { formStatus } from "@/lib/exams/blueprint";
 import { examRemainingMs, formatClock, isPaused } from "@/lib/exams/attempt";
@@ -57,7 +57,7 @@ export default function ExamsPage() {
     <div className="max-w-3xl space-y-6">
       <PageHeader
         title="Practice Exams"
-        description={`Full-length mock exams: ${EXAM_SPEC.questions} questions in ${EXAM_SPEC.minutes} minutes, weighted by the official domain percentages.`}
+        description={`Full-length mock exams: ${EXAM_SPEC.pbqs} performance-based questions and ${EXAM_SPEC.questions} questions in ${EXAM_SPEC.minutes} minutes, with the questions weighted by the official domain percentages.`}
       />
 
       {open && <OpenExamBanner attempt={open} onContinue={() => setView({ kind: "form", formId: open.formId })} />}
@@ -67,10 +67,13 @@ export default function ExamsPage() {
         <div className="space-y-1">
           <p>
             Every mock exam question is reserved: it appears in no lesson, quiz or practice set, so a first sitting measures how you do on questions you have
-            never seen. Results are raw counts and percentages. This app does not estimate a scaled score or a chance of passing.
+            never seen. Each exam also opens with {EXAM_SPEC.pbqs} performance-based questions that stay off the Performance-Based Qs page until you have sat it.
+            Results are raw counts and percentages, with the two kinds of question reported separately. This app does not estimate a scaled score or a chance of
+            passing.
           </p>
           <p data-testid="exam-benchmark">
-            This app&apos;s preparation benchmark is {bench.threshold}% or more fully correct on {bench.needed} of your {bench.window} most recent first sittings.{" "}
+            This app&apos;s preparation benchmark is {bench.threshold}% or more of the questions fully correct on {bench.needed} of your {bench.window} most recent
+            first sittings.{" "}
             {bench.recent.length === 0
               ? "You have not completed a full mock exam yet."
               : `So far ${bench.reached} of your last ${bench.recent.length} first sitting${bench.recent.length === 1 ? "" : "s"} reached it.`}{" "}
@@ -81,7 +84,7 @@ export default function ExamsPage() {
 
       <ul className="space-y-3">
         {EXAM_FORMS.map((form) => {
-          const status = formStatus(form, QUESTION_BY_ID, EXAM_SPEC);
+          const status = formStatus(form, QUESTION_BY_ID, EXAM_SPEC, PBQ_BY_ID);
           const mine = sittings.filter((s) => s.formId === form.id).reverse();
           const running = open?.formId === form.id;
           return (
@@ -98,8 +101,8 @@ export default function ExamsPage() {
                         {status.ready
                           ? mine.length
                             ? `Sat ${mine.length} time${mine.length === 1 ? "" : "s"}.`
-                            : "Not sat yet. Its questions are still unseen."
-                          : `${status.have} of ${status.need} questions written. It will be offered only when all of them are new questions written for it.`}
+                            : "Not sat yet. Its questions and performance-based questions are still unseen."
+                          : `${status.have} of ${status.need} questions written and ${status.pbqs.have} of ${status.pbqs.need} performance-based questions chosen. It will be offered only when all of them are new.`}
                       </p>
                     </div>
                     {status.ready && (

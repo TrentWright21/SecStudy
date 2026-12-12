@@ -7,10 +7,29 @@
  *   - split: the same exam time, but the clock can be paused between sittings.
  *
  * Elapsed exam time = activeMs + (now - runningSince), capped at the limit.
+ *
+ * A sitting is a list of items: the performance-based questions first, then
+ * the multiple-choice questions. `index` points into that list, and time on
+ * screen is recorded per item.
  */
 import type { ExamAttempt } from "@/lib/state/types";
+import type { PbqResponse, PbqResponses } from "@/lib/pbq/schema";
 
 const ms = (iso: string) => new Date(iso).getTime();
+
+/**
+ * The id of the PBQ attempt that a submitted sitting records for one of its
+ * performance-based questions. Derived, so the results page can find the
+ * record without the sitting storing a second list.
+ */
+export function examPbqAttemptId(examId: string, pbqId: string): string {
+  return `${examId}:${pbqId}`;
+}
+
+/** Every item of the sitting in the order served: performance-based questions, then questions. */
+export function examItems(a: ExamAttempt): string[] {
+  return [...a.pbqIds, ...a.questionIds];
+}
 
 export function examElapsedMs(a: ExamAttempt, now: Date): number {
   const running = a.runningSince ? Math.max(0, now.getTime() - ms(a.runningSince)) : 0;
@@ -53,8 +72,21 @@ function deadline(a: ExamAttempt): number | null {
   return a.runningSince ? ms(a.runningSince) + (a.limitMs - a.activeMs) : null;
 }
 
-export function newAttempt(args: { id: string; formId: string; mode: ExamAttempt["mode"]; questionIds: string[]; limitMs: number }, now: Date): ExamAttempt {
+export function newAttempt(
+  args: {
+    id: string;
+    formId: string;
+    mode: ExamAttempt["mode"];
+    questionIds: string[];
+    limitMs: number;
+    /** Performance-based questions that open the sitting, each with the response it starts from. */
+    pbqs?: { id: string; responses: PbqResponses }[];
+  },
+  now: Date,
+): ExamAttempt {
   if (args.questionIds.length === 0) throw new RangeError("an exam needs at least one question");
+  const pbqs = args.pbqs ?? [];
+  if (new Set([...pbqs.map((p) => p.id), ...args.questionIds]).size !== pbqs.length + args.questionIds.length) throw new RangeError("an exam cannot list an item twice");
   const iso = now.toISOString();
   return {
     id: args.id,
@@ -62,6 +94,8 @@ export function newAttempt(args: { id: string; formId: string; mode: ExamAttempt
     mode: args.mode,
     questionIds: [...args.questionIds],
     answers: {},
+    pbqIds: pbqs.map((p) => p.id),
+    pbqResponses: Object.fromEntries(pbqs.map((p) => [p.id, { ...p.responses }])),
     flagged: [],
     timeMs: {},
     index: 0,
@@ -75,12 +109,13 @@ export function newAttempt(args: { id: string; formId: string; mode: ExamAttempt
   };
 }
 
-/** Credit the question on screen with the time since it was shown (never past the deadline). */
+/** Credit the item on screen with the time since it was shown (never past the deadline). */
 function settle(a: ExamAttempt, now: Date): ExamAttempt {
   if (!a.shownAt || isSubmitted(a)) return a;
   const end = Math.min(now.getTime(), deadline(a) ?? now.getTime());
   const spent = Math.max(0, end - ms(a.shownAt));
-  const id = a.questionIds[a.index];
+  const id = examItems(a)[a.index];
+  if (id === undefined) return { ...a, shownAt: now.toISOString() };
   return { ...a, timeMs: { ...a.timeMs, [id]: (a.timeMs[id] ?? 0) + spent }, shownAt: now.toISOString() };
 }
 
@@ -94,13 +129,24 @@ export function answer(a: ExamAttempt, questionId: string, selected: string[], n
   return { ...a, answers };
 }
 
-export function toggleFlag(a: ExamAttempt, questionId: string): ExamAttempt {
-  if (isSubmitted(a) || !a.questionIds.includes(questionId)) return a;
-  return { ...a, flagged: a.flagged.includes(questionId) ? a.flagged.filter((x) => x !== questionId) : [...a.flagged, questionId] };
+/**
+ * Save what was entered for one part of a performance-based question. The
+ * caller has already dropped anything the part does not offer.
+ */
+export function answerPbqPart(a: ExamAttempt, pbqId: string, partId: string, response: PbqResponse, now: Date): ExamAttempt {
+  if (!canAnswer(a, now) || !a.pbqIds.includes(pbqId)) return a;
+  return { ...a, pbqResponses: { ...a.pbqResponses, [pbqId]: { ...a.pbqResponses[pbqId], [partId]: response } } };
 }
 
+/** Flag or unflag a question or a performance-based question. */
+export function toggleFlag(a: ExamAttempt, itemId: string): ExamAttempt {
+  if (isSubmitted(a) || !examItems(a).includes(itemId)) return a;
+  return { ...a, flagged: a.flagged.includes(itemId) ? a.flagged.filter((x) => x !== itemId) : [...a.flagged, itemId] };
+}
+
+/** Move to an item by its position in `examItems`. */
 export function goTo(a: ExamAttempt, index: number, now: Date): ExamAttempt {
-  if (isSubmitted(a) || isPaused(a) || !Number.isInteger(index) || index < 0 || index >= a.questionIds.length || index === a.index) return a;
+  if (isSubmitted(a) || isPaused(a) || !Number.isInteger(index) || index < 0 || index >= a.pbqIds.length + a.questionIds.length || index === a.index) return a;
   return { ...settle(a, now), index };
 }
 

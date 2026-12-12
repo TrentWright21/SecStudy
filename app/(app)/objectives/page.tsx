@@ -3,12 +3,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Info } from "lucide-react";
 import { Badge, Card, PageHeader, ProgressBar, cn } from "@/components/ui";
-import { BLUEPRINT, coverageFor, FLASHCARDS } from "@/lib/content";
+import { BLUEPRINT, coverageFor, EXAM_FORM_OF_PBQ, FLASHCARDS } from "@/lib/content";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
 import { masteryAll } from "@/lib/state/derived";
 import { MASTERY_LABEL, type MasteryLevel } from "@/lib/mastery/mastery";
 import { PBQ_FORMAT_LABEL } from "@/lib/pbq/schema";
+import { practicePbqs } from "@/lib/pbq/stats";
 import { LAB_STATUS_LABEL, labRecord } from "@/lib/labs/stats";
 import { formatDate } from "@/lib/scheduling/dates";
 
@@ -27,6 +28,8 @@ export default function ObjectivesPage() {
   const now = useNow();
   const mastery = new Map(masteryAll(state, now).map((m) => [m.objectiveId, m]));
   const [open, setOpen] = useState<string | null>(null);
+  // PBQs that open a mock exam stay unnamed here until that exam has been sat.
+  const openPbqs = new Set(practicePbqs([...EXAM_FORM_OF_PBQ.keys()].map((id) => ({ id })), EXAM_FORM_OF_PBQ, state.pbqs).map((p) => p.id));
 
   return (
     <div>
@@ -104,12 +107,19 @@ export default function ObjectivesPage() {
                         <p className="mb-1 text-xs text-muted">Performance-based questions</p>
                         {c.pbqs.length ? (
                           <ul className="list-disc pl-5">
-                            {c.pbqs.map((p) => (
-                              <li key={p.id}>
-                                <Link href={`/pbq#${p.id}`} className="text-accent hover:underline">{p.title}</Link>
-                                <span className="text-muted"> · {PBQ_FORMAT_LABEL[p.format]}</span>
-                              </li>
-                            ))}
+                            {c.pbqs.map((p) =>
+                              !EXAM_FORM_OF_PBQ.has(p.id) || openPbqs.has(p.id) ? (
+                                <li key={p.id}>
+                                  <Link href={`/pbq#${p.id}`} className="text-accent hover:underline">{p.title}</Link>
+                                  <span className="text-muted"> · {PBQ_FORMAT_LABEL[p.format]}</span>
+                                </li>
+                              ) : (
+                                // A PBQ that opens a mock exam is not named until that exam has been sat.
+                                <li key={p.id} className="text-muted" data-testid={`obj-pbq-held-${p.id}`}>
+                                  One held back for {EXAM_FORM_OF_PBQ.get(p.id)?.title ?? "a mock exam"}. It is named here once you have sat that exam.
+                                </li>
+                              ),
+                            )}
                           </ul>
                         ) : (
                           <p className="text-muted">None written for this objective yet.</p>

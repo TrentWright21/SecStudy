@@ -17,7 +17,16 @@ export interface ExamSpec {
   questions: number;
   minutes: number;
   domains: Weighted[];
+  /** Performance-based questions at the start of every form. */
+  pbqs: number;
 }
+
+/**
+ * How many performance-based questions open each mock exam. This is the app's
+ * own number: CompTIA does not publish how many an exam has. They sit on top
+ * of the multiple-choice questions and inside the same time limit.
+ */
+export const MOCK_EXAM_PBQS = 3;
 
 /**
  * Split `total` seats in proportion to the weights (largest-remainder method).
@@ -47,12 +56,18 @@ export interface FormStatus {
   have: number;
   need: number;
   byDomain: { domainId: string; have: number; need: number }[];
+  /** Performance-based questions the form lists that exist, and how many it must have. */
+  pbqs: { have: number; need: number };
   /** Reasons the form cannot be used, other than being short of questions. */
   problems: string[];
 }
 
-/** Compare a form with the blueprint. A form is never topped up from another pool. */
-export function formStatus(form: ExamForm, questionById: ReadonlyMap<string, Question>, spec: ExamSpec): FormStatus {
+/**
+ * Compare a form with the blueprint. A form is never topped up from another
+ * pool, and it is ready only with exactly the questions and the
+ * performance-based questions the blueprint asks for.
+ */
+export function formStatus(form: ExamForm, questionById: ReadonlyMap<string, Question>, spec: ExamSpec, pbqIds: { has(id: string): boolean }): FormStatus {
   const need = allocate(spec.questions, spec.domains);
   const have = new Map<string, number>(spec.domains.map((d) => [d.id, 0]));
   const problems: string[] = [];
@@ -71,12 +86,21 @@ export function formStatus(form: ExamForm, questionById: ReadonlyMap<string, Que
   const byDomain = spec.domains.map((d) => ({ domainId: d.id, have: have.get(d.id) ?? 0, need: need.get(d.id) ?? 0 }));
   for (const d of byDomain) if (d.have > d.need) problems.push(`domain ${d.domainId} has ${d.have} questions, more than the ${d.need} the blueprint allows`);
   const total = byDomain.reduce((s, d) => s + d.have, 0);
+  const pbqSeen = new Set<string>();
+  for (const id of form.pbqIds) {
+    if (pbqSeen.has(id)) problems.push(`performance-based question ${id} is listed twice`);
+    else if (!pbqIds.has(id)) problems.push(`performance-based question ${id} does not exist`);
+    pbqSeen.add(id);
+  }
+  const pbqHave = [...pbqSeen].filter((id) => pbqIds.has(id)).length;
+  if (pbqHave > spec.pbqs) problems.push(`${pbqHave} performance-based questions, more than the ${spec.pbqs} a form has`);
   return {
     formId: form.id,
-    ready: problems.length === 0 && byDomain.every((d) => d.have === d.need),
+    ready: problems.length === 0 && byDomain.every((d) => d.have === d.need) && pbqHave === spec.pbqs,
     have: total,
     need: spec.questions,
     byDomain,
+    pbqs: { have: pbqHave, need: spec.pbqs },
     problems,
   };
 }

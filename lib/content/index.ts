@@ -155,6 +155,8 @@ export const DOMAIN_BY_ID = new Map(BLUEPRINT.domains.map((d) => [d.id, d]));
 export const EXAM_FORM_BY_ID = new Map(EXAM_FORMS.map((f) => [f.id, f]));
 export const PBQ_BY_ID = new Map(PBQS.map((p) => [p.id, p]));
 export const PBQ_SET_BY_ID = new Map(PBQ_SETS.map((x) => [x.id, x]));
+/** The mock exam that opens with a PBQ, by PBQ id. These PBQs are held back from practice until that exam has been sat. */
+export const EXAM_FORM_OF_PBQ = new Map(EXAM_FORMS.flatMap((f) => f.pbqIds.map((id) => [id, f] as const)));
 export const LAB_BY_ID = new Map(LABS.map((l) => [l.id, l]));
 /** The lab that runs a simulation, by the simulation's component name. A simulation belongs to at most one lab. */
 export const LAB_BY_COMPONENT = new Map<string, (typeof LABS)[number]>(LABS.map((l) => [l.component, l]));

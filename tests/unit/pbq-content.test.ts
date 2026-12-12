@@ -159,18 +159,52 @@ describe("PBQ content validation", () => {
     expect(gone.errors).toContain("day 51: PBQ block names unknown set pbq-set-workshop");
   });
 
+  it("reports the PBQs that open mock exams apart from the ones free for practice", () => {
+    expect(report.pbq.onExamForms).toBe(15);
+    expect(report.pbq.unassigned).toBe(PBQS.length - 15 - PBQ_SETS.flatMap((x) => x.pbqIds).length);
+    expect(report.examForms.map((f) => f.pbqIds.length)).toEqual([3, 3, 3, 3, 3]);
+    expect(report.examForms.every((f) => f.ready && f.pbqMinutes > 0 && f.pbqMinutes <= 30)).toBe(true);
+  });
+
+  it("rejects an exam PBQ that a study day could run first, that opens two exams, or that shares a domain with another on its form", () => {
+    const forms = b.examForms!;
+    const withForms = (change: (f: (typeof forms)[number]) => (typeof forms)[number]) => validateContent({ ...b, examForms: forms.map(change) });
+    // pbq-1-003 is on the Day 51 workshop set.
+    expect(withForms((f) => (f.id === "mock-1" ? { ...f, pbqIds: ["pbq-1-003", ...f.pbqIds.slice(1)] } : f)).errors).toContain(
+      "pbq pbq-1-003 opens exam form mock-1 and is also on set pbq-set-workshop",
+    );
+    const mock1First = forms[0].pbqIds[0];
+    expect(withForms((f) => (f.id === "mock-2" ? { ...f, pbqIds: [mock1First, ...f.pbqIds.slice(1)] } : f)).errors).toContain(
+      `pbq ${mock1First} is used by two exam forms (mock-1 and mock-2)`,
+    );
+    // pbq-2-004 is free for practice and from the same domain as mock exam 1's first PBQ (pbq-2-007).
+    expect(withForms((f) => (f.id === "mock-1" ? { ...f, pbqIds: [f.pbqIds[0], "pbq-2-004", f.pbqIds[2]] } : f)).errors).toContain(
+      "exam form mock-1: two of its performance-based questions are from domain 2",
+    );
+  });
+
+  it("warns when a form's PBQs would take more than a third of the exam", () => {
+    const long = validateContent({ ...b, pbqs: b.pbqs!.map((p) => (b.examForms![0].pbqIds.includes(p.id) ? { ...p, estimatedMinutes: 11 } : p)) });
+    expect(long.errors).toEqual([]);
+    expect(long.warnings).toContain("exam form mock-1: its performance-based questions are estimated at 33 minutes, more than a third of the 90-minute exam");
+  });
+
   it("warns about a set with nothing written, without failing", () => {
     const r = validateContent({ ...b, pbqSets: b.pbqSets!.map((s) => (s.id === "pbq-set-day-57" ? { ...s, pbqIds: [] } : s)) });
     expect(r.errors).toEqual([]);
     expect(r.warnings).toContain("pbq set pbq-set-day-57: no PBQs written yet");
   });
 
-  it("still validates a bundle that has no PBQs at all", () => {
+  it("still validates a bundle that has no PBQs at all, where no exam form can be ready", () => {
     const { pbqs: _pbqs, pbqSets: _sets, ...rest } = b;
     void _pbqs;
     void _sets;
-    const r = validateContent(rest);
+    const r = validateContent({ ...rest, examForms: rest.examForms!.map((f) => ({ ...f, pbqIds: [] })) });
     expect(r.errors).toEqual([]);
-    expect(r.pbq).toMatchObject({ total: 0, sets: [], unassigned: 0 });
+    expect(r.pbq).toMatchObject({ total: 0, sets: [], unassigned: 0, onExamForms: 0 });
+    expect(r.examForms.every((f) => !f.ready)).toBe(true);
+    expect(r.warnings).toContain("exam form mock-1: 0 of 3 performance-based questions chosen");
+    // A form that names PBQs the bundle does not have is an error, not a silent gap.
+    expect(validateContent(rest).errors).toContain("exam form mock-1: performance-based question pbq-2-007 does not exist");
   });
 });

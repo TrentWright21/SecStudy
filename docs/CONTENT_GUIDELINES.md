@@ -34,9 +34,16 @@ Required sections: overview, foundation (for beginners), technical sections (opt
 - Keep the choices of a question about the same length. Writers tend to qualify the right answer and leave the wrong ones short, and then "pick the longest" scores points without any knowledge. `npm run validate:content` prints, for each written form, how often the correct choice is strictly the longest among single-answer questions, and warns at 40% or more (chance is about 25% with four choices). Fix it by trimming the right answer or by giving a wrong answer an equally specific qualifier, never by padding with filler. The same measurement and warning apply to the practice, lesson-check and diagnostic pools.
 - A reserved question is never referenced from a lesson, a quiz, a flashcard or a lab.
 
+### Choosing a form's PBQs (`pbqIds` in `content/exams/forms.ts`)
+
+- A form opens with exactly three PBQs. Each must exist, be on no study-day set and on no other form, and the three must come from three different domains (the domain of a PBQ's first objective). The validator enforces all of this and warns if their estimated minutes pass a third of the exam time; keep them near 25 minutes in all.
+- Before placing a PBQ on a form, print that form's questions on the PBQ's objectives and read them against the PBQ. Reject the placement if a question states or asks the same fact as a PBQ part (either one would give the other away), or uses the same scenario. Prefer three different formats on a form.
+- A PBQ placed on a form leaves the PBQ page, the objectives page and the Day 56 picker until that exam has been sat. Check what that removes: if it was the only PBQ for an objective, that objective has nothing to practise until then, and a practice PBQ should be written to replace it.
+- Do not move a PBQ between forms, or off a form, once learners may have sat it: their saved sittings name the PBQ by id.
+
 ## Performance-based questions (`content/pbqs/pbq-dD.ts`)
 
-- id `pbq-D-NNN`, where D is the domain of the first objective. Status `authored`. Add the PBQ to its domain file; `content/pbqs/index.ts` builds the full list. To have a study day run it, add it to one set in `PBQ_SETS` (a PBQ can be on one set only, so exam-mode sets are always first attempts).
+- id `pbq-D-NNN`, where D is the domain of the first objective. Status `authored`. Add the PBQ to its domain file; `content/pbqs/index.ts` builds the full list. To have a study day run it, add it to one set in `PBQ_SETS` (a PBQ can be on one set only, so exam-mode sets are always first attempts). A PBQ that opens a mock exam is on no set (see "Choosing a form's PBQs").
 - One to four parts, each `match`, `order`, `select`, `form` or `firewall` (see `lib/pbq/schema.ts`). Every part needs a prompt, points, a hint and an explanation, and every slot, step, item, field and requirement needs its own `why`.
 - Original scenarios only, with the fictional organizations, `.example` names, private 10.x addresses and the documentation ranges (203.0.113.x, 198.51.100.x, 192.0.2.x). Do not reuse the scenario or data of a lab or a practice question.
 - Every fact must be taught by one of the lessons in `lessonIds`, and `sourceIds` may name only verified sources that those lessons cite. The lessons must come on or before the day that runs the PBQ's set; the validator checks this.

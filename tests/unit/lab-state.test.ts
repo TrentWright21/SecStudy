@@ -135,8 +135,8 @@ describe("lab attempts", () => {
 });
 
 describe("lab storage", () => {
-  it("is at schema version 4 with an empty lab list to start with", () => {
-    expect(SCHEMA_VERSION).toBe(4);
+  it("starts with an empty lab list", () => {
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(4);
     expect(initialState(t0).labs).toEqual([]);
   });
 

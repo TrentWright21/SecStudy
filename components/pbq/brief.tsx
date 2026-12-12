@@ -10,18 +10,27 @@ export const formatDuration = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-/** The scenario, its exhibits and the labels that say what kind of task this is. */
-export function PbqBrief({ pbq, children }: { pbq: Pbq; children?: React.ReactNode }) {
+/**
+ * The scenario, its exhibits and the labels that say what kind of task this
+ * is. `labels={false}` leaves out the format, objective and difficulty: inside
+ * a mock exam they would say which topic is being tested, which the real exam
+ * does not.
+ */
+export function PbqBrief({ pbq, children, labels = true }: { pbq: Pbq; children?: React.ReactNode; labels?: boolean }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge>{PBQ_FORMAT_LABEL[pbq.format]}</Badge>
-        {pbq.objectiveIds.map((o) => (
-          <Badge key={o} color={DOMAIN_BY_ID.get(o[0] as "1")?.color}>
-            Obj. {o}
-          </Badge>
-        ))}
-        <Badge>{pbq.difficulty}</Badge>
+        {labels && (
+          <>
+            <Badge>{PBQ_FORMAT_LABEL[pbq.format]}</Badge>
+            {pbq.objectiveIds.map((o) => (
+              <Badge key={o} color={DOMAIN_BY_ID.get(o[0] as "1")?.color}>
+                Obj. {o}
+              </Badge>
+            ))}
+            <Badge>{pbq.difficulty}</Badge>
+          </>
+        )}
         {children}
       </div>
       <h2 className="text-xl font-semibold tracking-tight">{pbq.title}</h2>

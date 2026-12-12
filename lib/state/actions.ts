@@ -6,9 +6,9 @@ import type { AppState, ExamAttempt, LabAttempt, PbqAttempt, QuestionAttempt, St
 import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARD_BY_ID, LAB_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
 import type { LabContext } from "@/lib/labs/schema";
 import type { PbqMode } from "@/lib/pbq/schema";
-import { initialResponse, sanitizeResponse } from "@/lib/pbq/response";
+import { initialResponse, isAnswered, sanitizeResponse } from "@/lib/pbq/response";
 import * as exam from "@/lib/exams/attempt";
-import { formStatus, serveOrder, type ExamSpec } from "@/lib/exams/blueprint";
+import { formStatus, MOCK_EXAM_PBQS, serveOrder, type ExamSpec } from "@/lib/exams/blueprint";
 import { scoreAnswer } from "@/lib/scoring/scoring";
 import { newCardState, review, type RatingName } from "@/lib/srs/fsrs";
 import { toISODate } from "@/lib/scheduling/dates";
@@ -135,11 +135,16 @@ export function recordAttempt(
 
 // ---------------------------------------------------------------- mock exams
 
-/** The exam blueprint the mock exams follow: question count, time and domain weights. */
+/**
+ * The exam blueprint the mock exams follow: question count, time and domain
+ * weights from the official blueprint, plus this app's own number of
+ * performance-based questions.
+ */
 export const EXAM_SPEC: ExamSpec = {
   questions: BLUEPRINT.maxQuestions,
   minutes: BLUEPRINT.durationMinutes,
   domains: BLUEPRINT.domains.map((d) => ({ id: d.id, weight: d.weight })),
+  pbqs: MOCK_EXAM_PBQS,
 };
 
 /** The mock exam in progress, if any. Only one can be open at a time. */
@@ -156,18 +161,40 @@ function updateOpenExam(s: AppState, now: Date, f: (x: ExamAttempt) => ExamAttem
 
 /**
  * Start a mock exam. Does nothing if another exam is open or the form does not
- * match the blueprint exactly (a form is never topped up from practice questions).
+ * match the blueprint exactly (a form is never topped up from practice
+ * questions). The form's performance-based questions come first, in the
+ * form's order, each starting from the same state a standalone attempt would.
  */
 export function startExam(s: AppState, args: { formId: string; mode: ExamAttempt["mode"]; id?: string }, now: Date): AppState {
   if (openExam(s)) return s;
   const form = EXAM_FORM_BY_ID.get(args.formId);
-  if (!form || !formStatus(form, QUESTION_BY_ID, EXAM_SPEC).ready) return s;
+  if (!form || !formStatus(form, QUESTION_BY_ID, EXAM_SPEC, PBQ_BY_ID).ready) return s;
   const id = args.id ?? uid();
+  const pbqs = form.pbqIds.flatMap((pbqId) => {
+    const pbq = PBQ_BY_ID.get(pbqId);
+    return pbq ? [{ id: pbq.id, responses: Object.fromEntries(pbq.parts.map((p) => [p.id, initialResponse(pbq.id, p)])) }] : [];
+  });
   const attempt = exam.newAttempt(
-    { id, formId: form.id, mode: args.mode, questionIds: serveOrder(form.questionIds, id), limitMs: EXAM_SPEC.minutes * 60_000 },
+    { id, formId: form.id, mode: args.mode, questionIds: serveOrder(form.questionIds, id), limitMs: EXAM_SPEC.minutes * 60_000, pbqs },
     now,
   );
   return touch({ ...s, exams: [...s.exams, attempt] }, now);
+}
+
+/** Save what was entered for one part of one of the exam's performance-based questions. Anything the part does not offer is dropped. */
+export function answerExamPbq(s: AppState, args: { pbqId: string; partId: string; response: unknown }, now: Date): AppState {
+  const part = PBQ_BY_ID.get(args.pbqId)?.parts.find((p) => p.id === args.partId);
+  const clean = part ? sanitizeResponse(part, args.response) : null;
+  if (!part || !clean) return s;
+  return updateOpenExam(s, now, (x) => exam.answerPbqPart(x, args.pbqId, part.id, clean, now));
+}
+
+/** True when any part of any of the sitting's performance-based questions has been changed from how it was found. */
+function examPbqTouched(a: ExamAttempt): boolean {
+  return a.pbqIds.some((pbqId) => {
+    const pbq = PBQ_BY_ID.get(pbqId);
+    return !!pbq && pbq.parts.some((p) => isAnswered(pbq.id, p, a.pbqResponses[pbqId]?.[p.id]));
+  });
 }
 
 /** Save the selection for one exam question. Choices that are not on the question are dropped. */
@@ -179,10 +206,12 @@ export function answerExam(s: AppState, questionId: string, selected: string[], 
   return updateOpenExam(s, now, (x) => exam.answer(x, questionId, picked, now));
 }
 
-export function toggleExamFlag(s: AppState, questionId: string, now: Date): AppState {
-  return updateOpenExam(s, now, (x) => exam.toggleFlag(x, questionId));
+/** Flag or unflag a question or a performance-based question of the open exam. */
+export function toggleExamFlag(s: AppState, itemId: string, now: Date): AppState {
+  return updateOpenExam(s, now, (x) => exam.toggleFlag(x, itemId));
 }
 
+/** Move to an item of the open exam. Positions count the performance-based questions first, then the questions. */
 export function goToExamQuestion(s: AppState, index: number, now: Date): AppState {
   return updateOpenExam(s, now, (x) => exam.goTo(x, index, now));
 }
@@ -203,10 +232,15 @@ export function reopenExam(s: AppState, now: Date): AppState {
   return updateOpenExam(s, now, (x) => exam.reopen(x, now));
 }
 
-/** Remove an exam that was started by mistake. Allowed only before any answer is saved. */
+/** True while nothing has been entered in the exam: no answer saved and no performance-based part changed. */
+export function examUntouched(a: ExamAttempt): boolean {
+  return Object.keys(a.answers).length === 0 && !examPbqTouched(a);
+}
+
+/** Remove an exam that was started by mistake. Allowed only before anything is entered. */
 export function cancelExam(s: AppState, now: Date): AppState {
   const a = openExam(s);
-  if (!a || Object.keys(a.answers).length > 0) return s;
+  if (!a || !examUntouched(a)) return s;
   return touch({ ...s, exams: s.exams.filter((x) => x.id !== a.id) }, now);
 }
 
@@ -215,6 +249,12 @@ export function cancelExam(s: AppState, now: Date): AppState {
  * attempt (context "exam") so mastery and weak areas learn from it. Unanswered
  * questions count against the exam result but are not evidence about an
  * objective, so they are not recorded as attempts.
+ *
+ * Each performance-based question is recorded as an exam-mode PBQ attempt, so
+ * the PBQ results, the PBQ benchmark and mastery see it exactly as they see a
+ * PBQ sat on its own. That includes one left untouched: its solution is shown
+ * with the results, so it can no longer be a first attempt anywhere else, and
+ * like any PBQ submitted untouched it stands as a zero.
  */
 export function submitExam(s: AppState, now: Date): AppState {
   const a = openExam(s);
@@ -244,7 +284,25 @@ export function submitExam(s: AppState, now: Date): AppState {
     });
     seen.add(q.id);
   }
-  return touch({ ...s, exams: s.exams.map((x) => (x.id === a.id ? done : x)), attempts: [...s.attempts, ...attempts] }, now);
+  const pbqs: PbqAttempt[] = done.pbqIds.flatMap((pbqId) => {
+    const pbq = PBQ_BY_ID.get(pbqId);
+    if (!pbq) return [];
+    return [
+      {
+        id: exam.examPbqAttemptId(done.id, pbq.id),
+        pbqId: pbq.id,
+        mode: "exam" as const,
+        responses: Object.fromEntries(pbq.parts.map((p) => [p.id, done.pbqResponses[pbq.id]?.[p.id] ?? initialResponse(pbq.id, p)])),
+        hints: [],
+        checks: 0,
+        startedAt: done.startedAt,
+        updatedAt: at,
+        activeMs: done.timeMs[pbq.id] ?? 0,
+        submittedAt: at,
+      },
+    ];
+  });
+  return touch({ ...s, exams: s.exams.map((x) => (x.id === a.id ? done : x)), attempts: [...s.attempts, ...attempts], pbqs: [...s.pbqs, ...pbqs] }, now);
 }
 
 // ---------------------------------------------------------------- PBQs

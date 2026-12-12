@@ -128,12 +128,25 @@ export function historyFor(outcomes: readonly PbqOutcome[], pbqId: string): PbqH
 }
 
 /**
+ * The PBQs offered for free practice. A PBQ that opens a mock exam is held
+ * back until the learner has an attempt at it, which in practice means until
+ * that exam has been sat, so the exam meets it unseen. An attempt of any kind
+ * counts, so a PBQ started before it was held back does not vanish with work
+ * in it.
+ */
+export function practicePbqs<T extends { id: string }>(pbqs: readonly T[], heldForExams: { has(id: string): boolean }, attempts: readonly PbqAttempt[]): T[] {
+  const attempted = new Set(attempts.map((a) => a.pbqId));
+  return pbqs.filter((p) => !heldForExams.has(p.id) || attempted.has(p.id));
+}
+
+/**
  * PBQs for a "weakest objectives" block. PBQs already started in this sitting
  * come first so the list does not change under the learner; then PBQs never
  * submitted before, weakest objective first; then the rest, weakest first.
  * An objective with no mastery score counts as the weakest. A PBQ that is
- * reserved for an exam-mode set is left out until it has been submitted once,
- * so the day that runs that set still gets a first attempt.
+ * reserved for an exam-mode set or for a mock exam is left out until it has
+ * been submitted once, so the day or the exam that runs it still gets a
+ * first attempt.
  */
 export function pickWeakestPbqs(args: {
   pbqs: readonly Pbq[];
@@ -143,7 +156,7 @@ export function pickWeakestPbqs(args: {
   count: number;
   /** Start of the sitting (ISO time). Exam-mode attempts started at or after it belong to this block. */
   since?: string;
-  /** Ids of PBQs that belong to an exam-mode set. */
+  /** Ids of PBQs that belong to an exam-mode set or open a mock exam. */
   reserved?: ReadonlySet<string>;
 }): string[] {
   const { pbqs, attempts, scoreByObjective, count, since, reserved } = args;

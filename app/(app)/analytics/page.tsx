@@ -120,7 +120,7 @@ export default function AnalyticsPage() {
           />
           <CardBody className="h-64">
             {pbqs.length === 0 ? (
-              <p className="text-sm text-muted">No PBQ submitted yet. The first PBQ set is on Day 11, and every PBQ is on the PBQ page.</p>
+              <p className="text-sm text-muted">No PBQ submitted yet. The first PBQ set is on Day 11, and the PBQ page has more.</p>
             ) : (
               <ResponsiveContainer>
                 <LineChart data={pbqs}>

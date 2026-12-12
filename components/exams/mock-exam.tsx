@@ -3,7 +3,7 @@ import { useState } from "react";
 import { PlayCircle } from "lucide-react";
 import { Button, Card, CardBody, CardHeader, cn } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
-import { BLUEPRINT, DOMAIN_BY_ID, EXAM_FORM_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import { BLUEPRINT, DOMAIN_BY_ID, EXAM_FORM_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
 import type { ExamForm } from "@/lib/content/schemas";
 import type { ExamAttempt } from "@/lib/state/types";
 import { formStatus } from "@/lib/exams/blueprint";
@@ -39,7 +39,7 @@ export function MockExam({ formId, sticky = true }: { formId: string; sticky?: b
           <Button variant="secondary" onClick={() => setRetaking(true)}>
             Sit this exam again
           </Button>
-          <span>A retake uses the same questions in a new order.</span>
+          <span>A retake uses the same performance-based questions and the same questions, with the questions in a new order.</span>
         </div>
       </div>
     );
@@ -64,14 +64,17 @@ function ExamStart({ form, retake, onBegun, onBack }: { form: ExamForm; retake: 
   const state = useStore((s) => s.state);
   const apply = useStore((s) => s.apply);
   const [mode, setMode] = useState<ExamAttempt["mode"]>("realistic");
-  const status = formStatus(form, QUESTION_BY_ID, EXAM_SPEC);
+  const status = formStatus(form, QUESTION_BY_ID, EXAM_SPEC, PBQ_BY_ID);
   const other = openExam(state);
   const otherTitle = other ? (EXAM_FORM_BY_ID.get(other.formId)?.title ?? "Another mock exam") : null;
 
   if (!status.ready) {
     return (
       <Card data-testid="exam-not-ready">
-        <CardHeader title={`${form.title} is not written yet`} description={`${status.have} of ${status.need} of its questions are written.`} />
+        <CardHeader
+          title={`${form.title} is not written yet`}
+          description={`${status.have} of ${status.need} of its questions are written, and ${status.pbqs.have} of its ${status.pbqs.need} performance-based questions are chosen.`}
+        />
         <CardBody className="space-y-2 text-sm text-muted">
           <p>
             A mock exam is offered only when all {status.need} of its questions are new ones written for it. It is never filled from the practice bank, because you
@@ -96,11 +99,13 @@ function ExamStart({ form, retake, onBegun, onBack }: { form: ExamForm; retake: 
     apply((s, t) => startExam(s, { formId: form.id, mode }, t));
   };
 
+  const pbqMinutes = form.pbqIds.reduce((n, id) => n + (PBQ_BY_ID.get(id)?.estimatedMinutes ?? 0), 0);
+
   return (
     <Card data-testid="exam-start">
       <CardHeader
         title={form.title}
-        description={`${EXAM_SPEC.questions} questions in ${EXAM_SPEC.minutes} minutes, the maximum length of the real ${BLUEPRINT.examVersion} exam.`}
+        description={`${EXAM_SPEC.pbqs} performance-based questions and ${EXAM_SPEC.questions} multiple-choice questions in ${EXAM_SPEC.minutes} minutes, the time limit of the real ${BLUEPRINT.examVersion} exam.`}
       />
       <CardBody className="space-y-5 text-sm">
         <div>
@@ -122,12 +127,27 @@ function ExamStart({ form, retake, onBegun, onBack }: { form: ExamForm; retake: 
           </ul>
         </div>
 
-        <ul className="list-disc space-y-1 pl-5 text-muted">
-          <li>Every question is new: these questions appear nowhere else in the app.</li>
-          <li>There is no feedback until you submit. You can move between questions freely and flag any to revisit.</li>
-          <li>An unanswered question is scored as incorrect, so answer everything, even if it is a guess.</li>
+        <ul className="list-disc space-y-1 pl-5 text-muted" data-testid="exam-rules">
+          <li>
+            The exam opens with {EXAM_SPEC.pbqs} performance-based questions, then the {EXAM_SPEC.questions} questions. All share one clock. You can skip a
+            performance-based question and come back to it. Their suggested time is about {pbqMinutes} minutes in all, which leaves about{" "}
+            {EXAM_SPEC.minutes - pbqMinutes} for the questions.
+          </li>
+          <li>
+            Everything is new: the questions appear nowhere else in the app, and the performance-based questions are held back from practice until you have sat
+            this exam.
+          </li>
+          <li>There is no feedback until you submit. You can move between items freely and flag any to revisit.</li>
+          <li>
+            An unanswered question is scored as incorrect, so answer everything, even if it is a guess. A part of a performance-based question that you leave as
+            you found it earns nothing.
+          </li>
           <li>Work without notes, the lessons or the tutor. The result is only useful if the conditions are honest.</li>
-          <li>Multiple choice only. The real exam also has performance-based questions, which this app practices separately on the Performance-Based Qs page.</li>
+          <li>
+            The real exam has at most {EXAM_SPEC.questions} questions of both kinds together, and CompTIA does not publish how many are performance-based. This
+            exam keeps all {EXAM_SPEC.questions} multiple-choice questions and adds {EXAM_SPEC.pbqs} performance-based ones, so it asks for a little more in the same
+            time.
+          </li>
         </ul>
 
         <div role="radiogroup" aria-label="How to sit the exam" className="grid gap-2 sm:grid-cols-2">

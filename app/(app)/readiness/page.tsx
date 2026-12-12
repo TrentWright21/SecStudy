@@ -97,7 +97,7 @@ export default function ReadinessPage() {
             title={`${pbq.thresholdPct}%+ average on ${pbq.minPbqs} or more performance-based questions (PBQs) in exam mode`}
             detail={
               pbq.counted === 0
-                ? "No exam-mode PBQ submitted yet. Exam-mode sets are scheduled for days 51, 54, 56 and 57, and every PBQ is on the PBQ page."
+                ? "No exam-mode PBQ submitted yet. Exam-mode sets are scheduled for days 51, 54, 56 and 57, each mock exam opens with three, and the PBQ page has the rest."
                 : `First attempts in exam mode only: ${pbq.averagePct}% average across ${pbq.counted} PBQ(s).` +
                   (pbq.counted < pbq.minPbqs ? ` At least ${pbq.minPbqs} are needed.` : "") +
                   " Partial credit follows this app's own rules, because CompTIA does not publish how PBQs are scored."

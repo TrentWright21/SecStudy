@@ -47,11 +47,18 @@ export const MOCK_QUESTIONS: Question[] = [...MOCK_1, ...MOCK_2, ...MOCK_3, ...M
  * The mock exam forms. Each form lists reserved questions (pool "mock") that
  * appear nowhere else in the app. A form with an empty or incomplete list is
  * shown as "not written yet"; it is never filled from practice questions.
+ *
+ * Each form also opens with three performance-based questions (`pbqIds`).
+ * They are on no PBQ set and are held back from the Performance-Based Qs page
+ * and from study days until the form has been sat, so a first sitting meets
+ * them unseen. They were chosen so that the three come from different
+ * domains, and so that no PBQ tests the same fact as a question on its own
+ * form or shares a scenario with one.
  */
 export const EXAM_FORMS: ExamForm[] = [
-  { id: "mock-1", title: "Mock exam 1", questionIds: MOCK_1.map((q) => q.id) },
-  { id: "mock-2", title: "Mock exam 2", questionIds: MOCK_2.map((q) => q.id) },
-  { id: "mock-3", title: "Mock exam 3", questionIds: MOCK_3.map((q) => q.id) },
-  { id: "mock-4", title: "Mock exam 4", questionIds: MOCK_4.map((q) => q.id) },
-  { id: "mock-5", title: "Mock exam 5", questionIds: MOCK_5.map((q) => q.id) },
+  { id: "mock-1", title: "Mock exam 1", questionIds: MOCK_1.map((q) => q.id), pbqIds: ["pbq-2-007", "pbq-4-008", "pbq-5-003"] },
+  { id: "mock-2", title: "Mock exam 2", questionIds: MOCK_2.map((q) => q.id), pbqIds: ["pbq-2-005", "pbq-3-005", "pbq-4-012"] },
+  { id: "mock-3", title: "Mock exam 3", questionIds: MOCK_3.map((q) => q.id), pbqIds: ["pbq-2-006", "pbq-3-003", "pbq-4-011"] },
+  { id: "mock-4", title: "Mock exam 4", questionIds: MOCK_4.map((q) => q.id), pbqIds: ["pbq-1-005", "pbq-3-006", "pbq-5-007"] },
+  { id: "mock-5", title: "Mock exam 5", questionIds: MOCK_5.map((q) => q.id), pbqIds: ["pbq-1-006", "pbq-4-010", "pbq-5-006"] },
 ];
