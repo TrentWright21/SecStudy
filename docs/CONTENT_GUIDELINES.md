@@ -23,6 +23,15 @@ Required sections: overview, foundation (for beginners), technical sections (opt
 - Multiple-response questions say "Choose TWO" (or the exact number) and have that many keys.
 - Difficulty: foundational, intermediate, advanced, exam.
 
+## Mock exam questions (`content/exams/mock-N-dD.ts`)
+
+- Pool `mock`, id `q-D-O-NNN` with the hundreds digit equal to the form number (`q-3-2-104` is on mock exam 1; mock exam 2 uses 201 and up). Register each file in `content/exams/forms.ts`.
+- A form needs exactly 90 questions split 14/22/17/24/13 across domains 1 to 5, with every objective represented. `npm run validate:content` reports a short form as a warning and anything else wrong with a form as an error.
+- Every question is new. Before writing, list the existing questions for the objective and pick an angle none of them uses; the validator rejects a stem that shares 70% or more of its longer words with any other question. Never copy a practice question and change the names.
+- Check each fact against the lesson for that objective, and cite only sources that lesson already cites and that were read. If the lesson does not teach a fact, do not test it.
+- Vary the position of the key in the file, and include multiple-response and exhibit questions.
+- A reserved question is never referenced from a lesson, a quiz, a flashcard or a lab.
+
 ## Flashcards (`content/flashcards/fc-D-N.ts`)
 
 id `fc-D-N-NNN`; kinds term, acronym, concept, scenario, comparison, process, port, formula. One fact per card; backs short enough to recall in a few seconds. Acronym cards feed the Acronyms page.

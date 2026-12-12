@@ -9,17 +9,20 @@ import { z } from "zod";
 import {
   CurriculumDaySchema,
   ExamBlueprintSchema,
+  ExamFormSchema,
   FlashcardSchema,
   LessonSchema,
   QuestionSchema,
   SourceRefSchema,
   type CurriculumDay,
   type ExamBlueprint,
+  type ExamForm,
   type Flashcard,
   type Lesson,
   type Question,
   type SourceRef,
 } from "@/lib/content/schemas";
+import { formStatus } from "@/lib/exams/blueprint";
 
 export interface ContentBundle {
   blueprint: ExamBlueprint;
@@ -30,6 +33,15 @@ export interface ContentBundle {
   sources: SourceRef[];
   /** Registered interactive diagram component names. */
   diagrams: string[];
+  /** Mock exam forms. Optional so older bundles (and small test bundles) still validate. */
+  examForms?: ExamForm[];
+}
+
+export interface ExamFormReport {
+  formId: string;
+  ready: boolean;
+  have: number;
+  need: number;
 }
 
 export interface ObjectiveCoverage {
@@ -47,7 +59,8 @@ export interface ValidationReport {
   errors: string[];
   warnings: string[];
   coverage: ObjectiveCoverage[];
-  counts: { lessons: number; questions: number; flashcards: number; objectives: number; subtopics: number; days: number };
+  counts: { lessons: number; questions: number; mockQuestions: number; flashcards: number; objectives: number; subtopics: number; days: number };
+  examForms: ExamFormReport[];
 }
 
 function check<T>(schema: z.ZodType<T>, items: unknown[], label: string, errors: string[]) {
@@ -158,6 +171,45 @@ export function validateContent(b: ContentBundle): ValidationReport {
   const mockIds = new Set(b.questions.filter((q) => q.pool === "mock").map((q) => q.id));
   for (const l of b.lessons) for (const c of l.checks) if (mockIds.has(c.questionId)) errors.push(`lesson ${l.id}: uses reserved mock question ${c.questionId}`);
 
+  // --- Mock exam forms -------------------------------------------------------
+  // Every reserved question belongs to exactly one form, a form holds only
+  // reserved questions, and a form is either empty/incomplete (reported, not
+  // offered to the learner) or an exact match for the blueprint.
+  const forms = b.examForms ?? [];
+  check(ExamFormSchema, forms, "exam form", errors);
+  for (const d of dupes(forms.map((f) => f.id))) errors.push(`duplicate exam form id ${d}`);
+  const questionById = new Map(b.questions.map((q) => [q.id, q]));
+  const spec = { questions: b.blueprint.maxQuestions, minutes: b.blueprint.durationMinutes, domains: b.blueprint.domains.map((d) => ({ id: d.id, weight: d.weight })) };
+  const formOf = new Map<string, string>();
+  const examForms: ExamFormReport[] = [];
+  for (const f of forms) {
+    const st = formStatus(f, questionById, spec);
+    for (const p of st.problems) errors.push(`exam form ${f.id}: ${p}`);
+    for (const id of new Set(f.questionIds)) {
+      const other = formOf.get(id);
+      if (other) errors.push(`question ${id} is used by two exam forms (${other} and ${f.id})`);
+      else formOf.set(id, f.id);
+    }
+    if (!st.ready && st.problems.length === 0)
+      warnings.push(`exam form ${f.id}: ${st.have} of ${st.need} questions written (${st.byDomain.map((d) => `domain ${d.domainId} ${d.have}/${d.need}`).join(", ")})`);
+    examForms.push({ formId: f.id, ready: st.ready, have: st.have, need: st.need });
+  }
+  for (const id of mockIds) if (!formOf.has(id)) errors.push(`question ${id}: reserved mock question is not on any exam form`);
+
+  // A reserved question must not be a reworded copy of a question the learner
+  // meets elsewhere. Exact duplicates are caught above; this catches near copies.
+  const words = (text: string) => new Set(norm(text).split(" ").filter((w) => w.length > 3));
+  const stemWords = b.questions.map((q) => ({ q, w: words(q.stem) }));
+  for (const m of stemWords.filter((x) => x.q.pool === "mock")) {
+    for (const o of stemWords) {
+      if (o.q.id === m.q.id || (o.q.pool === "mock" && o.q.id < m.q.id)) continue;
+      let shared = 0;
+      for (const w of m.w) if (o.w.has(w)) shared++;
+      const union = m.w.size + o.w.size - shared;
+      if (union > 0 && shared / union >= 0.7) errors.push(`question ${m.q.id}: stem is too close to ${o.q.id} (${Math.round((100 * shared) / union)}% of words shared)`);
+    }
+  }
+
   const scheduledSubs = new Set<string>();
   for (const d of b.curriculum) {
     for (const o of [...d.objectiveIds, ...d.reviewObjectiveIds]) if (!objIds.has(o)) errors.push(`day ${d.day}: unknown objective ${o}`);
@@ -173,7 +225,8 @@ export function validateContent(b: ContentBundle): ValidationReport {
   const coverage: ObjectiveCoverage[] = b.blueprint.objectives.map((o) => {
     const ls = b.lessons.filter((l) => l.objectiveIds.includes(o.id));
     const taught = new Set(ls.flatMap((l) => l.subtopicIds));
-    const qs = b.questions.filter((q) => q.objectiveId === o.id);
+    // Reserved mock questions are not study material, so they never count toward coverage.
+    const qs = b.questions.filter((q) => q.objectiveId === o.id && q.pool !== "mock");
     const fs = b.flashcards.filter((f) => f.objectiveId === o.id);
     const subtopicsWithLessons = o.subtopics.filter((s) => taught.has(s.id)).length;
     let status: ObjectiveCoverage["status"] = "missing";
@@ -203,11 +256,13 @@ export function validateContent(b: ContentBundle): ValidationReport {
     coverage,
     counts: {
       lessons: b.lessons.length,
-      questions: b.questions.length,
+      questions: b.questions.length - mockIds.size,
+      mockQuestions: mockIds.size,
       flashcards: b.flashcards.length,
       objectives: b.blueprint.objectives.length,
       subtopics: subIds.size,
       days: b.curriculum.length,
     },
+    examForms,
   };
 }

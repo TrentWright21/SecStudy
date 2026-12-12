@@ -1,6 +1,8 @@
 /** Read-only views computed from AppState. No stored or invented numbers. */
-import type { AppState } from "./types";
-import { BLUEPRINT, CURRICULUM, FLASHCARDS, LESSONS } from "@/lib/content";
+import type { AppState, ExamAttempt } from "./types";
+import { BLUEPRINT, CURRICULUM, FLASHCARDS, LESSONS, QUESTION_BY_ID } from "@/lib/content";
+import { isBeingSat } from "@/lib/exams/attempt";
+import { mockBenchmark, pct, scoreExam, type MockBenchmark, type SittingSummary } from "@/lib/exams/results";
 import { buildSchedule, type Schedule } from "@/lib/scheduling/schedule";
 import { addDays, daysBetween, toISODate } from "@/lib/scheduling/dates";
 import { computeMastery, rollup, type MasteryResult } from "@/lib/mastery/mastery";
@@ -114,4 +116,36 @@ export function recentActivity(s: AppState, limit = 6) {
   for (const r of s.reviewLog) reviews.set(r.at.slice(0, 10), (reviews.get(r.at.slice(0, 10)) ?? 0) + 1);
   for (const [day, n] of reviews) items.push({ at: day + "T23:58:00.000Z", text: `Reviewed ${n} flashcard(s)` });
   return items.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit);
+}
+
+/** Submitted mock exams, oldest first, with raw results computed from the stored answers. */
+export function examSittings(s: AppState): SittingSummary[] {
+  const sat = new Set<string>();
+  return s.exams
+    .filter((x) => x.submittedAt !== null)
+    .sort((a, b) => (a.submittedAt! < b.submittedAt! ? -1 : 1))
+    .map((x) => {
+      const r = scoreExam(x, QUESTION_BY_ID);
+      const firstSitting = !sat.has(x.formId);
+      sat.add(x.formId);
+      return {
+        attemptId: x.id,
+        formId: x.formId,
+        submittedAt: x.submittedAt!,
+        total: r.overall.total,
+        correct: r.overall.correct,
+        pctCorrect: pct(r.overall.correct, r.overall.total) ?? 0,
+        firstSitting,
+      };
+    });
+}
+
+/** The mock exam that is being sat right now, if any. The tutor stays off while there is one. */
+export function examBeingSat(s: AppState, now: Date): ExamAttempt | undefined {
+  return s.exams.find((x) => isBeingSat(x, now));
+}
+
+/** The readiness benchmark for mock exams (see lib/exams/results.ts for the rule). */
+export function mockExamBenchmark(s: AppState): MockBenchmark {
+  return mockBenchmark(examSittings(s), BLUEPRINT.maxQuestions);
 }

@@ -1,12 +1,16 @@
 "use client";
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { Bot, Send, Square } from "lucide-react";
 import { Button, Card, CardBody, CardHeader, PageHeader } from "@/components/ui";
 import { RichText } from "@/components/learning/rich-text";
 import { useAiStatus } from "@/hooks/use-ai-status";
 import { streamTutor } from "@/lib/ai/client";
 import { MAX_HISTORY, MAX_MESSAGE_CHARS, type TutorMode } from "@/lib/ai/request";
-import { BLUEPRINT } from "@/lib/content";
+import { BLUEPRINT, EXAM_FORM_BY_ID } from "@/lib/content";
+import { useStore } from "@/lib/state/store";
+import { examBeingSat } from "@/lib/state/derived";
+import { useNow } from "@/hooks/use-now";
 
 const MODES: { id: TutorMode; label: string }[] = [
   { id: "teach", label: "Teach me" },
@@ -29,6 +33,9 @@ export default function TutorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const state = useStore((s) => s.state);
+  const now = useNow();
+  const exam = examBeingSat(state, now);
 
   const send = async () => {
     const message = input.trim();
@@ -41,7 +48,8 @@ export default function TutorPage() {
     abort.current = new AbortController();
     try {
       await streamTutor(
-        { mode, message, history, ...(objectiveId ? { objectiveId } : {}) },
+        // Read again at send time: the server refuses the request while an exam is being sat.
+        { mode, message, history, ...(objectiveId ? { objectiveId } : {}), ...(examBeingSat(useStore.getState().state, new Date()) ? { examMode: true } : {}) },
         (chunk) =>
           setTurns((t) => {
             const c = [...t];
@@ -72,6 +80,19 @@ export default function TutorPage() {
               To enable it on your own machine, follow the &quot;Optional AI tutor&quot; steps in the README: put your provider settings in <code>.env.local</code>{" "}
               and restart the dev server. Keys stay on the server and are never typed into this app.
             </p>
+          </CardBody>
+        </Card>
+      ) : exam ? (
+        <Card data-testid="tutor-exam-block">
+          <CardHeader title="The tutor is off during a mock exam" description={`${EXAM_FORM_BY_ID.get(exam.formId)?.title ?? "A mock exam"} is in progress.`} />
+          <CardBody className="space-y-2 text-sm text-muted">
+            <p>
+              A mock exam is only useful if you sit it without help, so the tutor does not answer until the exam is submitted
+              {exam.mode === "split" ? " or paused" : ""}.
+            </p>
+            <Link href="/exams" className="text-accent hover:underline">
+              Go to the exam
+            </Link>
           </CardBody>
         </Card>
       ) : (

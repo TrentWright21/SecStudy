@@ -11,7 +11,10 @@ const r = validateContent(currentBundle());
 
 console.log("Security+ Academy content validation (SY0-801)\n");
 console.log(`Objectives: ${r.counts.objectives}  Sub-topic groups: ${r.counts.subtopics}  Curriculum days: ${r.counts.days}`);
-console.log(`Lessons: ${r.counts.lessons}  Questions: ${r.counts.questions}  Flashcards: ${r.counts.flashcards}\n`);
+console.log(`Lessons: ${r.counts.lessons}  Questions: ${r.counts.questions}  Flashcards: ${r.counts.flashcards}`);
+console.log(
+  `Reserved mock exam questions: ${r.counts.mockQuestions}  Forms: ${r.examForms.map((f) => `${f.formId} ${f.ready ? "ready" : `${f.have}/${f.need}`}`).join(", ") || "none"}\n`,
+);
 
 console.log("Objective  Status     Lessons  Qs  Cards  Subtopics taught/scheduled/total");
 for (const c of r.coverage) {

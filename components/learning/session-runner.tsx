@@ -6,9 +6,10 @@ import { CheckCircle2, Circle, Pause, Play, PlayCircle, Timer } from "lucide-rea
 import { Badge, Button, Card, CardBody, CardHeader, ProgressBar, cn } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, FLASHCARDS, LESSON_BY_ID, OBJECTIVE_BY_ID, QUESTIONS } from "@/lib/content";
+import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, EXAM_FORM_BY_ID, FLASHCARDS, LESSON_BY_ID, OBJECTIVE_BY_ID, QUESTION_BY_ID, QUESTIONS } from "@/lib/content";
 import type { CurriculumDay, SessionBlockKind } from "@/lib/content/schemas";
 import {
+  EXAM_SPEC,
   activeSession,
   completeBlock,
   completeLesson,
@@ -29,6 +30,8 @@ import { LessonView } from "./lesson-view";
 import { QuestionSet } from "./question-set";
 import { FlashcardReviewer } from "@/components/flashcards/reviewer";
 import { Diagram } from "@/components/diagrams/registry";
+import { MockExam } from "@/components/exams/mock-exam";
+import { formStatus } from "@/lib/exams/blueprint";
 
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -409,6 +412,31 @@ function BlockView({
         </div>
       );
     }
+    case "exam": {
+      const form = block.ref ? EXAM_FORM_BY_ID.get(block.ref) : undefined;
+      const ready = !!form && formStatus(form, QUESTION_BY_ID, EXAM_SPEC).ready;
+      const sat = !!form && state.exams.some((x) => x.formId === form.id && x.submittedAt !== null);
+      return (
+        <div className="space-y-4">
+          {header}
+          {form ? <MockExam formId={form.id} sticky={false} /> : <p className="text-sm text-warning">This block does not name a mock exam.</p>}
+          {sat ? (
+            <div className="border-t border-border pt-4">{doneButton({ label: "Exam done: continue" })}</div>
+          ) : (
+            !ready && (
+              <div className="space-y-2">
+                <p className="text-sm text-muted">
+                  Until this exam is written you can mark the block done and use the time for{" "}
+                  <Link href="/flashcards" className="text-accent hover:underline">flashcards</Link> and the{" "}
+                  <Link href="/questions" className="text-accent hover:underline">question bank</Link>.
+                </p>
+                {done ? null : <Button variant="secondary" onClick={onDone}>Mark block done</Button>}
+              </div>
+            )
+          )}
+        </div>
+      );
+    }
     case "reflect": {
       const sessionStart = activeSession(state)?.startedAt ?? "";
       const missed = state.attempts.filter((a) => a.at >= sessionStart && !a.correct);
@@ -467,7 +495,7 @@ function BlockView({
             <CardBody className="pt-5 text-sm">
               <p className="font-medium text-warning">{KIND_LABEL[block.kind]} blocks are not built yet.</p>
               <p className="mt-1 text-muted">
-                PBQs and mock exams are scheduled for Phase 5. Until then you can mark this block done, or use{" "}
+                PBQs are scheduled for Phase 5. Until then you can mark this block done, or use{" "}
                 <Link href="/flashcards" className="text-accent hover:underline">flashcards</Link> and the{" "}
                 <Link href="/questions" className="text-accent hover:underline">question bank</Link> for {BLUEPRINT.examVersion} review.
               </p>

@@ -7,6 +7,7 @@ import { useNow } from "@/hooks/use-now";
 import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, OBJECTIVE_BY_ID } from "@/lib/content";
 import {
   curriculumCoverage,
+  examSittings,
   daysUntilExam,
   dueCardIds,
   masteryAll,
@@ -50,7 +51,7 @@ export default function DashboardPage() {
   const completedCount = sched.days.filter((d) => d.status === "completed").length;
   const week = minutesByDay(state, now, 7);
   const scored = mastery.filter((m) => m.score !== null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-  const examAttempts = state.attempts.filter((a) => a.context === "exam");
+  const lastExam = examSittings(state).at(-1);
   const activity = recentActivity(state);
   const milestones = sched.days
     .filter((d) => d.status !== "completed")
@@ -146,8 +147,8 @@ export default function DashboardPage() {
                 <dd className="text-lg font-semibold tabular-nums">{due}</dd>
               </div>
               <div className="rounded-lg bg-surface-2 p-2.5">
-                <dt className="text-xs text-muted">Practice exam avg.</dt>
-                <dd className="text-lg font-semibold">{examAttempts.length ? `${Math.round((examAttempts.reduce((s, a) => s + a.score, 0) / examAttempts.length) * 100)}%` : "No exams yet"}</dd>
+                <dt className="text-xs text-muted">Latest mock exam</dt>
+                <dd className="text-lg font-semibold">{lastExam ? `${lastExam.pctCorrect}% correct` : "No exams yet"}</dd>
               </div>
               <div className="col-span-2 rounded-lg bg-surface-2 p-2.5">
                 <dt className="text-xs text-muted">Sub-topics with authored lessons</dt>

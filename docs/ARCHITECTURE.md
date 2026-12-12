@@ -72,6 +72,7 @@ All of a learner's progress is one versioned document, `AppState` (`lib/state/ty
 | `lessons{}` | Lesson progress: started, completed, sections viewed, time |
 | `notes[]`, `bookmarks` | Markdown notes with tags, links to lessons or questions |
 | `reschedules{}` | Manual template-day to date overrides |
+| `exams[]` | Mock exam sittings (added in schema version 2): form, mode (one sitting or split), the question order served, answers, flags, time per question, limit, start time, banked active time, running-since timestamp, submission time, whether time ran out. Results are always recomputed from the stored answers; no score is stored |
 
 Content (objectives, lessons, questions, cards, labs, PBQs, exams) is static and versioned in Git, keyed by stable IDs (`les-1-1-cia-aaa`, `q-1-1-004`, `fc-1-1-010`) and always tagged with `examVersion`.
 
@@ -123,6 +124,15 @@ Because placement is recomputed from today each time, missing days never pushes 
 
 A curriculum day is a list of blocks (default 10 review / 25 learn / 10 practice / 10 check / 5 reflect). The session page runs a timer (pause/resume, active time only), walks the blocks, saves continuously, and can be resumed after closing the browser. Due flashcards are pulled into the review block automatically, and the lesson's cards are introduced into the deck when the learn block starts.
 
+## Mock exams
+
+- **Forms** are content: `content/exams/forms.ts` lists five forms, each a list of question ids from the reserved pool (`pool: "mock"`, files `content/exams/mock-N-dD.ts`, ids `q-D-O-NNN` whose hundreds digit is the form number). Reserved questions are part of the question index so they can be scored and reviewed, but every selector that serves practice filters by pool, so they appear only in their exam.
+- **Blueprint** (`lib/exams/blueprint.ts`): 90 questions are split across the domains by the official weights with the largest-remainder method (14/22/17/24/13). `formStatus` says whether a form matches exactly; only then can it be started. Nothing tops a form up from another pool.
+- **Attempt** (`lib/exams/attempt.ts`): pure transitions on one `ExamAttempt` (answer, flag, go to, pause, resume, checkpoint, reopen, submit). A one-sitting exam is timed on the wall clock from its start. A split exam banks active time, like a study session, and counts only time spent on the exam screen.
+- **Results** (`lib/exams/results.ts`): recomputed from the stored answers each time: totals, by domain, by objective, weakest objectives, pacing, and the readiness benchmark (85% or more fully correct, compared on raw counts, on 2 of the 3 most recent full-length first sittings).
+- **State** (`lib/state/actions.ts`): `startExam`, `answerExam`, `submitExam` and the rest wrap those transitions. Only one exam can be open. Submitting also records each answered question as an attempt with context "exam".
+- **Screens** (`components/exams/*`): `MockExam` chooses between the start screen, `ExamRunner` and `ExamResults`. It is used by `/exams` and by the exam block of a study session.
+
 ## AI tutor (Phase 6 design; minimal endpoint exists)
 
 - Single route handler `app/api/tutor/route.ts`. Keys are read from server env only (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`); there is no `NEXT_PUBLIC_` key and keys never enter client bundles, storage or logs.
@@ -130,7 +140,7 @@ A curriculum day is a list of blocks (default 10 review / 25 learn / 10 practice
 - **Fail closed**: in a production deployment, the endpoint refuses requests unless an authentication mechanism is configured. Until Supabase auth exists, this means AI works only on a local `npm run dev` / `npm start` on localhost.
 - Requests are Zod-validated, length-limited, rate-limited (in-memory for local use; a persistent limiter backed by Supabase is required before any deployment), time-limited, and output-token-limited. Responses stream.
 - Grounding: the client sends only IDs (lesson, objective, question) plus the learner's question; the server looks up verified content from the registry and includes it as clearly delimited, untrusted reference text. No full study history is sent.
-- Disabled during realistic exam mode.
+- Off while a mock exam is being sat (open and not paused): the tutor page and the contextual buttons say so, the client marks any request `examMode`, and the endpoint answers 403. This depends on the browser's own state, so it is a study aid, not a security boundary.
 
 ## Security notes
 

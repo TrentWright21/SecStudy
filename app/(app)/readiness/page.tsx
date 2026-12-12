@@ -3,8 +3,8 @@ import { CheckCircle2, CircleDashed, XCircle, Info } from "lucide-react";
 import { Card, CardBody, CardHeader, PageHeader, ProgressBar } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { masteryAll, masteryByDomain, scheduleFor } from "@/lib/state/derived";
-import { BLUEPRINT, QUESTION_BY_ID } from "@/lib/content";
+import { masteryAll, masteryByDomain, mockExamBenchmark, scheduleFor } from "@/lib/state/derived";
+import { BLUEPRINT } from "@/lib/content";
 
 type Verdict = "met" | "not-met" | "no-data";
 
@@ -35,8 +35,8 @@ export default function ReadinessPage() {
   const evidenced = mastery.filter((m) => m.distinctQuestions >= 6).length;
   const total = mastery.length;
 
-  // Mock exams: sessions of exam-context attempts drawn from the reserved mock pool.
-  const mockAttempts = state.attempts.filter((a) => a.context === "exam" && QUESTION_BY_ID.get(a.questionId)?.pool === "mock");
+  // Mock exams: first sittings of full-length forms from the reserved pool (retakes do not count).
+  const mock = mockExamBenchmark(state);
 
   const lowDomains = domains.filter((d) => d.score !== null && d.score < 80);
   const scoredDomains = domains.filter((d) => d.score !== null);
@@ -80,9 +80,14 @@ export default function ReadinessPage() {
             }
           />
           <Row
-            verdict="no-data"
-            title="85%+ on two or more recent full-length mock exams"
-            detail={`Mock exams are scheduled for days 52, 55 and 58 but are not built yet. Mock-pool answers recorded: ${mockAttempts.length}.`}
+            verdict={mock.verdict}
+            title={`${mock.threshold}%+ fully correct on ${mock.needed} of your ${mock.window} most recent full-length mock exams`}
+            detail={
+              mock.recent.length === 0
+                ? "No full-length mock exam submitted yet. They are scheduled for days 52, 55 and 58, and are on the Practice Exams page."
+                : `First sittings only, newest first: ${mock.recent.map((s) => `${s.pctCorrect}% (${s.correct} of ${s.total})`).join(", ")}. ${mock.reached} reached ${mock.threshold}%.` +
+                  (mock.recent.length < mock.needed ? ` At least ${mock.needed} sittings are needed.` : "")
+            }
           />
           <Row verdict="no-data" title="Strong performance-based question (PBQ) results" detail="The PBQ engine is not built yet, so there is nothing to measure." />
           <Row

@@ -45,7 +45,7 @@ describe("cumulative quiz selection", () => {
   });
 
   it("puts previously missed questions first and recently correct ones last", () => {
-    const pool = QUESTIONS.filter((q) => q.pool !== "diagnostic" && q.objectiveId === "1.2").map((q) => q.id).sort();
+    const pool = QUESTIONS.filter((q) => (q.pool === "practice" || q.pool === "lesson-check") && q.objectiveId === "1.2").map((q) => q.id).sort();
     const missed = pool[pool.length - 1];
     const correct = pool[0];
     const ids = cumulativeQuizIds(QUESTIONS, [attempt(missed, false, "2026-12-01T00:00:00.000Z"), attempt(correct, true, "2026-12-01T00:00:00.000Z")], ["1.2"], pool.length);

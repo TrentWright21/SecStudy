@@ -191,6 +191,22 @@ export const QuestionSchema = z
 export type Question = z.infer<typeof QuestionSchema>;
 
 // ---------------------------------------------------------------------------
+// Mock exam forms
+// ---------------------------------------------------------------------------
+
+/**
+ * One fixed mock exam. A form lists reserved questions (pool "mock") that are
+ * used nowhere else in the app. A form can be started only when it matches the
+ * exam blueprint exactly; see lib/exams/blueprint.ts.
+ */
+export const ExamFormSchema = z.object({
+  id: z.string().regex(/^mock-[1-9]$/),
+  title: z.string().min(3),
+  questionIds: z.array(z.string()),
+});
+export type ExamForm = z.infer<typeof ExamFormSchema>;
+
+// ---------------------------------------------------------------------------
 // Flashcards
 // ---------------------------------------------------------------------------
 

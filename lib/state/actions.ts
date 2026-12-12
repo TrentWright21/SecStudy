@@ -2,8 +2,10 @@
  * Pure state transitions. The zustand store (store.ts) calls these and then
  * persists. Keeping them pure makes them easy to unit test.
  */
-import type { AppState, QuestionAttempt, StudySession } from "./types";
-import { CURRICULUM, FLASHCARD_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import type { AppState, ExamAttempt, QuestionAttempt, StudySession } from "./types";
+import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARD_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import * as exam from "@/lib/exams/attempt";
+import { formStatus, serveOrder, type ExamSpec } from "@/lib/exams/blueprint";
 import { scoreAnswer } from "@/lib/scoring/scoring";
 import { newCardState, review, type RatingName } from "@/lib/srs/fsrs";
 import { toISODate } from "@/lib/scheduling/dates";
@@ -124,6 +126,120 @@ export function recordAttempt(
     ms: Math.max(0, Math.round(args.ms)),
   };
   return { state: touch({ ...s, attempts: [...s.attempts, attempt] }, now), attempt };
+}
+
+// ---------------------------------------------------------------- mock exams
+
+/** The exam blueprint the mock exams follow: question count, time and domain weights. */
+export const EXAM_SPEC: ExamSpec = {
+  questions: BLUEPRINT.maxQuestions,
+  minutes: BLUEPRINT.durationMinutes,
+  domains: BLUEPRINT.domains.map((d) => ({ id: d.id, weight: d.weight })),
+};
+
+/** The mock exam in progress, if any. Only one can be open at a time. */
+export function openExam(s: AppState): ExamAttempt | undefined {
+  return s.exams.find((x) => x.submittedAt === null);
+}
+
+function updateOpenExam(s: AppState, now: Date, f: (x: ExamAttempt) => ExamAttempt): AppState {
+  const a = openExam(s);
+  if (!a) return s;
+  const next = f(a);
+  return next === a ? s : touch({ ...s, exams: s.exams.map((x) => (x.id === a.id ? next : x)) }, now);
+}
+
+/**
+ * Start a mock exam. Does nothing if another exam is open or the form does not
+ * match the blueprint exactly (a form is never topped up from practice questions).
+ */
+export function startExam(s: AppState, args: { formId: string; mode: ExamAttempt["mode"]; id?: string }, now: Date): AppState {
+  if (openExam(s)) return s;
+  const form = EXAM_FORM_BY_ID.get(args.formId);
+  if (!form || !formStatus(form, QUESTION_BY_ID, EXAM_SPEC).ready) return s;
+  const id = args.id ?? uid();
+  const attempt = exam.newAttempt(
+    { id, formId: form.id, mode: args.mode, questionIds: serveOrder(form.questionIds, id), limitMs: EXAM_SPEC.minutes * 60_000 },
+    now,
+  );
+  return touch({ ...s, exams: [...s.exams, attempt] }, now);
+}
+
+/** Save the selection for one exam question. Choices that are not on the question are dropped. */
+export function answerExam(s: AppState, questionId: string, selected: string[], now: Date): AppState {
+  const q = QUESTION_BY_ID.get(questionId);
+  if (!q) return s;
+  const valid = selected.filter((c) => q.choices.some((x) => x.id === c));
+  const picked = q.type === "single" ? valid.slice(-1) : valid;
+  return updateOpenExam(s, now, (x) => exam.answer(x, questionId, picked, now));
+}
+
+export function toggleExamFlag(s: AppState, questionId: string, now: Date): AppState {
+  return updateOpenExam(s, now, (x) => exam.toggleFlag(x, questionId));
+}
+
+export function goToExamQuestion(s: AppState, index: number, now: Date): AppState {
+  return updateOpenExam(s, now, (x) => exam.goTo(x, index, now));
+}
+
+export function pauseExam(s: AppState, now: Date): AppState {
+  return updateOpenExam(s, now, (x) => exam.pause(x, now));
+}
+
+export function resumeExam(s: AppState, now: Date): AppState {
+  return updateOpenExam(s, now, (x) => exam.resume(x, now));
+}
+
+export function checkpointExam(s: AppState, now: Date): AppState {
+  return updateOpenExam(s, now, (x) => exam.checkpoint(x, now));
+}
+
+export function reopenExam(s: AppState, now: Date): AppState {
+  return updateOpenExam(s, now, (x) => exam.reopen(x, now));
+}
+
+/** Remove an exam that was started by mistake. Allowed only before any answer is saved. */
+export function cancelExam(s: AppState, now: Date): AppState {
+  const a = openExam(s);
+  if (!a || Object.keys(a.answers).length > 0) return s;
+  return touch({ ...s, exams: s.exams.filter((x) => x.id !== a.id) }, now);
+}
+
+/**
+ * Submit the open exam. Each answered question is also recorded as a question
+ * attempt (context "exam") so mastery and weak areas learn from it. Unanswered
+ * questions count against the exam result but are not evidence about an
+ * objective, so they are not recorded as attempts.
+ */
+export function submitExam(s: AppState, now: Date): AppState {
+  const a = openExam(s);
+  if (!a) return s;
+  const done = exam.submit(a, now);
+  const at = done.submittedAt ?? now.toISOString();
+  const seen = new Set(s.attempts.map((x) => x.questionId));
+  const attempts: QuestionAttempt[] = [];
+  for (const id of done.questionIds) {
+    const q = QUESTION_BY_ID.get(id);
+    const selected = done.answers[id];
+    if (!q || !selected?.length) continue;
+    const { correct, score } = scoreAnswer(q, selected);
+    attempts.push({
+      id: uid(),
+      questionId: q.id,
+      objectiveId: q.objectiveId,
+      selected,
+      correct,
+      score,
+      difficulty: q.difficulty,
+      firstAttempt: !seen.has(q.id),
+      confidence: null,
+      context: "exam",
+      at,
+      ms: done.timeMs[id] ?? 0,
+    });
+    seen.add(q.id);
+  }
+  return touch({ ...s, exams: s.exams.map((x) => (x.id === a.id ? done : x)), attempts: [...s.attempts, ...attempts] }, now);
 }
 
 // ---------------------------------------------------------------- flashcards

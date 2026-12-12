@@ -77,41 +77,7 @@ export function QuestionCard({
           {q.exhibit}
         </pre>
       )}
-      <div role={q.type === "single" ? "radiogroup" : "group"} aria-label="Answer choices" className="space-y-2">
-        {choices.map((c, position) => {
-          const picked = selected.includes(c.id);
-          const isKey = q.correct.includes(c.id);
-          const show = submitted && mode === "feedback";
-          return (
-            <div key={c.id}>
-              <button
-                role={q.type === "single" ? "radio" : "checkbox"}
-                aria-checked={picked}
-                onClick={() => toggle(c.id)}
-                className={cn(
-                  "flex w-full items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors",
-                  !show && (picked ? "border-accent bg-accent/10" : "border-border hover:bg-surface-2"),
-                  show && isKey && "border-success/60 bg-success/10",
-                  show && picked && !isKey && "border-danger/60 bg-danger/10",
-                  show && !picked && !isKey && "border-border opacity-70",
-                )}
-              >
-                <span
-                  className={cn(
-                    "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border text-[11px] font-semibold uppercase",
-                    q.type === "single" ? "rounded-full" : "rounded",
-                    picked ? "border-accent" : "border-border",
-                  )}
-                >
-                  {show && isKey ? <Check className="h-3 w-3 text-success" /> : show && picked ? <X className="h-3 w-3 text-danger" /> : String.fromCharCode(97 + position)}
-                </span>
-                <span>{c.text}</span>
-              </button>
-              {show && <p className={cn("ml-8 mt-1 text-xs", isKey ? "text-success" : "text-muted")}>{c.rationale}</p>}
-            </div>
-          );
-        })}
-      </div>
+      <ChoiceList q={q} choices={choices} selected={selected} onToggle={toggle} reveal={submitted && mode === "feedback"} />
 
       {!submitted || mode === "exam" ? (
         <div className="flex flex-wrap items-center gap-3">
@@ -147,6 +113,63 @@ export function QuestionCard({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The answer choices of one question, in the order given. With `reveal` the
+ * key is marked and every choice shows its rationale. Shared by practice
+ * questions and mock exams.
+ */
+export function ChoiceList({
+  q,
+  choices,
+  selected,
+  onToggle,
+  reveal,
+}: {
+  q: Question;
+  choices: Question["choices"];
+  selected: string[];
+  onToggle: (id: string) => void;
+  reveal: boolean;
+}) {
+  return (
+    <div role={q.type === "single" ? "radiogroup" : "group"} aria-label="Answer choices" className="space-y-2">
+      {choices.map((c, position) => {
+        const picked = selected.includes(c.id);
+        const isKey = q.correct.includes(c.id);
+        const show = reveal;
+        return (
+          <div key={c.id}>
+            <button
+              role={q.type === "single" ? "radio" : "checkbox"}
+              aria-checked={picked}
+              onClick={() => onToggle(c.id)}
+              className={cn(
+                "flex w-full items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors",
+                !show && (picked ? "border-accent bg-accent/10" : "border-border hover:bg-surface-2"),
+                show && isKey && "border-success/60 bg-success/10",
+                show && picked && !isKey && "border-danger/60 bg-danger/10",
+                show && !picked && !isKey && "border-border opacity-70",
+              )}
+            >
+              <span
+                className={cn(
+                  "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border text-[11px] font-semibold uppercase",
+                  q.type === "single" ? "rounded-full" : "rounded",
+                  picked ? "border-accent" : "border-border",
+                )}
+              >
+                {show && isKey ? <Check className="h-3 w-3 text-success" /> : show && picked ? <X className="h-3 w-3 text-danger" /> : String.fromCharCode(97 + position)}
+              </span>
+              <span>{c.text}</span>
+            </button>
+            {show && <p className={cn("ml-8 mt-1 text-xs", isKey ? "text-success" : "text-muted")}>{c.rationale}</p>}
+          </div>
+        );
+      })}
     </div>
   );
 }

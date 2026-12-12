@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const isoDateTime = z.iso.datetime({ offset: true });
 const isoDate = z.iso.date();
@@ -66,6 +66,39 @@ export const QuestionAttemptSchema = z.object({
 });
 export type QuestionAttempt = z.infer<typeof QuestionAttemptSchema>;
 
+/**
+ * One sitting of a mock exam. The record holds the raw answers, so every
+ * result shown later is computed from it (lib/exams/results.ts) and nothing
+ * is stored as a score.
+ */
+export const ExamAttemptSchema = z.object({
+  id: z.string(),
+  formId: z.string(),
+  /** realistic: the clock runs from start to finish. split: the clock can be paused between sittings. */
+  mode: z.enum(["realistic", "split"]),
+  /** Question ids in the order served (shuffled once when the attempt starts). */
+  questionIds: z.array(z.string()).min(1),
+  /** Current selection per question id. An unanswered question has no entry. */
+  answers: z.record(z.string(), z.array(z.string())),
+  flagged: z.array(z.string()),
+  /** Milliseconds each question has been on screen. */
+  timeMs: z.record(z.string(), z.number().int().min(0)),
+  /** Index of the question on screen. */
+  index: z.number().int().min(0),
+  /** When the current question came on screen; null while paused and after submission. */
+  shownAt: isoDateTime.nullable(),
+  limitMs: z.number().int().min(1),
+  startedAt: isoDateTime,
+  /** Exam time used, not counting the stretch that is running now. */
+  activeMs: z.number().int().min(0),
+  /** Set while the clock runs; null while a split exam is paused and after submission. */
+  runningSince: isoDateTime.nullable(),
+  submittedAt: isoDateTime.nullable(),
+  /** True when the clock ran out and the exam was submitted automatically. */
+  expired: z.boolean(),
+});
+export type ExamAttempt = z.infer<typeof ExamAttemptSchema>;
+
 /** Serialized ts-fsrs card state. Dates as ISO strings. */
 export const SrsCardStateSchema = z.object({
   cardId: z.string(),
@@ -123,6 +156,8 @@ export const AppStateSchema = z.object({
   settings: SettingsSchema,
   sessions: z.array(StudySessionSchema),
   attempts: z.array(QuestionAttemptSchema),
+  /** Mock exam sittings, oldest first. At most one is open (not submitted) at a time. */
+  exams: z.array(ExamAttemptSchema),
   srs: z.record(z.string(), SrsCardStateSchema),
   reviewLog: z.array(ReviewLogSchema),
   lessons: z.record(z.string(), LessonProgressSchema),

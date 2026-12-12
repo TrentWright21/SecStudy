@@ -11,8 +11,8 @@ type Migration = (doc: Record<string, unknown>) => Record<string, unknown>;
 
 /** MIGRATIONS[n] upgrades a version-n document to version n+1. */
 const MIGRATIONS: Record<number, Migration> = {
-  // Example for the future:
-  // 1: (doc) => ({ ...doc, schemaVersion: 2, newField: [] }),
+  // 1 -> 2: mock exam sittings were added.
+  1: (doc) => ({ ...doc, schemaVersion: 2, exams: [] }),
 };
 
 export class ImportError extends Error {}

@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   const parsed = TutorRequestSchema.safeParse(raw);
   if (!parsed.success) return Response.json({ error: "Invalid request.", issues: parsed.error.issues.map((i) => i.path.join(".") + ": " + i.message) }, { status: 400 });
   const req = parsed.data;
-  if (req.examMode) return Response.json({ error: "The tutor is disabled during realistic exam mode." }, { status: 403 });
+  if (req.examMode) return Response.json({ error: "The tutor is off while a mock exam is in progress." }, { status: 403 });
 
   const rl = limiter.check("local", cfg.maxRequestsPerDay);
   if (!rl.allowed) return Response.json({ error: `Daily AI limit of ${cfg.maxRequestsPerDay} requests reached.` }, { status: 429 });
