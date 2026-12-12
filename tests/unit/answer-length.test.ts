@@ -78,7 +78,7 @@ describe("answer length on the written mock exams", () => {
 
   it("every written mock exam stays under the warning threshold", () => {
     const ready = report.examForms.filter((f) => f.ready);
-    expect(ready.map((f) => f.formId)).toEqual(expect.arrayContaining(["mock-1", "mock-2"]));
+    expect(ready.map((f) => f.formId)).toEqual(expect.arrayContaining(["mock-1", "mock-2", "mock-3"]));
     for (const f of ready) {
       expect(f.answerLength.pct, f.formId).toBeLessThan(ANSWER_LENGTH_WARN_PCT);
       expect(report.warnings.some((w) => w.startsWith(`exam form ${f.formId}:`) && w.includes("longest")), f.formId).toBe(false);
@@ -129,6 +129,7 @@ describe("answer length on the written mock exams", () => {
   });
 
   it("does not warn about a form that is not written yet", () => {
-    expect(report.warnings.some((w) => w.startsWith("exam form mock-3:") && w.includes("longest"))).toBe(false);
+    expect(report.examForms.find((f) => f.formId === "mock-4")!.ready).toBe(false);
+    expect(report.warnings.some((w) => w.startsWith("exam form mock-4:") && w.includes("longest"))).toBe(false);
   });
 });

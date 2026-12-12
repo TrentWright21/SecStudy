@@ -37,7 +37,7 @@ function answerAll(s: AppState, right: (i: number) => boolean, now: Date): AppSt
 }
 
 /** The forms whose 90 reserved questions are written. The others stay empty until they are authored. */
-const WRITTEN_FORMS = ["mock-1", "mock-2"];
+const WRITTEN_FORMS = ["mock-1", "mock-2", "mock-3"];
 
 describe("written mock exams (reserved forms)", () => {
   it.each(WRITTEN_FORMS)("%s matches the blueprint exactly: 90 questions, 14/22/17/24/13 by domain", (formId) => {
@@ -104,7 +104,7 @@ describe("written mock exams (reserved forms)", () => {
 
   it("the forms that are not written yet are not ready and cannot be started", () => {
     const unwritten = EXAM_FORMS.filter((f) => !WRITTEN_FORMS.includes(f.id));
-    expect(unwritten.map((f) => f.id)).toEqual(["mock-3", "mock-4", "mock-5"]);
+    expect(unwritten.map((f) => f.id)).toEqual(["mock-4", "mock-5"]);
     for (const form of unwritten) {
       expect(formStatus(form, QUESTION_BY_ID, EXAM_SPEC).ready).toBe(false);
       expect(startExam(initialState(t0), { formId: form.id, mode: "realistic" }, t0).exams).toHaveLength(0);

@@ -36,8 +36,9 @@ test("a full mock exam: start, answer, flag, navigate, submit and review the res
   await page.goto("/exams");
   await expect(page.getByTestId("exam-form-mock-1").getByText("Ready", { exact: true })).toBeVisible();
   await expect(page.getByTestId("exam-form-mock-2").getByText("Ready", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("exam-form-mock-3").getByText("Not written yet", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("exam-form-mock-3").getByRole("button")).toHaveCount(0);
+  await expect(page.getByTestId("exam-form-mock-3").getByText("Ready", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("exam-form-mock-4").getByText("Not written yet", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("exam-form-mock-4").getByRole("button")).toHaveCount(0);
   await expect(page.getByTestId("exam-benchmark")).toContainText("You have not completed a full mock exam yet.");
 
   await page.getByTestId("exam-form-mock-1").getByRole("button", { name: "Open" }).click();
@@ -116,7 +117,8 @@ test("a full mock exam: start, answer, flag, navigate, submit and review the res
   const firstMissed = results.locator("details").first();
   await firstMissed.locator("summary").click();
   await expect(firstMissed.getByTestId("exam-question")).toBeVisible();
-  await expect(firstMissed.getByText(/^Correct\./)).toBeVisible(); // the key's rationale is shown in review
+  // The key's rationale is shown in review. A multiple-response question has two, and the order of questions is random per sitting.
+  await expect(firstMissed.getByText(/^Correct\./).first()).toBeVisible();
   await filters.getByRole("button", { name: "Flagged (1)" }).click();
   await expect(results.locator("details")).toHaveCount(1);
   await expect(results.locator("details").first()).toContainText("Question 3");
@@ -244,14 +246,35 @@ test("Day 55 runs mock exam 2, a different set of 90 questions from mock exam 1"
   await expect(page.getByTestId("exam-form-mock-1").getByText("Ready", { exact: true })).toBeVisible();
 });
 
-test("Day 58 says plainly that mock exam 3 is not written and lets the day continue", async ({ page }) => {
+test("Day 58 runs mock exam 3, a third set of 90 questions", async ({ page }) => {
   await onboard(page);
+
   await page.goto("/today?day=58");
   await page.getByTestId("start-session").click();
-  const notReady = page.getByTestId("exam-not-ready");
-  await expect(notReady).toContainText("Mock exam 3 is not written yet");
-  await expect(notReady).toContainText(/\d+ of 90 of its questions are written\./);
-  await expect(page.getByTestId("begin-exam")).toHaveCount(0);
-  await page.getByRole("button", { name: "Mark block done" }).click();
+  await expect(page.getByRole("heading", { name: "Mock exam 3, realistic mode" })).toBeVisible();
+  await expect(page.getByTestId("exam-not-ready")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Mark block done" })).toHaveCount(0);
+  await expect(page.getByTestId("exam-start")).toContainText("90 questions in 90 minutes");
+  await page.getByTestId("begin-exam").click();
+  await expect(page.getByTestId("exam-position")).toHaveText("Question 1 of 90");
+  // Mock exam 3's reserved questions are numbered from 301.
+  await expect(page.getByTestId("exam-question")).toHaveAttribute("data-question-id", /^q-\d-\d-3\d\d$/);
+  await pick(page, "right");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByTestId("exam-question")).toHaveAttribute("data-question-id", /^q-\d-\d-3\d\d$/);
+  await pick(page, "wrong");
+  await expect(page.getByTestId("exam-progress")).toHaveText("2 of 90 answered");
+
+  await page.getByRole("button", { name: "Review and submit" }).click();
+  await page.getByRole("button", { name: "Submit exam" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("88 questions are unanswered");
+  await page.getByTestId("confirm-submit").click();
+  await expect(page.getByTestId("exam-results").getByRole("heading", { name: "Mock exam 3 results" })).toBeVisible();
+  await expect(page.getByTestId("result-correct")).toContainText("1 of 90");
+  await page.getByRole("button", { name: "Exam done: continue" }).click();
   await expect(page.getByRole("heading", { name: "Review results", exact: true })).toBeVisible();
+
+  await page.goto("/exams");
+  await expect(page.getByTestId("exam-form-mock-3")).toContainText("1 of 90 fully correct (1%)");
+  await expect(page.getByTestId("exam-form-mock-4").getByText("Not written yet", { exact: true })).toBeVisible();
 });
