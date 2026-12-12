@@ -23,6 +23,7 @@ import {
   type SourceRef,
 } from "@/lib/content/schemas";
 import { formStatus } from "@/lib/exams/blueprint";
+import { ANSWER_LENGTH_WARN_PCT, answerLengthStat, type AnswerLengthStat } from "@/lib/validation/answer-length";
 
 export interface ContentBundle {
   blueprint: ExamBlueprint;
@@ -42,6 +43,8 @@ export interface ExamFormReport {
   ready: boolean;
   have: number;
   need: number;
+  /** How often the correct choice is the longest one on this form (a test-taking tell). */
+  answerLength: AnswerLengthStat;
 }
 
 export interface ObjectiveCoverage {
@@ -192,7 +195,12 @@ export function validateContent(b: ContentBundle): ValidationReport {
     }
     if (!st.ready && st.problems.length === 0)
       warnings.push(`exam form ${f.id}: ${st.have} of ${st.need} questions written (${st.byDomain.map((d) => `domain ${d.domainId} ${d.have}/${d.need}`).join(", ")})`);
-    examForms.push({ formId: f.id, ready: st.ready, have: st.have, need: st.need });
+    const answerLength = answerLengthStat(f.questionIds.flatMap((id) => questionById.get(id) ?? []));
+    if (st.ready && answerLength.pct >= ANSWER_LENGTH_WARN_PCT)
+      warnings.push(
+        `exam form ${f.id}: the correct choice is the longest in ${answerLength.correctLongest} of ${answerLength.single} single-answer questions (${answerLength.pct}%; chance would give about ${answerLength.chancePct}%). Even out the choice lengths.`,
+      );
+    examForms.push({ formId: f.id, ready: st.ready, have: st.have, need: st.need, answerLength });
   }
   for (const id of mockIds) if (!formOf.has(id)) errors.push(`question ${id}: reserved mock question is not on any exam form`);
 

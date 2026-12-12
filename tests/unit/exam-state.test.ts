@@ -36,9 +36,12 @@ function answerAll(s: AppState, right: (i: number) => boolean, now: Date): AppSt
   return s;
 }
 
-describe("mock exam 1 (reserved form)", () => {
-  it("matches the blueprint exactly: 90 questions, 14/22/17/24/13 by domain", () => {
-    const status = formStatus(mock1, QUESTION_BY_ID, EXAM_SPEC);
+/** The forms whose 90 reserved questions are written. The others stay empty until they are authored. */
+const WRITTEN_FORMS = ["mock-1", "mock-2"];
+
+describe("written mock exams (reserved forms)", () => {
+  it.each(WRITTEN_FORMS)("%s matches the blueprint exactly: 90 questions, 14/22/17/24/13 by domain", (formId) => {
+    const status = formStatus(EXAM_FORM_BY_ID.get(formId)!, QUESTION_BY_ID, EXAM_SPEC);
     expect(status.problems).toEqual([]);
     expect(status.ready).toBe(true);
     expect(status.have).toBe(BLUEPRINT.maxQuestions);
@@ -51,11 +54,36 @@ describe("mock exam 1 (reserved form)", () => {
     ]);
   });
 
-  it("uses only reserved questions, and covers every objective", () => {
-    const qs = mock1.questionIds.map((id) => QUESTION_BY_ID.get(id)!);
+  it.each(WRITTEN_FORMS)("%s uses only reserved questions, and covers every objective", (formId) => {
+    const qs = EXAM_FORM_BY_ID.get(formId)!.questionIds.map((id) => QUESTION_BY_ID.get(id)!);
     expect(qs.every((q) => q.pool === "mock")).toBe(true);
     const objectives = new Set(qs.map((q) => q.objectiveId));
     for (const o of BLUEPRINT.objectives) expect(objectives.has(o.id), `objective ${o.id}`).toBe(true);
+  });
+
+  it("no question appears in two forms, and every reserved question belongs to a form", () => {
+    const used = EXAM_FORMS.flatMap((f) => f.questionIds);
+    expect(new Set(used).size).toBe(used.length);
+    const reserved = QUESTIONS.filter((q) => q.pool === "mock").map((q) => q.id);
+    expect([...reserved].sort()).toEqual([...used].sort());
+  });
+
+  it("a second form can be sat after the first, and both count as first sittings", () => {
+    let s = startExam(initialState(t0), { formId: "mock-1", mode: "realistic", id: "a1" }, t0);
+    s = submitExam(answerAll(s, (i) => i < 80, at(40)), at(80));
+    s = startExam(s, { formId: "mock-2", mode: "realistic", id: "a2" }, at(24 * 60));
+    expect(openExam(s)!.formId).toBe("mock-2");
+    expect(openExam(s)!.questionIds.slice().sort()).toEqual(EXAM_FORM_BY_ID.get("mock-2")!.questionIds.slice().sort());
+    s = submitExam(answerAll(s, (i) => i < 78, at(24 * 60 + 40)), at(24 * 60 + 80));
+    const sittings = examSittings(s);
+    expect(sittings.map((x) => [x.formId, x.firstSitting, x.correct])).toEqual(
+      expect.arrayContaining([
+        ["mock-1", true, 80],
+        ["mock-2", true, 78],
+      ]),
+    );
+    // 80 and 78 of 90 both clear 85% (76.5), so two of the most recent three first sittings meet the mark.
+    expect(mockExamBenchmark(s).verdict).toBe("met");
   });
 
   it("keeps reserved questions out of quizzes and remediation sets", () => {
@@ -74,8 +102,10 @@ describe("mock exam 1 (reserved form)", () => {
     expect(mock1.questionIds.some((id) => planned.includes(`"${id}"`))).toBe(false);
   });
 
-  it("the other forms are not ready and cannot be started", () => {
-    for (const form of EXAM_FORMS.filter((f) => f.id !== "mock-1")) {
+  it("the forms that are not written yet are not ready and cannot be started", () => {
+    const unwritten = EXAM_FORMS.filter((f) => !WRITTEN_FORMS.includes(f.id));
+    expect(unwritten.map((f) => f.id)).toEqual(["mock-3", "mock-4", "mock-5"]);
+    for (const form of unwritten) {
       expect(formStatus(form, QUESTION_BY_ID, EXAM_SPEC).ready).toBe(false);
       expect(startExam(initialState(t0), { formId: form.id, mode: "realistic" }, t0).exams).toHaveLength(0);
     }

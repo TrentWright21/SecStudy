@@ -13,8 +13,13 @@ console.log("Security+ Academy content validation (SY0-801)\n");
 console.log(`Objectives: ${r.counts.objectives}  Sub-topic groups: ${r.counts.subtopics}  Curriculum days: ${r.counts.days}`);
 console.log(`Lessons: ${r.counts.lessons}  Questions: ${r.counts.questions}  Flashcards: ${r.counts.flashcards}`);
 console.log(
-  `Reserved mock exam questions: ${r.counts.mockQuestions}  Forms: ${r.examForms.map((f) => `${f.formId} ${f.ready ? "ready" : `${f.have}/${f.need}`}`).join(", ") || "none"}\n`,
+  `Reserved mock exam questions: ${r.counts.mockQuestions}  Forms: ${r.examForms.map((f) => `${f.formId} ${f.ready ? "ready" : `${f.have}/${f.need}`}`).join(", ") || "none"}`,
 );
+for (const f of r.examForms.filter((x) => x.ready))
+  console.log(
+    `  ${f.formId}: correct choice is the longest in ${f.answerLength.correctLongest} of ${f.answerLength.single} single-answer questions (${f.answerLength.pct}%, chance about ${f.answerLength.chancePct}%)`,
+  );
+console.log("");
 
 console.log("Objective  Status     Lessons  Qs  Cards  Subtopics taught/scheduled/total");
 for (const c of r.coverage) {
