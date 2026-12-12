@@ -13,6 +13,8 @@ type Migration = (doc: Record<string, unknown>) => Record<string, unknown>;
 const MIGRATIONS: Record<number, Migration> = {
   // 1 -> 2: mock exam sittings were added.
   1: (doc) => ({ ...doc, schemaVersion: 2, exams: [] }),
+  // 2 -> 3: performance-based question attempts were added.
+  2: (doc) => ({ ...doc, schemaVersion: 3, pbqs: [] }),
 };
 
 export class ImportError extends Error {}

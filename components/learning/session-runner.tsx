@@ -6,7 +6,7 @@ import { CheckCircle2, Circle, Pause, Play, PlayCircle, Timer } from "lucide-rea
 import { Badge, Button, Card, CardBody, CardHeader, ProgressBar, cn } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, EXAM_FORM_BY_ID, FLASHCARDS, LESSON_BY_ID, OBJECTIVE_BY_ID, QUESTION_BY_ID, QUESTIONS } from "@/lib/content";
+import { CURRICULUM, DOMAIN_BY_ID, EXAM_FORM_BY_ID, FLASHCARDS, LESSON_BY_ID, OBJECTIVE_BY_ID, PBQS, PBQ_SET_BY_ID, QUESTION_BY_ID, QUESTIONS } from "@/lib/content";
 import type { CurriculumDay, SessionBlockKind } from "@/lib/content/schemas";
 import {
   EXAM_SPEC,
@@ -32,11 +32,17 @@ import { FlashcardReviewer } from "@/components/flashcards/reviewer";
 import { Diagram } from "@/components/diagrams/registry";
 import { MockExam } from "@/components/exams/mock-exam";
 import { formStatus } from "@/lib/exams/blueprint";
+import { PbqSessionResults, PbqSetRunner } from "@/components/pbq/pbq-set";
+import { PBQ_WEAKEST_REF } from "@/lib/pbq/schema";
+import { pickWeakestPbqs } from "@/lib/pbq/stats";
 
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+
+/** How many PBQs a "weakest objectives" block serves. */
+const WEAKEST_PBQ_COUNT = 2;
 
 const KIND_LABEL: Record<SessionBlockKind, string> = {
   review: "Review",
@@ -260,6 +266,15 @@ function BlockView({
     return remediationPlan(QUESTIONS, st.attempts, masteryAll(st, new Date()), reviewObjectives, 8);
   });
 
+  // PBQs for a "weakest objectives" block, frozen when the block opens. PBQs already started in this session stay on the list.
+  const [weakestPbqIds] = useState(() => {
+    const st = useStore.getState().state;
+    if (block.kind !== "pbq" || block.ref !== PBQ_WEAKEST_REF) return [];
+    const scores = new Map(masteryAll(st, new Date()).map((m) => [m.objectiveId, m.score]));
+    const reserved = new Set([...PBQ_SET_BY_ID.values()].filter((set) => set.mode === "exam").flatMap((set) => set.pbqIds));
+    return pickWeakestPbqs({ pbqs: PBQS, attempts: st.pbqs, scoreByObjective: scores, count: WEAKEST_PBQ_COUNT, since: activeSession(st)?.startedAt, reserved });
+  });
+
   const doneButton = ({ label = "Mark block complete", before }: { label?: string; before?: () => void } = {}) =>
     done ? (
       <p className="flex items-center gap-1.5 text-sm text-success"><CheckCircle2 className="h-4 w-4" /> Block complete</p>
@@ -460,6 +475,7 @@ function BlockView({
               </CardBody>
             </Card>
           )}
+          <PbqSessionResults since={sessionStart} />
           <Card>
             <CardHeader title="Missed today" description="These objectives get extra review automatically." />
             <CardBody className="text-sm">
@@ -487,22 +503,38 @@ function BlockView({
         </div>
       );
     }
-    default:
+    case "pbq": {
+      const weakest = block.ref === PBQ_WEAKEST_REF;
+      const set = block.ref ? PBQ_SET_BY_ID.get(block.ref) : undefined;
+      const ids = weakest ? weakestPbqIds : (set?.pbqIds ?? []);
+      const mode = weakest ? "exam" : (set?.mode ?? "guided");
+      const sessionStart = activeSession(state)?.startedAt ?? "";
+      const setDone = ids.length > 0 && ids.every((id) => state.pbqs.some((a) => a.pbqId === id && a.mode === mode && a.submittedAt !== null && a.submittedAt >= sessionStart));
       return (
-        <div>
+        <div className="space-y-4">
           {header}
-          <Card>
-            <CardBody className="pt-5 text-sm">
-              <p className="font-medium text-warning">{KIND_LABEL[block.kind]} blocks are not built yet.</p>
-              <p className="mt-1 text-muted">
-                PBQs are scheduled for Phase 5. Until then you can mark this block done, or use{" "}
-                <Link href="/flashcards" className="text-accent hover:underline">flashcards</Link> and the{" "}
-                <Link href="/questions" className="text-accent hover:underline">question bank</Link> for {BLUEPRINT.examVersion} review.
-              </p>
-            </CardBody>
-          </Card>
-          <div className="mt-4">{done ? null : <Button variant="secondary" onClick={onDone}>Mark block done</Button>}</div>
+          {ids.length ? (
+            <>
+              {weakest && <p className="text-sm text-muted">Chosen from your weakest objectives. PBQs you have not submitted before come first.</p>}
+              {/* No onComplete: finishing the set must not move on, or the last review and the set results would never be seen. */}
+              <PbqSetRunner pbqIds={ids} mode={mode} since={sessionStart} />
+              {setDone && <div className="border-t border-border pt-4">{doneButton({ label: "PBQs done: continue" })}</div>}
+            </>
+          ) : (
+            <Card data-testid="pbq-not-written">
+              <CardBody className="space-y-3 pt-5 text-sm">
+                <p className="font-medium text-warning">The PBQs for this block have not been written yet.</p>
+                <p className="text-muted">
+                  Until they are, you can use the time for any PBQ on the{" "}
+                  <Link href="/pbq" className="text-accent hover:underline">Performance-Based Qs</Link> page, or for{" "}
+                  <Link href="/flashcards" className="text-accent hover:underline">flashcards</Link>, and then mark the block done.
+                </p>
+                {done ? null : <Button variant="secondary" onClick={onDone}>Mark block done</Button>}
+              </CardBody>
+            </Card>
+          )}
         </div>
       );
+    }
   }
 }

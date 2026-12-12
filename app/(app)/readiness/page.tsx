@@ -3,7 +3,7 @@ import { CheckCircle2, CircleDashed, XCircle, Info } from "lucide-react";
 import { Card, CardBody, CardHeader, PageHeader, ProgressBar } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { masteryAll, masteryByDomain, mockExamBenchmark, scheduleFor } from "@/lib/state/derived";
+import { masteryAll, masteryByDomain, mockExamBenchmark, pbqReadiness, scheduleFor } from "@/lib/state/derived";
 import { BLUEPRINT } from "@/lib/content";
 
 type Verdict = "met" | "not-met" | "no-data";
@@ -37,6 +37,9 @@ export default function ReadinessPage() {
 
   // Mock exams: first sittings of full-length forms from the reserved pool (retakes do not count).
   const mock = mockExamBenchmark(state);
+
+  // PBQs: exam-mode attempts at PBQs never submitted before, in any mode.
+  const pbq = pbqReadiness(state);
 
   const lowDomains = domains.filter((d) => d.score !== null && d.score < 80);
   const scoredDomains = domains.filter((d) => d.score !== null);
@@ -89,7 +92,17 @@ export default function ReadinessPage() {
                   (mock.recent.length < mock.needed ? ` At least ${mock.needed} sittings are needed.` : "")
             }
           />
-          <Row verdict="no-data" title="Strong performance-based question (PBQ) results" detail="The PBQ engine is not built yet, so there is nothing to measure." />
+          <Row
+            verdict={pbq.verdict}
+            title={`${pbq.thresholdPct}%+ average on ${pbq.minPbqs} or more performance-based questions (PBQs) in exam mode`}
+            detail={
+              pbq.counted === 0
+                ? "No exam-mode PBQ submitted yet. Exam-mode sets are scheduled for days 51, 54, 56 and 57, and every PBQ is on the PBQ page."
+                : `First attempts in exam mode only: ${pbq.averagePct}% average across ${pbq.counted} PBQ(s).` +
+                  (pbq.counted < pbq.minPbqs ? ` At least ${pbq.minPbqs} are needed.` : "") +
+                  " Partial credit follows this app's own rules, because CompTIA does not publish how PBQs are scored."
+            }
+          />
           <Row
             verdict={recall === null ? "no-data" : recall >= 0.85 ? "met" : "not-met"}
             title="Good flashcard retention (85%+ recalled in the last 30 days)"

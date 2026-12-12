@@ -35,7 +35,7 @@ app/                    routes (App Router). (app)/ group holds the sidebar shel
 components/
   ui/                   buttons, cards, progress ring, badges...
   layout/               sidebar, top bar, theme
-  dashboard/ learning/ diagrams/ flashcards/ exams/ labs/ analytics/ ai/
+  dashboard/ learning/ diagrams/ flashcards/ exams/ pbq/ labs/ analytics/ ai/
 content/
   objectives/           SY0-801 blueprint (domains, objectives, sub-topics)
   curriculum/           60-day template plan
@@ -48,6 +48,8 @@ lib/
   srs/                  FSRS wrapper
   mastery/              mastery heuristics
   scoring/              question scoring and partial credit
+  exams/                mock exam blueprint, attempt transitions, results
+  pbq/                  performance-based questions: schema, responses, scoring, integrity checks, statistics
   validation/           content validator
   ai/ retrieval/        tutor provider adapters and grounding (Phase 6)
 scripts/                validate-content.ts, generate-docs.ts
@@ -72,6 +74,7 @@ All of a learner's progress is one versioned document, `AppState` (`lib/state/ty
 | `lessons{}` | Lesson progress: started, completed, sections viewed, time |
 | `notes[]`, `bookmarks` | Markdown notes with tags, links to lessons or questions |
 | `reschedules{}` | Manual template-day to date overrides |
+| `pbqs[]` | Performance-based question attempts (added in schema version 3): PBQ id, mode (guided or exam), the response to each part, which hints were opened, how many part checks were made, start and last-change times, active time, submission time. No score is stored; it is recomputed from the responses |
 | `exams[]` | Mock exam sittings (added in schema version 2): form, mode (one sitting or split), the question order served, answers, flags, time per question, limit, start time, banked active time, running-since timestamp, submission time, whether time ran out. Results are always recomputed from the stored answers; no score is stored |
 
 Content (objectives, lessons, questions, cards, labs, PBQs, exams) is static and versioned in Git, keyed by stable IDs (`les-1-1-cia-aaa`, `q-1-1-004`, `fc-1-1-010`) and always tagged with `examVersion`.
@@ -119,6 +122,7 @@ Because placement is recomputed from today each time, missing days never pushes 
 - **Review needed**: a Developing-or-better objective whose card recall falls below 70%, whose last correct answer is 21+ days old, or whose recent accuracy drops below 60%.
 - Every result carries `reasons[]` that the UI shows, so the learner can see why.
 - Completing a lesson alone never goes beyond Introduced.
+- **PBQs**: exam-mode PBQ results count for every objective the PBQ exercises. Each PBQ adds 0.1 of weight, up to 0.2 in total, with the same recency half-life and the same 0.6 factor for repeats; the accuracy figure becomes a blend of question accuracy and the PBQ average by that weight. PBQs alone never produce a score, and guided attempts are not counted. The reason line says how many PBQs were counted and at what weight.
 
 ## Daily session
 
@@ -132,6 +136,18 @@ A curriculum day is a list of blocks (default 10 review / 25 learn / 10 practice
 - **Results** (`lib/exams/results.ts`): recomputed from the stored answers each time: totals, by domain, by objective, weakest objectives, pacing, and the readiness benchmark (85% or more fully correct, compared on raw counts, on 2 of the 3 most recent full-length first sittings).
 - **State** (`lib/state/actions.ts`): `startExam`, `answerExam`, `submitExam` and the rest wrap those transitions. Only one exam can be open. Submitting also records each answered question as an attempt with context "exam".
 - **Screens** (`components/exams/*`): `MockExam` chooses between the start screen, `ExamRunner` and `ExamResults`. It is used by `/exams` and by the exam block of a study session.
+
+## Performance-based questions
+
+- **Content** (`content/pbqs/`): a PBQ is a scenario, optional exhibits, one to four parts and a worked solution, tagged with a format (twelve, listed in `PBQ_FORMAT_LABEL`), objectives, lessons and sources. `content/pbqs/index.ts` also lists the **sets** that study days run; a `pbq` block's `ref` names a set, or `pbq-weakest`.
+- **Five part kinds** (`lib/pbq/schema.ts`) cover every format: `match` (give each slot an option; with `reuse` it sorts into groups, with `zones` it draws the slots inside network zones), `order` (items with a rank; equal ranks may come in either order), `select` (pick the items that apply, as a list or as lines of a log), `form` (fields set from a list, or typed numbers with a tolerance) and `firewall` (an ordered rule table graded by what it does, using `lib/firewall/evaluate.ts`: first match wins, then an implicit deny).
+- **Scoring** (`lib/pbq/score.ts`, pure): each part has points and is graded in units. Match: one unit per slot. Order: one per step that sits in a position its rank allows. Select: right picks minus wrong picks, over the number that apply, never below zero. Form: one per field. Firewall: requirements newly met minus requirements broken, over the requirements that were not met by the starting table; any rule table that meets every requirement earns full credit. A part left exactly as it was found earns nothing. These rules are the app's own: CompTIA says only that some PBQs may give partial credit, and the result screen says so.
+- **Integrity** (`lib/pbq/integrity.ts`): `pbqProblems` rejects an answer key that names a missing option, a pairing that cannot be completed, a firewall whose model solution fails its own requirements or whose starting table already passes, and similar faults. The content validator runs it, checks objectives, lessons and verified sources, that no PBQ is on two sets, that every `pbq` block names a set, and that a set's lessons are taught on or before the day that runs it.
+- **Two modes**: guided practice has a hint for each part and a "Check this part" button that marks only what the learner entered; exam mode shows nothing before submission, and the state actions themselves refuse hints and checks in exam mode. The worked solution, the accepted answers and a reason for each unit appear after submission in both modes.
+- **State** (`lib/state/actions.ts`): `startPbq`, `answerPbq`, `revealPbqHint`, `notePbqCheck`, `tickPbq`, `submitPbq`, `discardPbq`. One open attempt per PBQ; responses pass through `sanitizeResponse`, so nothing a part does not offer can be stored.
+- **Statistics** (`lib/pbq/stats.ts`): `pbqOutcomes` scores every submitted attempt and marks the first submitted attempt at each PBQ. Guided and exam results are kept apart. The readiness benchmark is an 80% average over at least 8 exam-mode first attempts. `pickWeakestPbqs` serves the "weakest objectives" block (Day 56): unseen PBQs first, weakest objective first, and PBQs that belong to an exam-mode set are held back until that set has been sat.
+- **Screens** (`components/pbq/*`): `parts.tsx` has one editor per part kind (drag and drop, with select-then-place and arrow buttons as the keyboard and touch path), `PbqPlayer`, `PbqReview`, and `PbqSetRunner`, which runs a set inside a study session: guided sets show each review at once, exam-mode sets hold every result until the last PBQ is submitted. `/pbq` lists every PBQ with both modes and the learner's history.
+- **Tutor**: the tutor is off while an exam-mode PBQ is open and was changed in the last 20 minutes (`pbqExamInProgress`), the same way it is off during a mock exam.
 
 ## AI tutor (Phase 6 design; minimal endpoint exists)
 

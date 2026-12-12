@@ -127,7 +127,7 @@ function ExamStart({ form, retake, onBegun, onBack }: { form: ExamForm; retake: 
           <li>There is no feedback until you submit. You can move between questions freely and flag any to revisit.</li>
           <li>An unanswered question is scored as incorrect, so answer everything, even if it is a guess.</li>
           <li>Work without notes, the lessons or the tutor. The result is only useful if the conditions are honest.</li>
-          <li>Multiple choice only. The real exam also has performance-based questions, which the app does not have yet.</li>
+          <li>Multiple choice only. The real exam also has performance-based questions, which this app practices separately on the Performance-Based Qs page.</li>
         </ul>
 
         <div role="radiogroup" aria-label="How to sit the exam" className="grid gap-2 sm:grid-cols-2">

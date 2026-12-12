@@ -7,9 +7,9 @@ import { RichText } from "@/components/learning/rich-text";
 import { useAiStatus } from "@/hooks/use-ai-status";
 import { streamTutor } from "@/lib/ai/client";
 import { MAX_HISTORY, MAX_MESSAGE_CHARS, type TutorMode } from "@/lib/ai/request";
-import { BLUEPRINT, EXAM_FORM_BY_ID } from "@/lib/content";
+import { BLUEPRINT, EXAM_FORM_BY_ID, PBQ_BY_ID } from "@/lib/content";
 import { useStore } from "@/lib/state/store";
-import { examBeingSat } from "@/lib/state/derived";
+import { PBQ_EXAM_ACTIVE_MS, assessmentInProgress, examBeingSat, pbqExamInProgress } from "@/lib/state/derived";
 import { useNow } from "@/hooks/use-now";
 
 const MODES: { id: TutorMode; label: string }[] = [
@@ -36,6 +36,7 @@ export default function TutorPage() {
   const state = useStore((s) => s.state);
   const now = useNow();
   const exam = examBeingSat(state, now);
+  const pbqExam = pbqExamInProgress(state, now);
 
   const send = async () => {
     const message = input.trim();
@@ -48,8 +49,8 @@ export default function TutorPage() {
     abort.current = new AbortController();
     try {
       await streamTutor(
-        // Read again at send time: the server refuses the request while an exam is being sat.
-        { mode, message, history, ...(objectiveId ? { objectiveId } : {}), ...(examBeingSat(useStore.getState().state, new Date()) ? { examMode: true } : {}) },
+        // Read again at send time: the server refuses the request while an exam or an exam-mode PBQ is being sat.
+        { mode, message, history, ...(objectiveId ? { objectiveId } : {}), ...(assessmentInProgress(useStore.getState().state, new Date()) ? { examMode: true } : {}) },
         (chunk) =>
           setTurns((t) => {
             const c = [...t];
@@ -92,6 +93,19 @@ export default function TutorPage() {
             </p>
             <Link href="/exams" className="text-accent hover:underline">
               Go to the exam
+            </Link>
+          </CardBody>
+        </Card>
+      ) : pbqExam ? (
+        <Card data-testid="tutor-pbq-block">
+          <CardHeader title="The tutor is off during an exam-mode PBQ" description={`${PBQ_BY_ID.get(pbqExam.pbqId)?.title ?? "A PBQ"} is in progress.`} />
+          <CardBody className="space-y-2 text-sm text-muted">
+            <p>
+              Exam mode gives no hints, so the tutor does not answer until the PBQ is submitted. It also comes back {PBQ_EXAM_ACTIVE_MS / 60_000} minutes after your
+              last change, in case you left the PBQ unfinished.
+            </p>
+            <Link href="/pbq" className="text-accent hover:underline">
+              Go to the PBQ page
             </Link>
           </CardBody>
         </Card>

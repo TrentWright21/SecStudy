@@ -4,7 +4,7 @@ import { Bot, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useAiStatus } from "@/hooks/use-ai-status";
 import { useStore } from "@/lib/state/store";
-import { examBeingSat } from "@/lib/state/derived";
+import { assessmentInProgress } from "@/lib/state/derived";
 import { streamTutor } from "@/lib/ai/client";
 import type { TutorMode } from "@/lib/ai/request";
 import { RichText } from "@/components/learning/rich-text";
@@ -35,13 +35,13 @@ export function AskTutor({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
-  const inExam = useStore((s) => !!examBeingSat(s.state, new Date()));
+  const inExam = useStore((s) => assessmentInProgress(s.state, new Date()));
 
   if (status?.enabled && inExam) {
     return (
       <p className="text-xs text-muted">
         <Bot className="mr-1 inline h-3.5 w-3.5" aria-hidden />
-        The AI tutor is off while a mock exam is in progress.
+        The AI tutor is off while a mock exam or an exam-mode PBQ is in progress.
       </p>
     );
   }
@@ -66,8 +66,8 @@ export function AskTutor({
         (mode === "explain-mistake"
           ? "I got this question wrong. Help me understand the distinction I missed."
           : "Explain this concept in a different way than the lesson did.");
-      // Read again at send time: the server refuses the request while an exam is being sat.
-      const examMode = !!examBeingSat(useStore.getState().state, new Date());
+      // Read again at send time: the server refuses the request while an exam or an exam-mode PBQ is being sat.
+      const examMode = assessmentInProgress(useStore.getState().state, new Date());
       await streamTutor({ mode, message, lessonId, objectiveId, questionId, selected, ...(examMode ? { examMode } : {}) }, (t) => setText((x) => x + t), abort.current.signal);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Request failed");

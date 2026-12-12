@@ -30,11 +30,11 @@ function standard(lessonId: string, practice: string, check = "Scenario knowledg
   ];
 }
 
-function reviewDay(title: string, pbq: string): B[] {
+function reviewDay(title: string, pbq: string, pbqSet: string): B[] {
   return [
     { kind: "review", minutes: 15, title: "Spaced repetition review" },
     { kind: "remediation", minutes: 20, title: "Targeted remediation on weakest objectives" },
-    { kind: "pbq", minutes: 15, title: pbq },
+    { kind: "pbq", minutes: 15, title: pbq, ref: pbqSet },
     { kind: "check", minutes: 10, title: `${title}: cumulative quiz` },
   ];
 }
@@ -180,7 +180,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     subtopicIds: [],
     reviewObjectiveIds: ["1.1", "1.2", "1.3"],
     lessonIds: [],
-    blocks: reviewDay("Domain 1", "PBQ: certificate troubleshooting"),
+    blocks: reviewDay("Domain 1", "PBQ: certificate troubleshooting", "pbq-set-domain-1"),
     completion: "Domain 1 quiz at 75%+ or remediation scheduled automatically.",
   }),
   // ----------------------------------------------------------- Domain 2
@@ -313,7 +313,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     subtopicIds: [],
     reviewObjectiveIds: ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "1.3"],
     lessonIds: [],
-    blocks: reviewDay("Domain 2", "PBQ: log analysis and attack identification"),
+    blocks: reviewDay("Domain 2", "PBQ: log analysis and attack identification", "pbq-set-domain-2"),
     completion: "Domain 2 quiz at 75%+ or remediation scheduled automatically.",
   }),
   // ----------------------------------------------------------- Domain 3
@@ -422,7 +422,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     subtopicIds: [],
     reviewObjectiveIds: ["3.1", "3.2", "3.3", "3.4", "2.5"],
     lessonIds: [],
-    blocks: reviewDay("Domain 3", "PBQ: security control placement"),
+    blocks: reviewDay("Domain 3", "PBQ: security control placement", "pbq-set-domain-3"),
     completion: "Domain 3 quiz at 75%+ or remediation scheduled automatically.",
   }),
   // ----------------------------------------------------------- Domain 4
@@ -579,7 +579,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     subtopicIds: [],
     reviewObjectiveIds: ["4.1", "4.3", "4.5", "4.7", "4.8"],
     lessonIds: [],
-    blocks: reviewDay("Domain 4", "PBQ: incident response sequencing"),
+    blocks: reviewDay("Domain 4", "PBQ: incident response sequencing", "pbq-set-domain-4"),
     completion: "Domain 4 quiz at 75%+ or remediation scheduled automatically.",
   }),
   // ----------------------------------------------------------- Domain 5
@@ -672,7 +672,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     lessonIds: [],
     blocks: [
       { kind: "review", minutes: 10, title: "Spaced repetition review" },
-      { kind: "pbq", minutes: 45, title: "Mixed PBQ set, exam mode" },
+      { kind: "pbq", minutes: 45, title: "Mixed PBQ set, exam mode", ref: "pbq-set-workshop" },
       { kind: "reflect", minutes: 5, title: "Review PBQ results" },
     ],
     completion: "PBQ set completed and reviewed.",
@@ -718,7 +718,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     subtopicIds: [],
     reviewObjectiveIds: ["4.1", "4.4", "4.5", "4.7", "4.8", "2.5", "2.4"],
     lessonIds: [],
-    blocks: reviewDay("Domains 2 and 4", "PBQ: firewall configuration and log analysis"),
+    blocks: reviewDay("Domains 2 and 4", "PBQ: firewall configuration and log analysis", "pbq-set-day-54"),
     completion: "Cumulative quiz at 80%+.",
   }),
   d({
@@ -749,7 +749,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     blocks: [
       { kind: "review", minutes: 10, title: "Spaced repetition review" },
       { kind: "remediation", minutes: 35, title: "Targeted remediation on mock exam 2 misses" },
-      { kind: "pbq", minutes: 15, title: "PBQs on weakest objectives" },
+      { kind: "pbq", minutes: 15, title: "PBQs on weakest objectives", ref: "pbq-weakest" },
     ],
     completion: "Remediation complete.",
   }),
@@ -762,7 +762,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     subtopicIds: [],
     reviewObjectiveIds: ["1.1", "1.3", "3.1", "3.2", "3.3", "3.4", "5.2", "5.5"],
     lessonIds: [],
-    blocks: reviewDay("Domains 1, 3 and 5", "PBQ: risk assessment and certificate troubleshooting"),
+    blocks: reviewDay("Domains 1, 3 and 5", "PBQ: risk assessment and certificate troubleshooting", "pbq-set-day-57"),
     completion: "Cumulative quiz at 80%+.",
   }),
   d({

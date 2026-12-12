@@ -3,8 +3,8 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
 import { Card, CardBody, CardHeader, EmptyState, PageHeader } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { minutesByDay, totalStudyMs } from "@/lib/state/derived";
-import { BLUEPRINT } from "@/lib/content";
+import { minutesByDay, pbqResults, totalStudyMs } from "@/lib/state/derived";
+import { BLUEPRINT, PBQ_BY_ID } from "@/lib/content";
 import { addDays, toISODate } from "@/lib/scheduling/dates";
 
 const axis = { stroke: "var(--muted)", fontSize: 11, tickLine: false, axisLine: false } as const;
@@ -32,7 +32,13 @@ export default function AnalyticsPage() {
     return { name: c, accuracy: a.length ? Math.round((a.filter((x) => x.correct).length / a.length) * 100) : 0, n: a.length };
   });
 
-  const hasAny = state.sessions.length || state.attempts.length || state.reviewLog.length;
+  // PBQs in the order they were submitted. Kept apart from question accuracy: nothing above reads these.
+  const pbqs = pbqResults(state).map((o, i) => {
+    const pct = Math.round(o.fraction * 100);
+    return { n: i + 1, exam: o.mode === "exam" ? pct : null, guided: o.mode === "guided" ? pct : null, title: PBQ_BY_ID.get(o.pbqId)?.title ?? o.pbqId, date: o.submittedAt.slice(0, 10), first: o.first };
+  });
+
+  const hasAny = state.sessions.length || state.attempts.length || state.reviewLog.length || pbqs.length;
   if (!hasAny) {
     return (
       <div>
@@ -105,6 +111,35 @@ export default function AnalyticsPage() {
                 <Bar dataKey="accuracy" fill="var(--warning)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+          </CardBody>
+        </Card>
+        <Card className="lg:col-span-2" data-testid="pbq-trend">
+          <CardHeader
+            title="Performance-based question results"
+            description="Share of points earned on each PBQ you submitted, in order. Exam mode and guided practice are drawn separately, and none of this feeds the question accuracy charts."
+          />
+          <CardBody className="h-64">
+            {pbqs.length === 0 ? (
+              <p className="text-sm text-muted">No PBQ submitted yet. The first PBQ set is on Day 11, and every PBQ is on the PBQ page.</p>
+            ) : (
+              <ResponsiveContainer>
+                <LineChart data={pbqs}>
+                  <CartesianGrid stroke="var(--border)" vertical={false} />
+                  <XAxis dataKey="n" {...axis} allowDecimals={false} />
+                  <YAxis {...axis} width={30} domain={[0, 100]} />
+                  <Tooltip
+                    {...tip}
+                    labelFormatter={(_l, items) => {
+                      const d = items?.[0]?.payload as { title: string; date: string; first: boolean } | undefined;
+                      return d ? `${d.title} (${d.date}${d.first ? ", first attempt" : ", repeat"})` : "";
+                    }}
+                    formatter={(v, name) => [`${v}%`, name === "exam" ? "Exam mode" : "Guided practice"]}
+                  />
+                  <Line dataKey="exam" name="exam" stroke="var(--accent)" strokeWidth={2} dot connectNulls />
+                  <Line dataKey="guided" name="guided" stroke="var(--success)" strokeWidth={2} dot connectNulls />
+                </LineChart>
+              </ResponsiveContainer>
+            )}
           </CardBody>
         </Card>
       </div>

@@ -23,6 +23,10 @@ for (const p of r.answerLengthByPool)
   console.log(
     `  ${p.pool}: correct choice is the longest in ${p.stat.correctLongest} of ${p.stat.single} single-answer questions (${p.stat.pct}%, chance about ${p.stat.chancePct}%)`,
   );
+const formatsUsed = r.pbq.byFormat.filter((f) => f.count > 0).length;
+console.log(`Performance-based questions: ${r.pbq.total} in ${formatsUsed} of ${r.pbq.byFormat.length} formats, ${r.pbq.unassigned} on no set`);
+for (const set of r.pbq.sets)
+  console.log(`  ${set.setId}: ${set.pbqs} PBQ(s), ${set.mode} mode, about ${set.minutes} min, ${set.days.length ? `day ${set.days.join(", ")}` : "no day"}`);
 console.log("");
 
 console.log("Objective  Status     Lessons  Qs  Cards  Subtopics taught/scheduled/total");

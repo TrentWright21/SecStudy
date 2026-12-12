@@ -34,6 +34,19 @@ Required sections: overview, foundation (for beginners), technical sections (opt
 - Keep the choices of a question about the same length. Writers tend to qualify the right answer and leave the wrong ones short, and then "pick the longest" scores points without any knowledge. `npm run validate:content` prints, for each written form, how often the correct choice is strictly the longest among single-answer questions, and warns at 40% or more (chance is about 25% with four choices). Fix it by trimming the right answer or by giving a wrong answer an equally specific qualifier, never by padding with filler. The same measurement and warning apply to the practice, lesson-check and diagnostic pools.
 - A reserved question is never referenced from a lesson, a quiz, a flashcard or a lab.
 
+## Performance-based questions (`content/pbqs/pbq-dD.ts`)
+
+- id `pbq-D-NNN`, where D is the domain of the first objective. Status `authored`. Add the PBQ to its domain file; `content/pbqs/index.ts` builds the full list. To have a study day run it, add it to one set in `PBQ_SETS` (a PBQ can be on one set only, so exam-mode sets are always first attempts).
+- One to four parts, each `match`, `order`, `select`, `form` or `firewall` (see `lib/pbq/schema.ts`). Every part needs a prompt, points, a hint and an explanation, and every slot, step, item, field and requirement needs its own `why`.
+- Original scenarios only, with the fictional organizations, `.example` names, private 10.x addresses and the documentation ranges (203.0.113.x, 198.51.100.x, 192.0.2.x). Do not reuse the scenario or data of a lab or a practice question.
+- Every fact must be taught by one of the lessons in `lessonIds`, and `sourceIds` may name only verified sources that those lessons cite. The lessons must come on or before the day that runs the PBQ's set; the validator checks this.
+- **All parts are on screen at once.** A later part's prompt, labels and options must not state an earlier part's answer (no "lines 3 and 4 are which attack?" after a part that asks which lines are attacks). Keep worked figures and line numbers for the `why`, the explanation and the solution, which appear only after submission.
+- Accept every valid end state: list each acceptable option in `accept`, give steps that may come in either order the same rank, and grade a firewall by its requirements, never by one rule table.
+- Vary where the right option sits in a list of choices (a unit test fails if it is first in 40% or more of choice fields), and keep the options about the same length.
+- Log lines: no line numbers in the text (the screen adds them) and at most about 84 characters, so they do not wrap.
+- `estimatedMinutes` should be honest; the validator warns when a set runs well over its block.
+- Run `npm run validate:content` and `npx vitest run tests/unit/pbq-content.test.ts`. The tests enter each answer key and require full marks, and require an untouched attempt to score zero.
+
 ## Flashcards (`content/flashcards/fc-D-N.ts`)
 
 id `fc-D-N-NNN`; kinds term, acronym, concept, scenario, comparison, process, port, formula. One fact per card; backs short enough to recall in a few seconds. Acronym cards feed the Acronyms page.

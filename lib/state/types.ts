@@ -5,8 +5,9 @@
  * Bump SCHEMA_VERSION and add a step in migrate.ts whenever the shape changes.
  */
 import { z } from "zod";
+import { PbqModeSchema, PbqResponseSchema } from "@/lib/pbq/schema";
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const isoDateTime = z.iso.datetime({ offset: true });
 const isoDate = z.iso.date();
@@ -99,6 +100,31 @@ export const ExamAttemptSchema = z.object({
 });
 export type ExamAttempt = z.infer<typeof ExamAttemptSchema>;
 
+/**
+ * One attempt at a performance-based question. Like an exam sitting it holds
+ * what the learner entered and nothing is stored as a score: results are
+ * computed from `responses` (lib/pbq/score.ts).
+ */
+export const PbqAttemptSchema = z.object({
+  id: z.string(),
+  pbqId: z.string(),
+  /** guided: hints and part checks are available. exam: nothing is revealed until submission. */
+  mode: PbqModeSchema,
+  /** What the learner has entered, by part id. */
+  responses: z.record(z.string(), PbqResponseSchema),
+  /** Part ids whose hint was opened. Always empty in exam mode. */
+  hints: z.array(z.string()),
+  /** How many times a part was checked before submission. Always 0 in exam mode. */
+  checks: z.number().int().min(0),
+  startedAt: isoDateTime,
+  /** When the attempt was last worked on. */
+  updatedAt: isoDateTime,
+  /** Milliseconds spent with the task on screen. */
+  activeMs: z.number().int().min(0),
+  submittedAt: isoDateTime.nullable(),
+});
+export type PbqAttempt = z.infer<typeof PbqAttemptSchema>;
+
 /** Serialized ts-fsrs card state. Dates as ISO strings. */
 export const SrsCardStateSchema = z.object({
   cardId: z.string(),
@@ -158,6 +184,8 @@ export const AppStateSchema = z.object({
   attempts: z.array(QuestionAttemptSchema),
   /** Mock exam sittings, oldest first. At most one is open (not submitted) at a time. */
   exams: z.array(ExamAttemptSchema),
+  /** Performance-based question attempts, oldest first. At most one per PBQ is open (not submitted). */
+  pbqs: z.array(PbqAttemptSchema),
   srs: z.record(z.string(), SrsCardStateSchema),
   reviewLog: z.array(ReviewLogSchema),
   lessons: z.record(z.string(), LessonProgressSchema),

@@ -1,4 +1,4 @@
-import { BLUEPRINT, CURRICULUM, EXAM_FORMS, FLASHCARDS, LESSONS, QUESTIONS, SOURCES } from "@/lib/content";
+import { BLUEPRINT, CURRICULUM, EXAM_FORMS, FLASHCARDS, LESSONS, PBQS, PBQ_SETS, QUESTIONS, SOURCES } from "@/lib/content";
 import { DIAGRAM_NAMES } from "@/components/diagrams/names";
 import type { ContentBundle } from "./validate";
 
@@ -12,5 +12,7 @@ export function currentBundle(): ContentBundle {
     sources: SOURCES,
     diagrams: [...DIAGRAM_NAMES],
     examForms: EXAM_FORMS,
+    pbqs: PBQS,
+    pbqSets: PBQ_SETS,
   };
 }

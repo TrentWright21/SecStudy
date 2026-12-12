@@ -2,8 +2,10 @@
  * Pure state transitions. The zustand store (store.ts) calls these and then
  * persists. Keeping them pure makes them easy to unit test.
  */
-import type { AppState, ExamAttempt, QuestionAttempt, StudySession } from "./types";
-import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARD_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import type { AppState, ExamAttempt, PbqAttempt, QuestionAttempt, StudySession } from "./types";
+import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARD_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import type { PbqMode } from "@/lib/pbq/schema";
+import { initialResponse, sanitizeResponse } from "@/lib/pbq/response";
 import * as exam from "@/lib/exams/attempt";
 import { formStatus, serveOrder, type ExamSpec } from "@/lib/exams/blueprint";
 import { scoreAnswer } from "@/lib/scoring/scoring";
@@ -240,6 +242,88 @@ export function submitExam(s: AppState, now: Date): AppState {
     seen.add(q.id);
   }
   return touch({ ...s, exams: s.exams.map((x) => (x.id === a.id ? done : x)), attempts: [...s.attempts, ...attempts] }, now);
+}
+
+// ---------------------------------------------------------------- PBQs
+
+/** The unfinished attempt at this PBQ, if any. At most one per PBQ is open. */
+export function openPbq(s: AppState, pbqId: string): PbqAttempt | undefined {
+  return s.pbqs.find((x) => x.pbqId === pbqId && x.submittedAt === null);
+}
+
+const addMs = (x: PbqAttempt, ms: number | undefined): number => x.activeMs + Math.max(0, Math.round(ms ?? 0));
+
+function updatePbq(s: AppState, attemptId: string, now: Date, f: (x: PbqAttempt) => PbqAttempt): AppState {
+  const a = s.pbqs.find((x) => x.id === attemptId);
+  if (!a || a.submittedAt !== null) return s;
+  const next = f(a);
+  return next === a ? s : touch({ ...s, pbqs: s.pbqs.map((x) => (x.id === a.id ? { ...next, updatedAt: now.toISOString() } : x)) }, now);
+}
+
+/**
+ * Start a PBQ. An unfinished attempt in the same mode is kept and resumed. An
+ * unfinished attempt in the other mode is replaced: the learner asked for a
+ * different kind of attempt, and guided work must not carry into exam mode.
+ */
+export function startPbq(s: AppState, args: { pbqId: string; mode: PbqMode; id?: string }, now: Date): AppState {
+  const pbq = PBQ_BY_ID.get(args.pbqId);
+  if (!pbq) return s;
+  const open = openPbq(s, pbq.id);
+  if (open?.mode === args.mode) return s;
+  const iso = now.toISOString();
+  const attempt: PbqAttempt = {
+    id: args.id ?? uid(),
+    pbqId: pbq.id,
+    mode: args.mode,
+    responses: Object.fromEntries(pbq.parts.map((p) => [p.id, initialResponse(pbq.id, p)])),
+    hints: [],
+    checks: 0,
+    startedAt: iso,
+    updatedAt: iso,
+    activeMs: 0,
+    submittedAt: null,
+  };
+  return touch({ ...s, pbqs: [...s.pbqs.filter((x) => x.id !== open?.id), attempt] }, now);
+}
+
+/** Save what the learner entered for one part. Anything the part does not offer is dropped. `ms` is time on screen since the last save. */
+export function answerPbq(s: AppState, args: { attemptId: string; partId: string; response: unknown; ms?: number }, now: Date): AppState {
+  return updatePbq(s, args.attemptId, now, (x) => {
+    const part = PBQ_BY_ID.get(x.pbqId)?.parts.find((p) => p.id === args.partId);
+    const clean = part ? sanitizeResponse(part, args.response) : null;
+    if (!part || !clean) return x;
+    return { ...x, responses: { ...x.responses, [part.id]: clean }, activeMs: addMs(x, args.ms) };
+  });
+}
+
+/** Record that a hint was opened. Refused in exam mode, where nothing is revealed before submission. */
+export function revealPbqHint(s: AppState, attemptId: string, partId: string, now: Date): AppState {
+  return updatePbq(s, attemptId, now, (x) => {
+    if (x.mode !== "guided" || x.hints.includes(partId)) return x;
+    if (!PBQ_BY_ID.get(x.pbqId)?.parts.some((p) => p.id === partId)) return x;
+    return { ...x, hints: [...x.hints, partId] };
+  });
+}
+
+/** Record that a part was checked before submission. Refused in exam mode. */
+export function notePbqCheck(s: AppState, attemptId: string, now: Date): AppState {
+  return updatePbq(s, attemptId, now, (x) => (x.mode === "guided" ? { ...x, checks: x.checks + 1 } : x));
+}
+
+/** Add time on screen without changing an answer (the task was left or the tab was hidden). */
+export function tickPbq(s: AppState, attemptId: string, ms: number, now: Date): AppState {
+  return updatePbq(s, attemptId, now, (x) => (Math.round(ms) > 0 ? { ...x, activeMs: addMs(x, ms) } : x));
+}
+
+export function submitPbq(s: AppState, attemptId: string, ms: number, now: Date): AppState {
+  return updatePbq(s, attemptId, now, (x) => ({ ...x, activeMs: addMs(x, ms), submittedAt: now.toISOString() }));
+}
+
+/** Throw away an unfinished attempt. Submitted attempts are history and stay. */
+export function discardPbq(s: AppState, attemptId: string, now: Date): AppState {
+  const a = s.pbqs.find((x) => x.id === attemptId);
+  if (!a || a.submittedAt !== null) return s;
+  return touch({ ...s, pbqs: s.pbqs.filter((x) => x.id !== a.id) }, now);
 }
 
 // ---------------------------------------------------------------- flashcards

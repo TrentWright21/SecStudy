@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { ChevronDown, Info } from "lucide-react";
 import { Badge, Card, PageHeader, ProgressBar, cn } from "@/components/ui";
 import { BLUEPRINT, coverageFor, FLASHCARDS } from "@/lib/content";
@@ -7,6 +8,7 @@ import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
 import { masteryAll } from "@/lib/state/derived";
 import { MASTERY_LABEL, type MasteryLevel } from "@/lib/mastery/mastery";
+import { PBQ_FORMAT_LABEL } from "@/lib/pbq/schema";
 import { formatDate } from "@/lib/scheduling/dates";
 
 const LEVEL_COLOR: Record<MasteryLevel, string> = {
@@ -68,7 +70,7 @@ export default function ObjectivesPage() {
                       <Badge color={LEVEL_COLOR[m.level]}>{MASTERY_LABEL[m.level]}{m.score !== null ? ` · ${m.score}%` : ""}</Badge>
                     </span>
                     <span className="hidden text-xs text-muted md:block">
-                      {c.lessons.length} lesson · {practice} practice q · {c.flashcards.length} cards
+                      {c.lessons.length} lesson · {practice} practice q · {c.flashcards.length} cards{c.pbqs.length ? ` · ${c.pbqs.length} PBQ` : ""}
                     </span>
                     <ChevronDown className={cn("hidden h-4 w-4 text-muted transition-transform md:block", isOpen && "rotate-180")} aria-hidden />
                   </button>
@@ -96,6 +98,21 @@ export default function ObjectivesPage() {
                             </li>
                           ))}
                         </ul>
+                      </div>
+                      <div>
+                        <p className="mb-1 text-xs text-muted">Performance-based questions</p>
+                        {c.pbqs.length ? (
+                          <ul className="list-disc pl-5">
+                            {c.pbqs.map((p) => (
+                              <li key={p.id}>
+                                <Link href={`/pbq#${p.id}`} className="text-accent hover:underline">{p.title}</Link>
+                                <span className="text-muted"> · {PBQ_FORMAT_LABEL[p.format]}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-muted">None written for this objective yet.</p>
+                        )}
                       </div>
                       <p className="text-xs text-muted">Source: CompTIA Security+ SY0-801 V8 Exam Objectives, document version 2.0.</p>
                     </div>

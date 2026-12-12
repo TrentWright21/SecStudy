@@ -1,6 +1,7 @@
 /** Read-only views computed from AppState. No stored or invented numbers. */
-import type { AppState, ExamAttempt } from "./types";
-import { BLUEPRINT, CURRICULUM, FLASHCARDS, LESSONS, QUESTION_BY_ID } from "@/lib/content";
+import type { AppState, ExamAttempt, PbqAttempt } from "./types";
+import { BLUEPRINT, CURRICULUM, FLASHCARDS, LESSONS, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import { pbqBenchmark, pbqOutcomes, type PbqBenchmark, type PbqOutcome } from "@/lib/pbq/stats";
 import { isBeingSat } from "@/lib/exams/attempt";
 import { mockBenchmark, pct, scoreExam, type MockBenchmark, type SittingSummary } from "@/lib/exams/results";
 import { buildSchedule, type Schedule } from "@/lib/scheduling/schedule";
@@ -25,6 +26,8 @@ export function scheduleFor(s: AppState, now: Date): Schedule {
 }
 
 export function masteryAll(s: AppState, now: Date): MasteryResult[] {
+  // Exam-mode PBQ results count toward every objective the PBQ exercises.
+  const exam = pbqOutcomes(s.pbqs, PBQ_BY_ID).filter((x) => x.mode === "exam");
   return BLUEPRINT.objectives.map((o) => {
     const lessonIds = LESSONS.filter((l) => l.objectiveIds.includes(o.id)).map((l) => l.id);
     const cardIds = new Set(FLASHCARDS.filter((f) => f.objectiveId === o.id).map((f) => f.id));
@@ -35,6 +38,7 @@ export function masteryAll(s: AppState, now: Date): MasteryResult[] {
       reviews: s.reviewLog.filter((r) => r.objectiveId === o.id),
       lessonStarted: lessonIds.some((id) => s.lessons[id]),
       now,
+      pbqs: exam.filter((x) => x.objectiveIds.includes(o.id)).map((x) => ({ fraction: x.fraction, at: x.submittedAt, first: x.first })),
     });
   });
 }
@@ -148,4 +152,32 @@ export function examBeingSat(s: AppState, now: Date): ExamAttempt | undefined {
 /** The readiness benchmark for mock exams (see lib/exams/results.ts for the rule). */
 export function mockExamBenchmark(s: AppState): MockBenchmark {
   return mockBenchmark(examSittings(s), BLUEPRINT.maxQuestions);
+}
+
+/** Submitted PBQ attempts, oldest first, with results computed from the stored responses. */
+export function pbqResults(s: AppState): PbqOutcome[] {
+  return pbqOutcomes(s.pbqs, PBQ_BY_ID);
+}
+
+/** The readiness benchmark for PBQs (see lib/pbq/stats.ts for the rule). */
+export function pbqReadiness(s: AppState): PbqBenchmark {
+  return pbqBenchmark(pbqResults(s));
+}
+
+/** How long an exam-mode PBQ counts as being worked on after its last change. */
+export const PBQ_EXAM_ACTIVE_MS = 20 * 60_000;
+
+/**
+ * An exam-mode PBQ that is being worked on now: unfinished and touched in the
+ * last 20 minutes. The tutor stays off while there is one, because it could
+ * give away what exam mode holds back. An abandoned attempt stops counting on
+ * its own, so it cannot lock the tutor out for good.
+ */
+export function pbqExamInProgress(s: AppState, now: Date): PbqAttempt | undefined {
+  return s.pbqs.find((x) => x.mode === "exam" && x.submittedAt === null && now.getTime() - new Date(x.updatedAt).getTime() < PBQ_EXAM_ACTIVE_MS);
+}
+
+/** True while a mock exam or an exam-mode PBQ is under way. */
+export function assessmentInProgress(s: AppState, now: Date): boolean {
+  return !!examBeingSat(s, now) || !!pbqExamInProgress(s, now);
 }

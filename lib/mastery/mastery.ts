@@ -9,8 +9,11 @@
  *   - the number of distinct questions answered (evidence)
  *   - flashcard retention (FSRS retrievability) for the objective's cards
  *   - time since the last correct answer
+ *   - exam-mode results on performance-based questions (PBQs) for the
+ *     objective, as a small share of the score once questions give it a base
  *
- * Completing a lesson alone never raises mastery above "Introduced".
+ * Completing a lesson alone never raises mastery above "Introduced". PBQs
+ * alone never produce a score either: question evidence is still required.
  */
 import type { QuestionAttempt, ReviewLog, SrsCardState } from "@/lib/state/types";
 import { currentRetrievability } from "@/lib/srs/fsrs";
@@ -39,6 +42,19 @@ export const MASTERY_LABEL: Record<MasteryLevel, string> = {
 const DIFFICULTY_WEIGHT = { foundational: 0.7, intermediate: 1, advanced: 1.25, exam: 1.4 } as const;
 const HALF_LIFE_DAYS = 14;
 const DAY = 86_400_000;
+/** Share of the score that PBQ results carry: this much per exam-mode PBQ, up to the cap. */
+export const PBQ_WEIGHT_EACH = 0.1;
+export const PBQ_WEIGHT_MAX = 0.2;
+
+/** One submitted exam-mode PBQ that exercises the objective. Guided attempts are not evidence: they come with hints and checks. */
+export interface PbqEvidence {
+  /** Share of the PBQ's points earned, 0..1. */
+  fraction: number;
+  /** When it was submitted (ISO time). */
+  at: string;
+  /** False when the learner had already submitted this PBQ before, so the solution had been seen. */
+  first: boolean;
+}
 
 export interface MasteryInput {
   objectiveId: string;
@@ -47,6 +63,8 @@ export interface MasteryInput {
   reviews: ReviewLog[];
   lessonStarted: boolean;
   now: Date;
+  /** Exam-mode PBQ results for this objective. Optional: without it the score is questions and flashcards only. */
+  pbqs?: PbqEvidence[];
 }
 
 export interface MasteryResult {
@@ -60,6 +78,8 @@ export interface MasteryResult {
   accuracy: number | null;
   retention: number | null;
   lastCorrectAt: string | null;
+  /** Exam-mode PBQ evidence that went into the score. Absent when there was none. */
+  pbq?: { count: number; averagePct: number; weightPct: number };
   reasons: string[];
 }
 
@@ -98,10 +118,29 @@ export function computeMastery(input: MasteryInput): MasteryResult {
   const lastCorrect = attempts.filter((a) => a.correct).sort((a, b) => (a.at < b.at ? 1 : -1))[0];
   const daysSinceCorrect = lastCorrect ? (now.getTime() - new Date(lastCorrect.at).getTime()) / DAY : null;
 
+  // --- PBQ results --------------------------------------------------------
+  // Weighted like question attempts: newer counts more, a repeat counts less.
+  const pbqs = input.pbqs ?? [];
+  let pW = 0;
+  let pScore = 0;
+  for (const p of pbqs) {
+    const ageDays = (now.getTime() - new Date(p.at).getTime()) / DAY;
+    const w = Math.pow(0.5, Math.max(0, ageDays) / HALF_LIFE_DAYS) * (p.first ? 1 : 0.6);
+    pW += w;
+    pScore += w * Math.min(1, Math.max(0, p.fraction));
+  }
+  const pbqAccuracy = pW > 0 ? pScore / pW : null;
+  const pbqWeight = Math.min(PBQ_WEIGHT_MAX, PBQ_WEIGHT_EACH * pbqs.length);
+
   // --- Combine --------------------------------------------------------------
   let score: number | null = null;
+  let pbq: MasteryResult["pbq"];
   if (accuracy !== null) {
     score = retention !== null ? 0.75 * accuracy + 0.25 * retention : accuracy;
+    if (pbqAccuracy !== null) {
+      score = (1 - pbqWeight) * score + pbqWeight * pbqAccuracy;
+      pbq = { count: pbqs.length, averagePct: Math.round(pbqAccuracy * 100), weightPct: Math.round(pbqWeight * 100) };
+    }
     score = Math.round(score * 100);
   }
   const confidence = Math.min(1, distinctQuestions / 10) * (retention !== null ? 1 : 0.85);
@@ -128,6 +167,7 @@ export function computeMastery(input: MasteryInput): MasteryResult {
     else level = "mastered";
     reasons.push(`Weighted accuracy ${Math.round((accuracy ?? 0) * 100)}% across ${distinctQuestions} distinct questions.`);
     if (retention !== null) reasons.push(`Average flashcard recall probability ${Math.round(retention * 100)}%.`);
+    if (pbq) reasons.push(`Exam-mode PBQs on this objective: ${pbq.averagePct}% across ${pbq.count} (${pbq.weightPct}% of the score).`);
 
     // Evidence gates: high levels require enough, and hard enough, evidence.
     if ((level === "proficient" || level === "mastered") && distinctQuestions < 6) {
@@ -161,6 +201,7 @@ export function computeMastery(input: MasteryInput): MasteryResult {
     accuracy,
     retention,
     lastCorrectAt: lastCorrect?.at ?? null,
+    ...(pbq ? { pbq } : {}),
     reasons,
   };
 }

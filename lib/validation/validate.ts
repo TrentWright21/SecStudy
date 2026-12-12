@@ -23,6 +23,8 @@ import {
   type SourceRef,
 } from "@/lib/content/schemas";
 import { formStatus } from "@/lib/exams/blueprint";
+import { pbqProblems } from "@/lib/pbq/integrity";
+import { PBQ_WEAKEST_REF, PbqSchema, PbqSetSchema, type Pbq, type PbqFormat, type PbqSet } from "@/lib/pbq/schema";
 import { ANSWER_LENGTH_MIN_SAMPLE, ANSWER_LENGTH_WARN_PCT, answerLengthStat, type AnswerLengthStat } from "@/lib/validation/answer-length";
 
 export interface ContentBundle {
@@ -36,6 +38,29 @@ export interface ContentBundle {
   diagrams: string[];
   /** Mock exam forms. Optional so older bundles (and small test bundles) still validate. */
   examForms?: ExamForm[];
+  /** Performance-based questions. Optional for the same reason. */
+  pbqs?: Pbq[];
+  /** The PBQ sets that study days run. When absent, PBQ blocks in the curriculum are not checked. */
+  pbqSets?: PbqSet[];
+}
+
+export interface PbqSetReport {
+  setId: string;
+  mode: PbqSet["mode"];
+  pbqs: number;
+  /** Sum of the PBQs' estimated minutes. */
+  minutes: number;
+  /** The curriculum days whose PBQ block runs this set. */
+  days: number[];
+}
+
+export interface PbqReport {
+  total: number;
+  /** How many PBQs each simulation format has. Formats with none are listed with 0. */
+  byFormat: { format: PbqFormat; count: number }[];
+  sets: PbqSetReport[];
+  /** PBQs on no set: offered on the PBQ page and to "weakest objectives" blocks. */
+  unassigned: number;
 }
 
 export interface ExamFormReport {
@@ -66,6 +91,7 @@ export interface ValidationReport {
   examForms: ExamFormReport[];
   /** The same answer-length measurement for each pool the learner practises from (practice, lesson-check, diagnostic). */
   answerLengthByPool: { pool: string; stat: AnswerLengthStat }[];
+  pbq: PbqReport;
 }
 
 function check<T>(schema: z.ZodType<T>, items: unknown[], label: string, errors: string[]) {
@@ -233,6 +259,86 @@ export function validateContent(b: ContentBundle): ValidationReport {
     }
   }
 
+  // --- Performance-based questions ---------------------------------------------
+  // Every PBQ is well formed, its answer key is consistent, it cites verified
+  // sources, and a study day only runs PBQs whose lessons have been taught.
+  const pbqs = b.pbqs ?? [];
+  const pbqSets = b.pbqSets ?? [];
+  check(PbqSchema, pbqs, "pbq", errors);
+  check(PbqSetSchema, pbqSets, "pbq set", errors);
+  for (const d of dupes(pbqs.map((p) => p.id))) errors.push(`duplicate pbq id ${d}`);
+  for (const d of dupes(pbqSets.map((x) => x.id))) errors.push(`duplicate pbq set id ${d}`);
+  for (const d of dupes(pbqs.map((p) => norm(p.title)))) errors.push(`duplicate pbq title: "${d}"`);
+  const firstDayOfLesson = new Map<string, number>();
+  for (const d of [...b.curriculum].sort((x, y) => x.day - y.day)) for (const id of d.lessonIds) if (!firstDayOfLesson.has(id)) firstDayOfLesson.set(id, d.day);
+  for (const p of pbqs) {
+    if (!PbqSchema.safeParse(p).success) continue;
+    if (p.examVersion !== examVersion) errors.push(`pbq ${p.id}: exam version ${p.examVersion} != ${examVersion}`);
+    for (const o of p.objectiveIds) if (!objIds.has(o)) errors.push(`pbq ${p.id}: unknown objective ${o}`);
+    for (const l of p.lessonIds) if (!lessonIds.has(l)) errors.push(`pbq ${p.id}: unknown lesson ${l}`);
+    checkSources(`pbq ${p.id}`, p.sourceIds);
+    for (const problem of pbqProblems(p)) errors.push(`pbq ${p.id}: ${problem}`);
+  }
+  const pbqById = new Map(pbqs.map((p) => [p.id, p]));
+  const setOf = new Map<string, string>();
+  for (const set of pbqSets) {
+    for (const d of dupes(set.pbqIds)) errors.push(`pbq set ${set.id}: lists ${d} twice`);
+    for (const id of new Set(set.pbqIds)) {
+      if (!pbqById.has(id)) errors.push(`pbq set ${set.id}: unknown pbq ${id}`);
+      const other = setOf.get(id);
+      if (other) errors.push(`pbq ${id} is on two sets (${other} and ${set.id})`);
+      else setOf.set(id, set.id);
+    }
+    if (set.pbqIds.length === 0) warnings.push(`pbq set ${set.id}: no PBQs written yet`);
+  }
+  const setById = new Map(pbqSets.map((x) => [x.id, x]));
+  const daysOfSet = new Map<string, number[]>();
+  if (b.pbqSets) {
+    for (const d of b.curriculum) {
+      for (const block of d.blocks) {
+        if (block.kind !== "pbq") continue;
+        if (!block.ref) {
+          errors.push(`day ${d.day}: PBQ block "${block.title}" names no PBQ set`);
+          continue;
+        }
+        if (block.ref === PBQ_WEAKEST_REF) continue;
+        const set = setById.get(block.ref);
+        if (!set) {
+          errors.push(`day ${d.day}: PBQ block names unknown set ${block.ref}`);
+          continue;
+        }
+        daysOfSet.set(set.id, [...(daysOfSet.get(set.id) ?? []), d.day]);
+        const members = set.pbqIds.flatMap((id) => pbqById.get(id) ?? []);
+        for (const p of members) {
+          for (const l of p.lessonIds) {
+            const taught = firstDayOfLesson.get(l);
+            if (taught !== undefined && taught > d.day) errors.push(`day ${d.day}: pbq ${p.id} needs lesson ${l}, which is not taught until day ${taught}`);
+          }
+        }
+        const minutes = members.reduce((n, p) => n + p.estimatedMinutes, 0);
+        if (minutes > block.minutes * 1.34) warnings.push(`day ${d.day}: pbq set ${set.id} is estimated at ${minutes} minutes but its block has ${block.minutes}`);
+      }
+    }
+    for (const set of pbqSets) {
+      const days = daysOfSet.get(set.id) ?? [];
+      if (days.length === 0) warnings.push(`pbq set ${set.id}: no study day runs it`);
+      // A set is sat once, so its exam-mode results are first attempts.
+      if (days.length > 1) errors.push(`pbq set ${set.id}: used by more than one day (${days.join(", ")})`);
+    }
+  }
+  const pbqReport: PbqReport = {
+    total: pbqs.length,
+    byFormat: PbqSchema.shape.format.options.map((format) => ({ format, count: pbqs.filter((p) => p.format === format).length })),
+    sets: pbqSets.map((set) => ({
+      setId: set.id,
+      mode: set.mode,
+      pbqs: set.pbqIds.length,
+      minutes: set.pbqIds.reduce((n, id) => n + (pbqById.get(id)?.estimatedMinutes ?? 0), 0),
+      days: daysOfSet.get(set.id) ?? [],
+    })),
+    unassigned: pbqs.filter((p) => !setOf.has(p.id)).length,
+  };
+
   const scheduledSubs = new Set<string>();
   for (const d of b.curriculum) {
     for (const o of [...d.objectiveIds, ...d.reviewObjectiveIds]) if (!objIds.has(o)) errors.push(`day ${d.day}: unknown objective ${o}`);
@@ -288,5 +394,6 @@ export function validateContent(b: ContentBundle): ValidationReport {
     },
     examForms,
     answerLengthByPool,
+    pbq: pbqReport,
   };
 }

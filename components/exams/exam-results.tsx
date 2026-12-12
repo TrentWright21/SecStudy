@@ -71,8 +71,8 @@ export function ExamResults({ attempt, title }: { attempt: ExamAttempt; title: s
             this page does not estimate a scaled score or a chance of passing.
           </p>
           <p>
-            The real exam mixes multiple-choice and performance-based questions. This mock exam is multiple choice only, because the app does not have
-            performance-based questions yet.
+            The real exam mixes multiple-choice and performance-based questions. This mock exam is multiple choice only. Performance-based questions are
+            practiced separately, on the Performance-Based Qs page and on days 51, 54, 56 and 57, and their results are tracked apart from this one.
           </p>
         </div>
       </Card>
