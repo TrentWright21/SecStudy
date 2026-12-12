@@ -4,6 +4,8 @@
  * standards are compulsory and support a policy; procedures carry out a policy or standard;
  * guidelines advise (NIST SP 800-12 Rev. 1, chapter 5). Every document needs an owner and regular review.
  */
+import { monthsBetween } from "@/lib/dates/months";
+
 export type DocType = "policy" | "standard" | "procedure" | "guideline";
 export type Approver = "executive" | "department-head" | "team-lead";
 
@@ -29,12 +31,7 @@ export interface LibraryFinding {
   issue: LibraryIssue;
 }
 
-/** Whole months from one "YYYY-MM" to another. */
-export function monthsBetween(from: string, to: string): number {
-  const [fy, fm] = from.split("-").map(Number);
-  const [ty, tm] = to.split("-").map(Number);
-  return (ty - fy) * 12 + (tm - fm);
-}
+export { monthsBetween };
 
 /** Document types that each type is allowed to support. */
 const ALLOWED_PARENT: Record<DocType, DocType[]> = {

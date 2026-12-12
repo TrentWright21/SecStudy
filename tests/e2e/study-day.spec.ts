@@ -520,3 +520,28 @@ test("Day 46 risk lab: the arithmetic is checked, and the best treatment for eac
   await part4.getByRole("radiogroup", { name: "Which risk term is this?" }).getByRole("radio", { name: "Qualitative analysis" }).click();
   await expect(part4.getByText("Qualitative analysis.", { exact: true })).toBeVisible();
 });
+
+test("Day 47 third-party exercise: requests and agreements are matched, and the registry review finds seven vendors that break the policy", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-5-3-third-party");
+  // Part 1: a defined requirement that needs only a price is an RFQ, not an RFP.
+  const part1 = page.getByRole("region", { name: "Choose the request to send" });
+  await part1.getByRole("radiogroup", { name: "Which request fits this stage of buying?" }).getByRole("radio", { name: "RFP" }).click();
+  await expect(part1.getByText("RFQ.", { exact: true })).toBeVisible();
+  // Part 2: confidentiality before a bid is an NDA.
+  const part2 = page.getByRole("region", { name: "Match situations to agreement types" });
+  await part2.getByRole("radiogroup", { name: "Which agreement is this?" }).getByRole("radio", { name: "NDA" }).click();
+  await expect(part2.getByText("NDA.", { exact: true })).toBeVisible();
+  // Part 3: the life cycle has seven stages to put in order.
+  await expect(page.getByRole("region", { name: "Order the vendor life cycle", exact: true }).getByRole("listitem")).toHaveCount(7);
+
+  // Part 4: seven of the eleven vendors break the third-party policy; Tallybook is a near miss that does not.
+  const part4 = page.getByRole("region", { name: "Review the vendor registry" });
+  for (const name of [/V-02\s+Ledgerline Payroll/, /V-03\s+Brightmail/, /V-04\s+Fennel IT Services/, /V-05\s+Northlink Telecom/, /V-07\s+Vaultkeep Backup/, /V-09\s+Paystream/, /V-11\s+Rosterly/])
+    await part4.getByRole("button", { name }).click();
+  await expect(part4.getByRole("button", { name: /V-08\s+Tallybook\s+important\s+confidential\s+2025-03\s+2027-02\s+yes\s+1 of 6\s+home/ })).toBeVisible();
+  await part4.getByRole("button", { name: "Check my review" }).click();
+  await expect(part4.getByText("7 of 7 found.", { exact: true })).toBeVisible();
+  await expect(part4.getByText("No independent attestation; No right-to-audit clause", { exact: true })).toBeVisible();
+  await expect(part4.getByText("Service level missed repeatedly", { exact: true })).toBeVisible();
+});

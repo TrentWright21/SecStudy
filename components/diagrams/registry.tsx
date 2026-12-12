@@ -34,6 +34,7 @@ import { RansomwareDecisionLab } from "./ransomware-decision-lab";
 import { InvestigationTimelineLab } from "./investigation-timeline-lab";
 import { GovernanceHierarchySorter } from "./governance-hierarchy-sorter";
 import { RiskTreatmentLab } from "./risk-treatment-lab";
+import { ThirdPartyRiskLab } from "./third-party-risk-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -80,6 +81,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   InvestigationTimelineLab,
   GovernanceHierarchySorter,
   RiskTreatmentLab,
+  ThirdPartyRiskLab,
 };
 
 export function Diagram({ name }: { name: string }) {

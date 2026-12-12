@@ -66,7 +66,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 44 | Domain 4 cumulative review | 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8 | 4.1, 4.3, 4.5, 4.7, 4.8 | 60 | - |
 | 45 | Governance artifacts: policies, standards and procedures | 5.1.a, 5.1.b, 5.1.c | 1.2, 4.7 | 60 | les-5-1-governance (authored) |
 | 46 | Risk management and risk math | 5.2.a, 5.2.b, 5.2.c | 2.1, 3.4 | 60 | les-5-2-risk-management (authored) |
-| 47 | Third-party risk | 5.3.a, 5.3.b, 5.3.c, 5.3.d | 2.3, 5.2 | 60 | les-5-3-third-party (planned) |
+| 47 | Third-party risk | 5.3.a, 5.3.b, 5.3.c, 5.3.d | 2.3, 5.2 | 60 | les-5-3-third-party (authored) |
 | 48 | Compliance and privacy | 5.4.a, 5.4.b, 5.4.c, 5.4.d | 3.3, 5.1 | 60 | les-5-4-compliance-privacy (planned) |
 | 49 | Audits, assessments and penetration testing | 5.5.a, 5.5.b, 5.5.c, 5.5.d | 5.3, 4.3 | 60 | les-5-5-audits-pentests (planned) |
 | 50 | Security awareness and domain 5 review | 5.6.a, 5.6.b, 5.6.c | 5.1, 5.2, 5.3, 5.4, 5.5, 2.5 | 60 | les-5-6-awareness (planned) |
