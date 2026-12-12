@@ -868,4 +868,270 @@ export const PBQS_D1: Pbq[] = [
     sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-53r5"],
     status: "authored",
   },
+  {
+    id: "pbq-1-007",
+    examVersion: "SY0-801",
+    title: "An evening on the access server at Willowcreek Analytics",
+    format: "log-analysis",
+    objectiveIds: ["1.1"],
+    difficulty: "intermediate",
+    estimatedMinutes: 8,
+    scenario:
+      "Willowcreek Analytics sends every sign-in to one central access server, which the VPN gateway, the file server and the data warehouse all ask before they let anyone in. An analyst, M. Hale, disputes a report which says that she exported a client file on Tuesday evening.\n\n" +
+      "You have the access server's log for that evening. Each line shows the time, the system that asked, the account and what was recorded.",
+    parts: [
+      {
+        id: "decisions",
+        kind: "select",
+        display: "lines",
+        prompt: "Select every line that records an authorization decision.",
+        points: 3,
+        hint: "Authorization comes after the identity has been proven. Look for the lines where a rule about a group or a role decides what the account may do.",
+        explanation:
+          "Three lines record a policy check on an account that was already authenticated: the reports share was permitted, the payroll share was refused, and the service account's role allowed it to write. A refusal is as much an authorization decision as a permission. The identity claim, the checks of a password, token code or API key, and the session and job records belong to the other steps.",
+        items: [
+          { id: "l01", text: "18:02:11  vpn-gw1  mhale    identity claimed from 203.0.113.40", correct: false, why: "Claiming an identity is identification. Nothing has been proven or permitted yet." },
+          { id: "l02", text: "18:02:19  vpn-gw1  mhale    password and token code verified", correct: false, why: "Proving the claim with two factors is authentication." },
+          { id: "l03", text: "18:02:20  vpn-gw1  mhale    session 44121 started", correct: false, why: "A session record is accounting: it notes that the session began." },
+          { id: "l04", text: "18:05:47  files01  mhale    group analysts: reports share, read permitted", correct: true, why: "The server checked the group's permissions and allowed the read: an authorization decision." },
+          { id: "l05", text: "18:09:30  files01  mhale    group analysts: payroll share, read refused", correct: true, why: "A valid sign-in with access refused to one share is an authorization decision too." },
+          { id: "l06", text: "18:14:02  vpn-gw1  tokoro   password not verified (attempt 3 of 5)", correct: false, why: "A failed password check is a failed authentication. Authorization was never reached." },
+          { id: "l07", text: "18:20:00  dwh01    svc-etl  API key verified", correct: false, why: "Checking the key proves which client is calling: authentication of a service account." },
+          { id: "l08", text: "18:20:01  dwh01    svc-etl  role loader: warehouse tables, write permitted", correct: true, why: "The role decided what the authenticated service may do: an authorization decision." },
+          { id: "l09", text: "18:31:55  dwh01    svc-etl  job 7731 recorded: 1,204 rows written", correct: false, why: "A record of what was done is accounting." },
+          { id: "l10", text: "19:10:26  vpn-gw1  mhale    session 44121 stopped: 68 minutes, 46 MB sent", correct: false, why: "Session length and volume are accounting records." },
+        ],
+      },
+      {
+        id: "steps",
+        kind: "form",
+        prompt: "Answer four questions about what the log shows.",
+        points: 4,
+        hint: "The order is: claim an identity, prove it, be allowed or refused, and have it all recorded. The same order applies to software that signs in.",
+        explanation:
+          "Typing a username is identification, the claim that comes before any proof. A password that does not verify is a failed authentication. How long a session lasted and how much it sent are accounting records, which is what a dispute about activity is settled with. A service account is authenticated, authorized and accounted for just as a person is.",
+        fields: [
+          {
+            id: "claim",
+            label: "Which step does the line at 18:02:11 record?",
+            type: "choice",
+            options: [
+              { id: "authn", label: "Authentication" },
+              { id: "ident", label: "Identification" },
+              { id: "authz", label: "Authorization" },
+              { id: "acct", label: "Accounting" },
+            ],
+            accept: ["ident"],
+            why: "The account name is a claim of identity. The proof comes eight seconds later, with the password and token code.",
+          },
+          {
+            id: "fail",
+            label: "Which step failed for the account tokoro at 18:14:02?",
+            type: "choice",
+            options: [
+              { id: "ident", label: "Identification" },
+              { id: "authz", label: "Authorization" },
+              { id: "authn", label: "Authentication" },
+              { id: "acct", label: "Accounting" },
+            ],
+            accept: ["authn"],
+            why: "The password did not prove the claimed identity, so authentication failed and no permission was ever checked.",
+          },
+          {
+            id: "dispute",
+            label: "Hale says she was connected for a few minutes and sent almost nothing. Which records answer that?",
+            type: "choice",
+            options: [
+              { id: "claim", label: "The identity claim at the VPN gateway" },
+              { id: "factors", label: "The password and token code check" },
+              { id: "shares", label: "The file server's lines about the two shares" },
+              { id: "session", label: "The start and stop records of session 44121" },
+            ],
+            accept: ["session"],
+            why: "Accounting records hold the session's length and volume: 68 minutes and 46 MB. They exist so that activity can be reviewed and investigated.",
+          },
+          {
+            id: "service",
+            label: "The account svc-etl belongs to a loading job, not to a person. How does AAA treat it?",
+            type: "choice",
+            options: [
+              { id: "same", label: "It is authenticated, authorized and recorded just as a person is" },
+              { id: "skip", label: "It skips authentication, because software cannot hold any factor" },
+              { id: "acct", label: "It is recorded only, because it was approved when it was set up" },
+              { id: "none", label: "AAA covers people only, so its lines are in the log by mistake" },
+            ],
+            accept: ["same"],
+            why: "AAA applies to systems too. The log shows the service's key verified, its role checked and its job recorded.",
+          },
+        ],
+      },
+      {
+        id: "proof",
+        kind: "match",
+        prompt: "Four kinds of evidence could be attached to the exported file. Match each one to the most it can prove.",
+        points: 4,
+        hint: "Ask who could have produced each one: anyone at all, either of two key holders, one key holder alone, or whoever can edit the record.",
+        explanation:
+          "Anyone can recompute a hash, so it shows that the file is unchanged and nothing about who made it. A code made with a shared key shows that a key holder made it, but two parties hold the key. Only a digital signature ties the file to one party, because only the holder of the private key could have produced it. A log supports accountability, but one that an administrator can edit is weak evidence.",
+        reuse: false,
+        options: [
+          { id: "unread", label: "That nobody else has read the file" },
+          { id: "one", label: "That the file is unchanged, and that one named party produced it" },
+          { id: "unchanged", label: "That the file is unchanged, and nothing about who made it" },
+          { id: "weak", label: "Who acted, but only as far as the record itself can be trusted" },
+          { id: "holder", label: "That the file is unchanged, and that one of two key holders made it" },
+          { id: "avail", label: "That the file can be opened whenever it is needed" },
+        ],
+        slots: [
+          { id: "hash", label: "A SHA-256 hash of the file, stored beside it", accept: ["unchanged"], why: "A hash alone proves integrity. Anyone can recompute it, so it says nothing about who made the file." },
+          { id: "mac", label: "A message authentication code made with a key that Hale and the file server both hold", accept: ["holder"], why: "A shared-key code proves integrity and that someone with the key made it, but either holder could have." },
+          { id: "sig", label: "A digital signature that verifies with Hale's public key", accept: ["one"], why: "Only the holder of the private key could have produced it, and any change breaks it: integrity and non-repudiation." },
+          { id: "log", label: "The file server's own export log, which its administrators are able to edit", accept: ["weak"], why: "Logs support accountability, but a log that an administrator can edit is weak non-repudiation evidence." },
+        ],
+      },
+    ],
+    solution: [
+      "Read each line for its step. A claim of identity is identification, a check of a password, token code or key is authentication, a rule that permits or refuses is authorization, and a record of sessions or work is accounting. The three authorization lines are the two share decisions and the service account's write permission.",
+      "The dispute about how long Hale was connected is settled by accounting: session 44121 ran for 68 minutes and sent 46 MB. The service account passes through the same steps as a person.",
+      "For the exported file, a hash shows only that it is unchanged, a shared-key code narrows the maker to the key holders, and a digital signature ties it to Hale alone. The server's log helps, but an editable log is weak proof.",
+    ],
+    lessonIds: ["les-1-1-cia-aaa"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-glossary-nonrepudiation"],
+    status: "authored",
+  },
+  {
+    id: "pbq-1-008",
+    examVersion: "SY0-801",
+    title: "A week of switch changes at Northgate Robotics",
+    format: "log-analysis",
+    objectiveIds: ["1.2"],
+    difficulty: "intermediate",
+    estimatedMinutes: 9,
+    scenario:
+      "Every Monday, Northgate Robotics compares the configuration history of its factory core switch with the changes that the change advisory board approved. The switch keeps its configuration in version control, so every change is a commit with a time, an engineer and a change reference.\n\n" +
+      "Production runs from 06:00 to 20:00 on weekdays. You have last week's approved changes and the switch's history.",
+    exhibits: [
+      {
+        title: "Approved changes last week",
+        text:
+          "CHG-2291  Create VLAN 60 for the paint line, ports 31-36\n" +
+          "          Window Tue 22:00-23:30   Owner R. Osei\n" +
+          "CHG-2294  Install firmware 9.4, one restart of the switch\n" +
+          "          Window Thu 21:00-23:00   Owner R. Osei\n" +
+          "CHG-2297  Add one rule: MES server to backup server, TCP 8443\n" +
+          "          Window Fri 20:30-21:30   Owner L. Brandt",
+      },
+    ],
+    parts: [
+      {
+        id: "history",
+        kind: "select",
+        display: "lines",
+        prompt: "Select every entry in the switch's history that breaks change management.",
+        points: 3,
+        hint: "Check each entry against the approvals three ways: does it have an approved change, was it done inside that change's window, and is it the work that was approved?",
+        explanation:
+          "Three entries fail the comparison. Wednesday's rule has no change behind it at all, so nobody reviewed its risk. Thursday's firmware was approved, but it was installed at 15:20 and restarted the switch during production instead of in its window. Friday's deletion of VLAN 45 was made under CHG-2297, which approved one rule and nothing else. The other entries are the approved work, done in its window.",
+        items: [
+          { id: "h1", text: "Tue 22:14  rosei    CHG-2291  vlan 60 created                 commit 4f1c", correct: false, why: "The approved work, by its owner, inside the Tuesday window." },
+          { id: "h2", text: "Tue 22:41  rosei    CHG-2291  ports 31-36 assigned to vlan 60 commit 4f3a", correct: false, why: "The ports named in CHG-2291, still inside its window." },
+          { id: "h3", text: "Wed 16:05  dkimura  (none)    permit eng VLAN to MES, TCP 3389 commit 50d2", correct: true, why: "No approved change: no impact analysis, no approval and no window, on a rule that opens a new path to the MES server." },
+          { id: "h4", text: "Thu 15:20  rosei    CHG-2294  firmware 9.4 installed, restart  commit 52ab", correct: true, why: "Approved for Thursday 21:00 to 23:00, but done at 15:20. The restart caused downtime that nobody had agreed to." },
+          { id: "h5", text: "Fri 20:42  lbrandt  CHG-2297  permit MES to backup, TCP 8443   commit 5c07", correct: false, why: "The one rule that CHG-2297 approved, inside its window." },
+          { id: "h6", text: "Fri 20:55  lbrandt  CHG-2297  vlan 45 deleted                  commit 5c1e", correct: true, why: "Inside the window, but not the approved work. Deleting a VLAN was never analyzed or approved." },
+          { id: "h7", text: "Fri 21:10  lbrandt  CHG-2297  rule checked: backup job connects commit 5c20", correct: false, why: "Verifying the approved rule inside the window is part of the change." },
+        ],
+      },
+      {
+        id: "roles",
+        kind: "form",
+        prompt: "Answer four questions about how these changes were controlled.",
+        points: 4,
+        hint: "Keep apart who approves and who is accountable, and what is predicted before a change from what is shown by trying it.",
+        explanation:
+          "Version control records who changed what and when, makes review possible and gives a known good version to return to. The board approves a change, and its owner stays accountable for the outcome. Test results are evidence from a non-production environment, which is different from the impact analysis that predicts what a change will touch. A restart can drop sessions, reset temporary settings or fail to come back, so it is planned and then verified.",
+        fields: [
+          {
+            id: "record",
+            label: "What made this Monday comparison possible, and would let the switch be returned to a known good state?",
+            type: "choice",
+            options: [
+              { id: "window", label: "The maintenance window calendar" },
+              { id: "stake", label: "The list of stakeholders for each change" },
+              { id: "vc", label: "Version control of the switch's configuration" },
+              { id: "sop", label: "The standard operating procedure for VLAN work" },
+            ],
+            accept: ["vc"],
+            why: "Version control records who changed what and when, makes review possible and gives a reliable way back to a known good version.",
+          },
+          {
+            id: "who",
+            label: "For CHG-2294, who approved the change and who is accountable for its outcome?",
+            type: "choice",
+            options: [
+              { id: "both-owner", label: "R. Osei approved it and is accountable for it" },
+              { id: "cab-owner", label: "The advisory board approved it, and R. Osei is accountable" },
+              { id: "both-cab", label: "The advisory board approved it and is accountable for it" },
+              { id: "owner-cab", label: "R. Osei approved it, and the advisory board is accountable" },
+            ],
+            accept: ["cab-owner"],
+            why: "The change advisory board reviews and approves. The owner is the named person accountable for the change and its outcome.",
+          },
+          {
+            id: "tests",
+            label: "Before CHG-2294 was approved, what evidence should have shown that firmware 9.4 works with this switch's configuration?",
+            type: "choice",
+            options: [
+              { id: "impact", label: "An impact analysis listing what the upgrade touches" },
+              { id: "vendor", label: "The vendor's release notes for firmware 9.4" },
+              { id: "window", label: "A maintenance window agreed with production" },
+              { id: "lab", label: "Test results from a spare switch outside production" },
+            ],
+            accept: ["lab"],
+            why: "Test results are evidence from a non-production environment that the change works. An impact analysis only predicts what will be affected.",
+          },
+          {
+            id: "restart",
+            label: "CHG-2294 includes a restart. What should its plan say about that?",
+            type: "choice",
+            options: [
+              { id: "verify", label: "Check afterwards that the switch, its settings and links came back" },
+              { id: "nothing", label: "Nothing, because a restart returns a device to a clean state" },
+              { id: "twice", label: "Restart it twice, so that temporary settings are cleared for certain" },
+              { id: "skip", label: "Leave the restart for the next change, to shorten this window" },
+            ],
+            accept: ["verify"],
+            why: "Restarts can drop sessions, reset temporary settings or fail to come back up. They are planned and verified.",
+          },
+        ],
+      },
+      {
+        id: "request",
+        kind: "select",
+        display: "list",
+        pick: 3,
+        prompt: "A robot supplier needs remote access to the paint line controller. Choose the three entries that belong in a sound change request for it.",
+        points: 3,
+        hint: "A good request shows that the change was tried somewhere safe, opens no more than is needed and says how to get back.",
+        explanation:
+          "A sound request carries test results from a non-production environment, an allow list entry that admits only the supplier's addresses, and a backout plan with its steps, trigger and time limit. Opening the rule to any source weakens the control, and skipping the board, the window or the record removes the review that change management exists to provide.",
+        items: [
+          { id: "any", text: "A rule that permits any source address, so that the supplier's access works first time", correct: false, why: "Adding to an allow list too broadly weakens the control. Only the supplier's addresses are needed." },
+          { id: "tested", text: "Results from trying the rule on the test line's controller", correct: true, why: "Test results from a non-production environment show that the change works and breaks nothing else." },
+          { id: "narrow", text: "An allow list entry for the supplier's range, 198.51.100.0/28, and nothing wider", correct: true, why: "The allow list gains exactly what the change needs and no more." },
+          { id: "small", text: "A note that the rule is small, so no maintenance window or board review is needed", correct: false, why: "Changes that look small can have security side effects. This one opens a path into the factory network." },
+          { id: "later", text: "A promise to write up the change after the supplier's visit", correct: false, why: "The record, the analysis and the approval come before the work, not after it." },
+          { id: "backout", text: "The steps for removing the rule, with the trigger and the time limit for doing so", correct: true, why: "A backout plan gives the exact steps, time limit and trigger for returning to the last known good state." },
+        ],
+      },
+    ],
+    solution: [
+      "Compare each commit with the approvals. It needs an approved change, it must fall inside that change's window, and it must be the work that was approved. Wednesday's rule has no change, Thursday's firmware was installed during production instead of in its evening window, and Friday's VLAN deletion goes beyond the one rule that CHG-2297 allowed.",
+      "The comparison works because the configuration is in version control. The board approved each change and the named owner stays accountable. Evidence that the firmware works comes from a test outside production, and a restart is verified afterwards.",
+      "For the supplier's access, ask for test results, an allow list entry limited to the supplier's range and a backout plan with a trigger and a time limit.",
+    ],
+    lessonIds: ["les-1-2-change-management"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-53r5"],
+    status: "authored",
+  },
 ];

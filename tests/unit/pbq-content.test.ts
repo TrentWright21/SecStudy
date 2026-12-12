@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURRICULUM, LESSON_BY_ID, PBQ_BY_ID, PBQ_SET_BY_ID, PBQ_SETS, PBQS } from "@/lib/content";
+import { CURRICULUM, EXAM_FORM_OF_PBQ, LESSON_BY_ID, OBJECTIVE_BY_ID, PBQ_BY_ID, PBQ_SET_BY_ID, PBQ_SETS, PBQS } from "@/lib/content";
 import { pbqProblems } from "@/lib/pbq/integrity";
 import { initialResponse, isAnswered } from "@/lib/pbq/response";
 import { PBQ_FORMAT_LABEL, PBQ_WEAKEST_REF, PbqSchema, PbqSetSchema, type Pbq, type PbqFormat } from "@/lib/pbq/schema";
@@ -100,6 +100,12 @@ describe("PBQ sets and study days", () => {
 
   it("only links PBQs to lessons that exist", () => {
     for (const p of PBQS) for (const l of p.lessonIds) expect(LESSON_BY_ID.has(l), `${p.id} -> ${l}`).toBe(true);
+  });
+
+  it("leaves every objective a PBQ that is open for practice, not only ones held back for a mock exam", () => {
+    const open = PBQS.filter((p) => !EXAM_FORM_OF_PBQ.has(p.id));
+    const without = [...OBJECTIVE_BY_ID.keys()].filter((id) => !open.some((p) => p.objectiveIds.includes(id)));
+    expect(without).toEqual([]);
   });
 });
 

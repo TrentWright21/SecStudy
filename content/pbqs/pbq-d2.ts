@@ -1366,4 +1366,296 @@ export const PBQS_D2: Pbq[] = [
     sourceIds: ["comptia-secplus-v8-objectives", "nist-glossary-prompt-injection", "nist-ai-100-2e2025", "cisa-agentic-ai-2026"],
     status: "authored",
   },
+  {
+    id: "pbq-2-010",
+    examVersion: "SY0-801",
+    title: "A night of door events at Copperline Freight's depot",
+    format: "log-analysis",
+    objectiveIds: ["2.3"],
+    difficulty: "intermediate",
+    estimatedMinutes: 9,
+    scenario:
+      "Copperline Freight's depot controls its doors with staff passes. The server room is reached through an access vestibule: door A leads in from the corridor, and door B leads on into the room. Loading bay 6 is 200 metres from the server room.\n\n" +
+      "The night supervisor asks you to review Tuesday night's door events against the pass register. Each event shows the time, the door, the pass and what the door controller recorded.",
+    exhibits: [
+      {
+        title: "Pass register (extract)",
+        text:
+          "Pass   Issued to                      Status\n" +
+          "1107   D. Marsh, night supervisor     active\n" +
+          "1140   P. Ilves, dispatcher           reported lost Monday 09:15\n" +
+          "2031   Calder Lifts, contractor       work order ends Tuesday 17:00\n" +
+          "V-018  Visitor badge, dated Tuesday   escort required",
+      },
+    ],
+    parts: [
+      {
+        id: "events",
+        kind: "select",
+        display: "lines",
+        prompt: "Select every event that shows a physical security weakness.",
+        points: 4,
+        hint: "Read each event against the register and the layout. Ask whether the pass should still work, whether one pass can be where the log says it was, and whether each door did its job.",
+        explanation:
+          "Four events show a control that has stopped doing its job. The vestibule's second door opened while the first was still open, so it no longer admits one person at a time. A pass reported lost on Monday still opened a door on Tuesday. One pass was used at two doors 200 metres apart within 21 seconds, which means a copy exists. The contractor's pass worked hours after its work order ended. The visitor's entry and the supervisor's other events are normal.",
+        items: [
+          { id: "e1", text: "19:42:10  Gate office       V-018  entry signed, escorted by pass 1107", correct: false, why: "A visitor signed in on a dated badge with an escort: the visitor controls are working." },
+          { id: "e2", text: "20:15:33  Vestibule door A  1107   opened", correct: false, why: "An active pass opening the first door of the vestibule is normal." },
+          { id: "e3", text: "20:15:41  Vestibule door B  1107   opened while door A was still open", correct: true, why: "The second door should open only after the first has closed. With both open, someone can follow the pass holder straight through." },
+          { id: "e4", text: "21:03:27  Loading bay 3     1140   opened", correct: true, why: "Pass 1140 was reported lost on Monday and still works on Tuesday. A lost pass is revoked immediately." },
+          { id: "e5", text: "21:55:02  Dispatch office   1107   opened", correct: false, why: "The supervisor's active pass at an ordinary door." },
+          { id: "e6", text: "22:48:26  Loading bay 6     1107   opened; pass also used at server room 21 s ago", correct: true, why: "Nobody covers 200 metres in 21 seconds. Two copies of pass 1107 are in use, so the pass has been cloned." },
+          { id: "e7", text: "23:30:12  Lift plant room   2031   opened", correct: true, why: "The work order ended at 17:00 and the pass still opens the door at 23:30. A contractor's access is time-limited." },
+        ],
+      },
+      {
+        id: "design",
+        kind: "match",
+        prompt: "Copperline is designing a second depot. Match each risk on the designer's list to the control that answers it. Each control is used at most once.",
+        points: 4,
+        hint: "Ask what each risk depends on: a key nobody can trace, a number that can be copied, a door held for the next person, or a card that works with nothing else.",
+        explanation:
+          "A metal key can be copied without anyone knowing, so sensitive doors get electronic access with an audit log. A pass that sends a fixed number can be copied at tap distance, which cards with cryptographic authentication prevent. A vestibule with interlocked doors lets one person through at a time, and pairing the card with a PIN means that a stolen card is not enough.",
+        reuse: false,
+        options: [
+          { id: "pin", label: "A PIN entered as well as the card" },
+          { id: "liveness", label: "Liveness detection on the reader" },
+          { id: "audit", label: "Electronic access that logs every entry" },
+          { id: "vestibule", label: "An access vestibule with interlocked doors" },
+          { id: "badge", label: "A dated badge, worn where it can be seen" },
+          { id: "crypto", label: "Cards that authenticate cryptographically" },
+        ],
+        slots: [
+          { id: "key", label: "The tyre store's metal key has been copied, and nobody can tell who has used it", accept: ["audit"], why: "Keys can be copied or lost without anyone knowing. Electronic access records who opened the door and when." },
+          { id: "static", label: "The old passes send a fixed ID number, which a reader held close to a pocket can copy", accept: ["crypto"], why: "A static ID can be skimmed and cloned at very close range. Cards with cryptographic authentication cannot simply be replayed." },
+          { id: "held", label: "Staff hold the server room door for whoever is walking behind them", accept: ["vestibule"], why: "Two interlocked doors pass one person at a time, which defeats tailgating and piggybacking." },
+          { id: "stolen", label: "A pass taken from a desk drawer would open the server room with nothing else needed", accept: ["pin"], why: "Pairing the card with a PIN for sensitive areas means that the card alone opens nothing." },
+        ],
+      },
+      {
+        id: "people",
+        kind: "form",
+        prompt: "Three more questions came up while the new depot was being planned. Answer each one.",
+        points: 3,
+        hint: "Trust is checked through a channel you already hold. A body part is not a secret. Some attacks wait where the targets already go.",
+        explanation:
+          "Impersonation is countered by verifying through a known channel, such as calling the supplier back on a number already held. Biometrics are not secret and cannot be changed once copied, so they are used with liveness detection and as one factor among others. Infecting a website that the target group already visits is a watering hole attack.",
+        fields: [
+          {
+            id: "caller",
+            label: "A caller says he is from the door system's supplier and needs the controller's administrator password to fix a fault tonight. What should the supervisor do?",
+            type: "choice",
+            options: [
+              { id: "give", label: "Read out the password, because a door fault cannot wait until morning" },
+              { id: "ask", label: "Ask the caller for his name and staff number, then read out the password" },
+              { id: "callback", label: "Call the supplier back on the number already held before doing anything" },
+              { id: "email", label: "Send the password to the email address that the caller spells out" },
+            ],
+            accept: ["callback"],
+            why: "Someone claiming to be a trusted supplier is impersonation until proven otherwise. Verify through a known channel and a call-back.",
+          },
+          {
+            id: "finger",
+            label: "The design puts a fingerprint reader on the server room. Which limit of biometrics should it allow for?",
+            type: "choice",
+            options: [
+              { id: "notsecret", label: "A fingerprint is not secret and cannot be changed, so add liveness detection and another factor" },
+              { id: "secret", label: "A fingerprint is secret and unique to its owner, so the reader can replace both the pass and the PIN" },
+              { id: "expires", label: "A fingerprint changes every few years, so every member of staff must enroll again on a fixed schedule" },
+              { id: "nolog", label: "A fingerprint reader keeps no record of entries, so a metal key is still needed as well" },
+            ],
+            accept: ["notsecret"],
+            why: "Fingerprints can be lifted and cannot be reissued. Liveness detection reduces spoofing, and a biometric is treated as one factor among others.",
+          },
+          {
+            id: "site",
+            label: "Dispatchers at many freight firms book loads on the same website. An attacker infects that site to reach them. Which vector is this?",
+            type: "choice",
+            options: [
+              { id: "phish", label: "Phishing" },
+              { id: "imp", label: "Impersonation" },
+              { id: "tail", label: "Tailgating" },
+              { id: "water", label: "Watering hole" },
+            ],
+            accept: ["water"],
+            why: "The attacker infects a site that the target group already visits and waits for them to come to it. Phishing would send the lure to them.",
+          },
+        ],
+      },
+    ],
+    solution: [
+      "Check each event against the register and the layout. Door B opening while door A is open means the vestibule no longer passes one person at a time. Pass 1140 was reported lost and still works. Pass 1107 appears at two distant doors within 21 seconds, so it has been cloned. The contractor's pass works after its work order has ended.",
+      "For the new depot, answer each risk at its cause: an audit log for the untraceable key, cryptographic cards for the copyable ID, an interlocked vestibule for the held door, and a PIN so that a stolen card is not enough.",
+      "Verify an unexpected caller through a channel you already hold, treat a fingerprint as one factor that cannot be reissued, and recognize an infected trade website as a watering hole.",
+    ],
+    lessonIds: ["les-2-3-human-physical-vectors"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-glossary-watering-hole", "nist-glossary-nfc"],
+    status: "authored",
+  },
+  {
+    id: "pbq-2-011",
+    examVersion: "SY0-801",
+    title: "A quarterly discovery sweep at Lakeside Outfitters",
+    format: "remediation",
+    objectiveIds: ["2.4"],
+    difficulty: "intermediate",
+    estimatedMinutes: 9,
+    scenario:
+      "Lakeside Outfitters runs a discovery sweep every quarter. This quarter's sweep produced three reports: the company card statement set against the approved software list, the office switch's connected devices set against the inventory, and the reports from the phone management tool and the staff directory.\n\n" +
+      "Name each finding, choose the lasting fix, and say what two of the findings put at risk.",
+    exhibits: [
+      {
+        title: "Card statement against the approved software list",
+        text:
+          "Payee                        Monthly  Paid by     On approved list\n" +
+          "Mapleleaf Mail               $240     IT          yes\n" +
+          "Pollbright (online surveys)  $59      Marketing   no\n" +
+          "Leadlark (sales contacts)    $310     Sales       no\n" +
+          "Northpost Courier            $1,150   Warehouse   not software",
+      },
+      {
+        title: "Office switch: connected devices against the inventory",
+        text:
+          "Port  Device seen                       MAC address        In inventory\n" +
+          "3     Reception PC                      00-00-5E-00-53-11  yes\n" +
+          "7     Label printer                     00-00-5E-00-53-2A  yes\n" +
+          "12    Wi-Fi access point \"HomeNet-5G\"   00-00-5E-00-53-9C  no\n" +
+          "15    Warehouse PC                      00-00-5E-00-53-31  yes",
+      },
+      {
+        title: "Phone management and directory reports",
+        text:
+          "Phone   Operating system   Built-in restrictions   Apps\n" +
+          "P-014   current            intact                  store only\n" +
+          "P-022   3 years old        intact                  store only\n" +
+          "P-031   current            removed                 store only\n" +
+          "P-040   current            intact                  1 from outside the store\n" +
+          "\n" +
+          "Account    Owner                    State     Note\n" +
+          "jwalsh     left 14 months ago       enabled   last sign-in 9 days ago\n" +
+          "svc-scan   retired scanner service  enabled   key never rotated",
+      },
+    ],
+    parts: [
+      {
+        id: "findings",
+        kind: "match",
+        prompt: "Name each finding. Every name is used at most once, and three are not used.",
+        points: 6,
+        hint: "Separate a service from a device, and a phone whose restrictions were removed from one that merely took an app from somewhere else.",
+        explanation:
+          "Services that departments use and pay for without IT's knowledge are shadow IT. A personal access point plugged into the office network is a rogue device. A phone three years behind has an outdated operating system, a phone with its built-in restrictions removed has been jailbroken or rooted, and an app from outside the official store was sideloaded. A leaver's account and an old service key that still work are stale credentials.",
+        reuse: false,
+        options: [
+          { id: "sideload", label: "Sideloading" },
+          { id: "zeroday", label: "Zero-day" },
+          { id: "stale", label: "Stale credentials" },
+          { id: "rogue", label: "Rogue device" },
+          { id: "race", label: "Race condition" },
+          { id: "outdated", label: "Outdated operating system" },
+          { id: "shadow", label: "Shadow IT" },
+          { id: "hardcoded", label: "Hardcoded secret" },
+          { id: "jailbreak", label: "Jailbreaking or rooting" },
+        ],
+        slots: [
+          { id: "services", label: "Pollbright and Leadlark on the card statement", accept: ["shadow"], why: "Online services used for work without IT's knowledge or approval are shadow IT. They are unapproved, not necessarily malicious." },
+          { id: "port12", label: "The device on switch port 12", accept: ["rogue"], why: "An access point that is not in the inventory is an unauthorized device on the network: a rogue device." },
+          { id: "p022", label: "Phone P-022", accept: ["outdated"], why: "Its restrictions and apps are in order. The weakness is an operating system three years out of date." },
+          { id: "p031", label: "Phone P-031", accept: ["jailbreak"], why: "Removing the operating system's built-in restrictions is jailbreaking or rooting." },
+          { id: "p040", label: "Phone P-040", accept: ["sideload"], why: "Installing an app from outside the official store is sideloading. The restrictions themselves are intact." },
+          { id: "accounts", label: "The accounts jwalsh and svc-scan", accept: ["stale"], why: "A former employee's account and a key that nobody rotates still work, and nobody notices when they are used." },
+        ],
+      },
+      {
+        id: "fixes",
+        kind: "form",
+        prompt: "Choose the lasting fix for each kind of finding.",
+        points: 4,
+        hint: "Removing this quarter's examples is not the fix. Ask what would stop the next one from appearing, or find it sooner.",
+        explanation:
+          "Unapproved services are handled with continued discovery, an easy approval path and a clear policy, because people sign up when the official route is slow. Unknown devices are kept out with network access control, port security and discovery scans. Accounts that outlive their purpose are prevented by a joiner-mover-leaver process, access reviews and automatic expiry. The phone findings are what mobile device management and app controls exist to address.",
+        fields: [
+          {
+            id: "services",
+            label: "The two services that Marketing and Sales pay for",
+            type: "choice",
+            options: [
+              { id: "cancel", label: "Cancel both today and stop departments from holding company cards" },
+              { id: "approve", label: "Add both to the approved list as they stand, since they are already in daily use" },
+              { id: "path", label: "Keep up discovery, offer an easy approval path and state the policy clearly" },
+              { id: "ignore", label: "Leave them alone, because neither department meant any harm by it" },
+            ],
+            accept: ["path"],
+            why: "The fix is discovery, for example from network and expense data, with an easy approval path and a clear policy.",
+          },
+          {
+            id: "device",
+            label: "The device on switch port 12",
+            type: "choice",
+            options: [
+              { id: "nac", label: "Network access control, port security and regular discovery scans" },
+              { id: "wifi", label: "A longer password on the office Wi-Fi and a new name for the network" },
+              { id: "av", label: "Antivirus software on every PC that sits near that switch port" },
+              { id: "lease", label: "Shorter address leases, so that unknown devices lose their place sooner" },
+            ],
+            accept: ["nac"],
+            why: "Unauthorized devices are kept off the network with network access control and port security, and found with discovery scans.",
+          },
+          {
+            id: "accounts",
+            label: "The two accounts in the directory report",
+            type: "choice",
+            options: [
+              { id: "length", label: "A longer minimum password length for every account in the directory" },
+              { id: "remind", label: "A yearly email that asks managers to report who has left their team" },
+              { id: "sso", label: "A second sign-in page for accounts that are more than a year old" },
+              { id: "jml", label: "A joiner-mover-leaver process, access reviews and automatic expiry" },
+            ],
+            accept: ["jml"],
+            why: "Stale credentials are fixed with joiner-mover-leaver processes, access reviews and automated expiry.",
+          },
+          {
+            id: "phones",
+            label: "The three phones with a finding",
+            type: "choice",
+            options: [
+              { id: "replace", label: "New handsets for the three users, with the same settings as before" },
+              { id: "mdm", label: "Rules enforced through device management and app controls" },
+              { id: "tell", label: "A note to the three users, and another look when the next sweep is run" },
+              { id: "radio", label: "Bluetooth and Wi-Fi switched off on every phone that the company owns" },
+            ],
+            accept: ["mdm"],
+            why: "Outdated systems, removed restrictions and sideloaded apps are addressed by mobile device management and app controls.",
+          },
+        ],
+      },
+      {
+        id: "risk",
+        kind: "select",
+        display: "list",
+        pick: 3,
+        prompt: "Customer data now sits in the two services that Marketing and Sales pay for. Choose the three risks that this brings.",
+        points: 3,
+        hint: "Think about what IT does for a service it knows about, at the start, every night and when someone leaves.",
+        explanation:
+          "Data in a service that IT has never seen has had no security review, is covered by no backup and is missed by offboarding, so a leaver keeps access. None of that requires the service to be malicious, and the cost and the idea of online services in general are not the problem.",
+        items: [
+          { id: "review", text: "Nobody has reviewed how the services protect the data", correct: true, why: "Data ends up in places with no security review." },
+          { id: "backup", text: "The data there is not covered by the company's backups", correct: true, why: "A service that IT does not know about is in no backup plan." },
+          { id: "malicious", text: "The services must be malicious, or they would have been approved", correct: false, why: "Unapproved does not mean malicious. The risk is that nobody has checked." },
+          { id: "cost", text: "The monthly cost is more than a department may spend", correct: false, why: "The statement shows no spending limit being broken, and cost is not the security risk." },
+          { id: "online", text: "Online services can never be used for work under any policy", correct: false, why: "The approved list already holds an online service. The route to approval is what was skipped." },
+          { id: "leaver", text: "When someone leaves, nobody removes their access to the services", correct: true, why: "Offboarding only covers the systems that IT knows about." },
+        ],
+      },
+    ],
+    solution: [
+      "Read each report against its list. Two paid services are not on the approved list (shadow IT), one device on the switch is not in the inventory (a rogue device), three phones each fail one check (an outdated operating system, removed restrictions, an app from outside the store), and two accounts still work with no owner (stale credentials).",
+      "Choose fixes that stop the next case: discovery with an easy approval path and clear policy, network access control with port security and scans, a joiner-mover-leaver process with reviews and expiry, and device management with app controls.",
+      "The unapproved services matter because the data in them has had no security review, has no backup and is missed when someone leaves.",
+    ],
+    lessonIds: ["les-2-6-ai-threats"],
+    sourceIds: ["comptia-secplus-v8-objectives"],
+    status: "authored",
+  },
 ];

@@ -1648,4 +1648,143 @@ export const PBQS_D4: Pbq[] = [
     sourceIds: ["comptia-secplus-v8-objectives", "rfc-6265"],
     status: "authored",
   },
+  {
+    id: "pbq-4-014",
+    examVersion: "SY0-801",
+    title: "Closing tickets after patch week at Harborview Dental",
+    format: "command",
+    objectiveIds: ["4.3"],
+    difficulty: "intermediate",
+    estimatedMinutes: 8,
+    scenario:
+      "Last month's credentialed scan at Harborview Dental found a missing patch on six groups of hosts, read from each host's list of installed software. The teams patched last week and marked all six tickets as done. The practice's rule is that a ticket closes on evidence, not on the note.\n\n" +
+      "You ran the scan again last night. Where the scanner holds credentials for a host it signs in. Where it does not, it can read only open ports and service banners.",
+    exhibits: [
+      {
+        title: "What the teams wrote when they marked the tickets done",
+        text:
+          "T-401  mail01          Patch installed Tuesday.\n" +
+          "T-402  web01 to web04  Patch pushed to the web server group.\n" +
+          "T-403  files02         Patched Wednesday. Rebuilt Friday after a disk fault.\n" +
+          "T-404  xray-pc         Patched by the imaging supplier.\n" +
+          "T-405  laptop-17       User says the update ran.\n" +
+          "T-406  print01         Patch installed Monday.",
+      },
+      {
+        title: "Last night's scan, by ticket",
+        text:
+          "T-401  mail01          signed in     patch present\n" +
+          "T-402  web01 to web04  signed in     patch present on three, missing on web03\n" +
+          "T-403  files02         signed in     patch missing; system image dated March\n" +
+          "T-404  xray-pc         no sign-in    ports and banners read; nothing reported\n" +
+          "T-405  laptop-17       not reached   host was offline\n" +
+          "T-406  print01         signed in     patch present",
+      },
+    ],
+    parts: [
+      {
+        id: "tickets",
+        kind: "match",
+        prompt: "Decide what happens to each ticket. A decision may be used more than once.",
+        points: 6,
+        hint: "A ticket closes only when the scan could see the patch and found it on every host. Ask of each line whether the scanner was able to look, and what it saw.",
+        explanation:
+          "Two tickets have the evidence: the scanner signed in and found the patch. Two are not fixed: the patch reached three of four web servers, and the file server was rebuilt from an image older than the patch. Two could not be checked: without a sign-in the scanner cannot read the installed software, so 'nothing reported' proves nothing, and a host that was offline was not scanned at all. Those two are scanned again before anyone decides.",
+        reuse: true,
+        options: [
+          { id: "reopen", label: "Not fixed: reopen the ticket" },
+          { id: "again", label: "Not verified: scan again before deciding" },
+          { id: "close", label: "Verified: close the ticket" },
+        ],
+        slots: [
+          { id: "t401", label: "T-401, mail01", accept: ["close"], why: "A credentialed rescan shows the patch in place. That is the standard evidence for closing." },
+          { id: "t402", label: "T-402, web01 to web04", accept: ["reopen"], why: "The patch reached most of the servers but not all. The finding is still real on web03." },
+          { id: "t403", label: "T-403, files02", accept: ["reopen"], why: "The server was rebuilt from an image that predates the patch, so the fix was rolled back." },
+          { id: "t404", label: "T-404, xray-pc", accept: ["again"], why: "Without signing in, the scanner sees only ports and banners and cannot read the patch list. Nothing reported is not evidence of a fix." },
+          { id: "t405", label: "T-405, laptop-17", accept: ["again"], why: "The host was offline, so nothing was checked. A user's word is a claim, not evidence." },
+          { id: "t406", label: "T-406, print01", accept: ["close"], why: "The scanner signed in and found the patch." },
+        ],
+      },
+      {
+        id: "checks",
+        kind: "match",
+        prompt: "Three other checks are planned for next month. Name the kind of verification each one is.",
+        points: 3,
+        hint: "One repeats a scan, one repeats an attack, and one reviews records to see whether the process was followed.",
+        explanation:
+          "Running the same scan again and confirming that the finding is gone is a rescan. When testers repeat the attack from a penetration test and confirm that it now fails, that is a retest. Reviewing records and samples to confirm that patches met their deadlines and that exceptions are approved and still valid is an audit.",
+        reuse: false,
+        options: [
+          { id: "retest", label: "Retest" },
+          { id: "tabletop", label: "Tabletop exercise" },
+          { id: "audit", label: "Audit" },
+          { id: "impact", label: "Impact analysis" },
+          { id: "rescan", label: "Rescan" },
+        ],
+        slots: [
+          { id: "c1", label: "The scanner runs last month's checks again on the hosts that were patched", accept: ["rescan"], why: "Running the same scan again and confirming the finding is gone is a rescan." },
+          { id: "c2", label: "The testers who broke into the booking site repeat their attack and confirm that it fails", accept: ["retest"], why: "For penetration test findings, the testers repeat the attack and confirm it now fails: a retest." },
+          { id: "c3", label: "A reviewer samples closed tickets against the patching deadlines and checks that each exception is approved and in date", accept: ["audit"], why: "Reviewing records and samples to confirm that the process is being followed is an audit." },
+        ],
+      },
+      {
+        id: "report",
+        kind: "form",
+        prompt: "Answer three questions about what happens after the tickets are sorted.",
+        points: 3,
+        hint: "A fix has to stay in place, and each audience needs the information it can act on.",
+        explanation:
+          "A verified patch is then monitored, so that it is not later removed or rolled back. System owners get their own open findings with the priority and the due date. Management gets trends: how many critical findings are open, how long fixes take, what is overdue and which risks have been accepted.",
+        fields: [
+          {
+            id: "after",
+            label: "Once a patch has been verified, what does the guidance ask for next?",
+            type: "choice",
+            options: [
+              { id: "nothing", label: "Nothing more: a verified patch cannot come off again" },
+              { id: "monitor", label: "Monitoring, so that it is not later removed or rolled back" },
+              { id: "reinstall", label: "Installing it a second time, to be sure that it took effect" },
+              { id: "exception", label: "An exception on file, in case the patch is ever removed" },
+            ],
+            accept: ["monitor"],
+            why: "A patch is verified as installed and effective, and then monitored so that it is not later removed or rolled back.",
+          },
+          {
+            id: "owners",
+            label: "Who should receive each open finding with its priority and due date?",
+            type: "choice",
+            options: [
+              { id: "public", label: "Outside researchers, through the disclosure policy" },
+              { id: "board", label: "The practice's partners, as a full list every week" },
+              { id: "owner", label: "The owner of the system that the finding is on" },
+              { id: "vendor", label: "The scanner's vendor, so that its checks improve" },
+            ],
+            accept: ["owner"],
+            why: "System owners receive their open findings, the priority and the due date, because they are the people who can act.",
+          },
+          {
+            id: "managers",
+            label: "What should the monthly report to the practice's managers show?",
+            type: "choice",
+            options: [
+              { id: "trends", label: "Trends: critical findings open, time to fix, overdue work, risks accepted" },
+              { id: "all", label: "Every finding on every host, together with the scanner's full technical output" },
+              { id: "names", label: "The names of the staff whose tickets were reopened during the month" },
+              { id: "score", label: "One number: the highest severity score found anywhere in the month" },
+            ],
+            accept: ["trends"],
+            why: "Management needs trends rather than lists: how many critical findings are open, how long fixes take, what is overdue and which risks have been accepted.",
+          },
+        ],
+      },
+    ],
+    solution: [
+      "Read last night's scan, not the notes. Close T-401 and T-406, where the scanner signed in and found the patch. Reopen T-402, because web03 was missed, and T-403, because the rebuild from a March image removed the patch.",
+      "T-404 and T-405 are not verified. Without a sign-in the scanner cannot read the installed software, and an offline host was not scanned. Scan both again, with credentials, before deciding.",
+      "Next month's checks are a rescan, a retest and an audit. Verified patches are monitored, owners get their own findings with dates, and managers get trends.",
+    ],
+    lessonIds: ["les-4-3-vuln-prioritization", "les-4-2-assets-identification"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-40r4"],
+    status: "authored",
+  },
 ];

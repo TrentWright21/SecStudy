@@ -1041,4 +1041,401 @@ export const PBQS_D5: Pbq[] = [
     sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-50r1", "nist-tn-2276"],
     status: "authored",
   },
+  {
+    id: "pbq-5-008",
+    examVersion: "SY0-801",
+    title: "Repairing a draft disposal policy at Willowcreek Analytics",
+    format: "remediation",
+    objectiveIds: ["5.1"],
+    difficulty: "intermediate",
+    estimatedMinutes: 9,
+    scenario:
+      "Willowcreek Analytics has no written rule for destroying old data and equipment. The IT lead has drafted a data disposal policy and has downloaded four documents from outside to build the technical rules on. You are asked to review the work before it goes for approval.\n\n" +
+      "Flag what must change in the draft, decide how each outside document should be used, and answer three questions about the company's procedures and plans.",
+    parts: [
+      {
+        id: "draft",
+        kind: "select",
+        display: "lines",
+        prompt: "A policy states what is required and why. Select every line of the draft that belongs in a different document.",
+        points: 4,
+        hint: "Listen to the wording: 'must' for a requirement, 'should consider' for advice, numbered steps for a how-to and an exact figure for a measurable rule. Then ask whether each rule is about destroying data at all.",
+        explanation:
+          "Four rules are in the wrong document. How long invoices are kept belongs to the data classification and retention policy: retention sets how long records are kept, and disposal sets how they are destroyed when that time is up. 'Should consider' is the wording of a guideline, numbered steps are a procedure, and an exact fragment size is the kind of specific, measurable requirement that belongs in a standard. The purpose, the scope, the two plain 'must' rules about destruction and the consequence of breaking the policy are what this policy should hold.",
+        items: [
+          { id: "d01", text: "Purpose   Data is destroyed safely when it reaches the end of its life.", correct: false, why: "A policy says what is required and why. This is the why." },
+          { id: "d02", text: "Scope     All staff and contractors; all media and paper that hold our data.", correct: false, why: "A policy states whom and what it covers." },
+          { id: "d03", text: "Rule 1    Media must be destroyed by a method matched to its classification.", correct: false, why: "A requirement, in plain words, that says what and leaves the how to other documents." },
+          { id: "d04", text: "Rule 2    Customer invoices must be kept for seven years.", correct: true, why: "How long a record is kept is retention, which has its own policy. Disposal covers how data is destroyed when that time is up." },
+          { id: "d05", text: "Rule 3    A record must be kept of every disposal.", correct: false, why: "A plain requirement about disposal. It belongs in this policy." },
+          { id: "d06", text: "Rule 4    Staff should consider shredding old notes when time allows.", correct: true, why: "'Should consider' is a recommendation. It belongs in a guideline, or it must become a requirement." },
+          { id: "d07", text: "Rule 5    1. Open the wipe tool. 2. Pick the drive. 3. Press Start. 4. Save log.", correct: true, why: "Numbered steps for one task are a procedure. A policy does not say how." },
+          { id: "d08", text: "Rule 6    Breaking this policy may lead to disciplinary action.", correct: false, why: "The consequence of not complying is part of a policy." },
+          { id: "d09", text: "Rule 7    Shredded drive fragments must be no larger than 2 mm.", correct: true, why: "A specific, measurable requirement belongs in a standard, which gives the detail that satisfies the policy." },
+        ],
+      },
+      {
+        id: "outside",
+        kind: "match",
+        prompt: "The IT lead downloaded four documents to build the technical rules on. Match each one to the right way to use it. Each use fits one document at most.",
+        points: 4,
+        hint: "Ask what each document is: a specification with a status, an urgent warning, a template design or a starting set of controls.",
+        explanation:
+          "Not every RFC is a standard, so its status is checked first. An advisory is a timely warning with a recommended action. A reference architecture is a template to adapt, and nothing is configured directly from it. A control baseline is a predefined set of controls, used as a starting point and then tailored. No outside document becomes the company's policy unchanged, and none is applied to production in one step.",
+        reuse: false,
+        options: [
+          { id: "adapt", label: "Adapt its design to the company, and configure nothing straight from it" },
+          { id: "policy", label: "Issue it unchanged as the company's information security policy" },
+          { id: "apply", label: "Apply all of it to the production servers in one step" },
+          { id: "tailor", label: "Tailor its set of controls, as the starting point for the company's own minimum" },
+          { id: "act", label: "Carry out its recommended action without delay" },
+          { id: "file", label: "File it, because outside documents never apply inside the company" },
+          { id: "status", label: "Check its status before treating it as a standard" },
+        ],
+        slots: [
+          { id: "rfc", label: "An RFC that describes a file transfer protocol", accept: ["status"], why: "Not every RFC is a standard. Each has a status, such as Internet Standard, Informational or Experimental." },
+          { id: "advisory", label: "A national agency's advisory, issued yesterday, about a flaw in the disk-wiping tool", accept: ["act"], why: "An advisory is a timely notice about a specific threat or vulnerability, with recommended action." },
+          { id: "refarch", label: "A reference architecture for a small company's network", accept: ["adapt"], why: "A reference architecture is a template design. You adapt it to your environment and configure nothing directly from it." },
+          { id: "baseline", label: "A control baseline for systems that hold moderately sensitive data", accept: ["tailor"], why: "A control baseline is a predefined set of controls, used as a starting point and then tailored." },
+        ],
+      },
+      {
+        id: "plans",
+        kind: "form",
+        prompt: "Answer three questions about the company's procedures and plans.",
+        points: 3,
+        hint: "One document makes a routine task the same every time, one walks an engineer through a particular system, and two plans divide the business from its IT.",
+        explanation:
+          "A standard operating procedure is the approved, repeatable way to carry out a routine task, so the result does not depend on who is on shift. A runbook is a detailed, system-specific set of steps, written to be followed under pressure. The disaster recovery plan restores the information systems, and in doing so it supports the business continuity plan, which keeps the essential business processes going.",
+        fields: [
+          {
+            id: "handover",
+            label: "Old drives are handed to the disposal contractor every month, and each technician does it differently. Which document makes the handover the same whoever is on shift?",
+            type: "choice",
+            options: [
+              { id: "guideline", label: "A guideline for technicians" },
+              { id: "advisory", label: "An advisory from the contractor" },
+              { id: "sop", label: "A standard operating procedure" },
+              { id: "refarch", label: "A reference architecture" },
+            ],
+            accept: ["sop"],
+            why: "An SOP is the approved, repeatable way to do a routine task. It makes the result independent of who is on shift.",
+          },
+          {
+            id: "night",
+            label: "The archive server's disks fail at 02:00. Which document gives the on-call engineer the detailed steps for restoring that one system?",
+            type: "choice",
+            options: [
+              { id: "runbook", label: "The archive server's runbook" },
+              { id: "bcp", label: "The business continuity plan" },
+              { id: "aup", label: "The acceptable use policy" },
+              { id: "disposal", label: "The data disposal policy" },
+            ],
+            accept: ["runbook"],
+            why: "A runbook is a detailed, usually system-specific set of steps for an operational task or a known fault, written to be followed under pressure.",
+          },
+          {
+            id: "relation",
+            label: "How does the disaster recovery plan relate to the business continuity plan?",
+            type: "choice",
+            options: [
+              { id: "replace", label: "It replaces the continuity plan as soon as the systems are running again" },
+              { id: "same", label: "It is the same document under the name that the IT department prefers" },
+              { id: "people", label: "It covers people and premises, and the continuity plan covers the IT" },
+              { id: "support", label: "It restores the systems that the continuity plan's processes depend on" },
+            ],
+            accept: ["support"],
+            why: "The DRP is focused on information systems. It supports the BCP by recovering the systems that the business processes depend on.",
+          },
+        ],
+      },
+    ],
+    solution: [
+      "Read the draft for wording and for subject. The rule about keeping invoices belongs to the retention policy, advice ('should consider') goes to a guideline, numbered steps go to a procedure and an exact fragment size goes to a standard.",
+      "Use each outside document for what it is: check the RFC's status, act on the advisory, adapt the reference architecture and tailor the control baseline.",
+      "A standard operating procedure makes the monthly handover consistent, the server's runbook guides the engineer at night, and the disaster recovery plan supports the business continuity plan by restoring the systems it depends on.",
+    ],
+    lessonIds: ["les-5-1-governance"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-12r1", "nist-glossary-baseline", "rfc-1796", "nist-sp800-34r1"],
+    status: "authored",
+  },
+  {
+    id: "pbq-5-009",
+    examVersion: "SY0-801",
+    title: "Choosing a bill payment supplier at Riverbend Water",
+    format: "risk",
+    objectiveIds: ["5.3"],
+    difficulty: "intermediate",
+    estimatedMinutes: 9,
+    scenario:
+      "Riverbend Water is buying an online bill payment service. Three suppliers answered the request for proposal (RFP), which set six security requirements. The supplier that is chosen will hold customers' names, addresses and payment histories, and customers cannot pay online without it. Today is 14 January 2027.\n\n" +
+      "The security lead has written due diligence notes on each supplier. Flag where the suppliers fall short of the RFP, make four decisions about the selection, and fill in the registry entry for the supplier that is chosen.",
+    exhibits: [
+      {
+        title: "Security requirements in the RFP",
+        text:
+          "R1  Customer data is stored and backed up in-country only\n" +
+          "R2  A SOC 2 Type 2 report on the service on offer, ending in the last 12 months\n" +
+          "R3  Riverbend is told of a breach within 24 hours\n" +
+          "R4  All data can be exported in a standard format when the contract ends\n" +
+          "R5  Sub-suppliers that handle Riverbend's data are named\n" +
+          "R6  Riverbend may audit the supplier's controls and records",
+      },
+      {
+        title: "Vendor tiering rules (extract)",
+        text:
+          "Critical   holds confidential data, or the business stops without it\n" +
+          "           full assessment every 12 months; service levels measured monthly\n" +
+          "Important  internal data only; work continues for a week without it\n" +
+          "           lighter review every 24 months; attestation checked\n" +
+          "Low        no company data and no system access: recorded only",
+      },
+    ],
+    parts: [
+      {
+        id: "notes",
+        kind: "select",
+        display: "lines",
+        prompt: "Select every line of the due diligence notes that fails a requirement in the RFP.",
+        points: 5,
+        hint: "Take the requirements one at a time. For the attestation, check who wrote it and the period it covers against today's date.",
+        explanation:
+          "Five lines fall short. Brackley copies backups overseas, and its report covers a period that ended more than two years ago. Corvale will not name its sub-suppliers, offers its own statement in place of an independent report, and gives notice of a breach in 72 hours, not 24. Ashgrove's three lines meet all six requirements.",
+        items: [
+          { id: "n1", text: "Ashgrove  data and backups held in-country; hosting firm named", correct: false, why: "In-country storage and backups meet R1, and the sub-supplier is named, which meets R5." },
+          { id: "n2", text: "Ashgrove  SOC 2 Type 2, 12 months to 30 Sep 2026, scope: payment service", correct: false, why: "An independent report on the offered service, for a period that ended less than four months ago, meets R2." },
+          { id: "n3", text: "Ashgrove  breach notice in 24 hours; CSV export; audit clause accepted", correct: false, why: "This meets R3, R4 and R6." },
+          { id: "n4", text: "Brackley  data in-country; backups copied to an overseas region", correct: true, why: "R1 covers backups as well as live data. Data held abroad falls under another country's laws." },
+          { id: "n5", text: "Brackley  SOC 2 Type 2, 12 months to 30 Jun 2024, scope: payment service", correct: true, why: "The period ended more than two years ago. An attestation covers a stated period, and R2 asks for one ending in the last 12 months." },
+          { id: "n6", text: "Brackley  breach notice in 24 hours; CSV export; audit clause accepted", correct: false, why: "This line meets R3, R4 and R6." },
+          { id: "n7", text: "Corvale   data and backups in-country; sub-suppliers \"confidential\"", correct: true, why: "R5 requires the sub-suppliers to be named. A weakness further up the chain can still expose Riverbend's data." },
+          { id: "n8", text: "Corvale   no auditor's report; its own written security statement instead", correct: true, why: "A supplier's own statement is not independent evidence. R2 asks for an auditor's report." },
+          { id: "n9", text: "Corvale   breach notice in 72 hours; CSV export; audit clause accepted", correct: true, why: "72 hours misses the 24 hours that R3 requires. The export and the audit clause are in order." },
+        ],
+      },
+      {
+        id: "selection",
+        kind: "form",
+        prompt: "Make four decisions about the selection.",
+        points: 4,
+        hint: "An RFP weighs more than price, a personal stake is declared, requirements follow the data, and one thing can never be handed to a supplier.",
+        explanation:
+          "A conflict of interest is declared, and the person steps back from the decision. An RFP is evaluated on several factors, such as technical capability, experience and price, not on price alone. Requirements are placed in the agreement and passed on to the supplier's own suppliers. Whoever does the work, responsibility for the data stays with the organization that outsourced it.",
+        fields: [
+          {
+            id: "shares",
+            label: "A member of the scoring panel owns shares in one of the three suppliers. What should happen?",
+            type: "choice",
+            options: [
+              { id: "promise", label: "Nothing, provided she promises to score every supplier fairly" },
+              { id: "declare", label: "She declares the interest and takes no part in the scoring" },
+              { id: "remove", label: "The supplier is removed from the bidding without discussion" },
+              { id: "halve", label: "Her scores for that supplier are halved before they are added" },
+            ],
+            accept: ["declare"],
+            why: "A conflict of interest is declared, and the person steps back from the decision.",
+          },
+          {
+            id: "price",
+            label: "One supplier's price is far below the others. How does an RFP treat price?",
+            type: "choice",
+            options: [
+              { id: "lowest", label: "The lowest price wins, because price is what an RFP compares" },
+              { id: "ignored", label: "Price is ignored, because an RFP may only weigh security" },
+              { id: "factor", label: "Price is one factor, beside capability and experience" },
+              { id: "later", label: "Price is settled later, in a request for information" },
+            ],
+            accept: ["factor"],
+            why: "An RFP is evaluated on several factors, such as technical capability, experience and price, not on price alone.",
+          },
+          {
+            id: "chain",
+            label: "The chosen supplier will run the service on another firm's servers. What should Riverbend's contract say about that?",
+            type: "choice",
+            options: [
+              { id: "nothing", label: "Nothing, because the hosting firm is the supplier's own business" },
+              { id: "ban", label: "That the supplier may never rely on any other company at all" },
+              { id: "direct", label: "That the hosting firm reports to Riverbend instead of the supplier" },
+              { id: "flow", label: "That the supplier passes Riverbend's requirements on to that firm" },
+            ],
+            accept: ["flow"],
+            why: "Requirements are placed in agreements and passed up the chain to sub-tier contractors, because a weakness there can still expose the data.",
+          },
+          {
+            id: "answer",
+            label: "Once the service is running, who answers for the protection of customers' data?",
+            type: "choice",
+            options: [
+              { id: "riverbend", label: "Riverbend, because responsibility is not outsourced with the work" },
+              { id: "supplier", label: "The supplier alone, because the data is now held on its own systems" },
+              { id: "auditor", label: "The auditor who signed the supplier's most recent SOC 2 report" },
+              { id: "nobody", label: "Nobody, as long as the contract has a clause about liability" },
+            ],
+            accept: ["riverbend"],
+            why: "You can outsource the work, but not the responsibility. It stays with the organization that outsourced it.",
+          },
+        ],
+      },
+      {
+        id: "registry",
+        kind: "form",
+        prompt: "Fill in three fields of the registry entry for the supplier that is chosen. Use the tiering rules.",
+        points: 3,
+        hint: "Read the scenario for what the service holds and what stops without it, then read the tier's own line for the interval. The owner is someone who can be held to account inside Riverbend.",
+        explanation:
+          "The service holds confidential customer data, and customers cannot pay online without it, so the supplier is critical on either test. The rules give a critical supplier a full assessment every 12 months. The registry records who inside the organization owns the relationship, and a supplier with no internal owner is not being managed.",
+        fields: [
+          {
+            id: "tier",
+            label: "Criticality tier",
+            type: "choice",
+            options: [
+              { id: "low", label: "Low" },
+              { id: "important", label: "Important" },
+              { id: "critical", label: "Critical" },
+            ],
+            accept: ["critical"],
+            why: "It holds confidential data, and online payment stops without it. Either one makes it critical under the rules.",
+          },
+          { id: "months", label: "Next full assessment due in", type: "number", answer: 12, tolerance: 0, unit: "months", why: "The tiering rules give a critical supplier a full assessment every 12 months." },
+          {
+            id: "owner",
+            label: "Owner of the relationship",
+            type: "choice",
+            options: [
+              { id: "account", label: "The supplier's account manager, by name" },
+              { id: "named", label: "Riverbend's head of billing, by name" },
+              { id: "panel", label: "The scoring panel, as a group" },
+              { id: "none", label: "Nobody, until a problem arises" },
+            ],
+            accept: ["named"],
+            why: "The registry records who inside the organization owns the relationship. One named person can be held to account.",
+          },
+        ],
+      },
+    ],
+    solution: [
+      "Check each note against the six requirements. Brackley fails on overseas backups and on a report that is out of date. Corvale fails on unnamed sub-suppliers, on having no independent report and on a 72-hour breach notice. Ashgrove's notes meet every requirement.",
+      "In the selection, the panel member with shares declares it and stands aside, price is weighed beside capability and experience, the contract passes Riverbend's requirements on to the hosting firm, and Riverbend stays responsible for its customers' data.",
+      "In the registry, the supplier is critical, because it holds confidential data and online payment depends on it. That means a full assessment every 12 months and a named owner inside Riverbend.",
+    ],
+    lessonIds: ["les-5-3-third-party"],
+    sourceIds: ["comptia-secplus-v8-objectives", "gsa-rfp-rfi-rfq", "nist-csf-2", "csa-what-is-soc2", "nist-sp800-161r1"],
+    status: "authored",
+  },
+  {
+    id: "pbq-5-010",
+    examVersion: "SY0-801",
+    title: "Repairing a draft awareness program at Pinecrest Timber",
+    format: "remediation",
+    objectiveIds: ["5.6"],
+    difficulty: "intermediate",
+    estimatedMinutes: 8,
+    scenario:
+      "Pinecrest Timber has 220 staff at its mill and offices and, until now, no security awareness program. The HR manager has drafted one for next year and asks you to check it before it goes to the directors.\n\n" +
+      "Flag the lines of the draft that need to change, sort five measures by what kind of measure each one is, and settle three questions that the draft leaves open.",
+    parts: [
+      {
+        id: "draft",
+        kind: "select",
+        display: "lines",
+        prompt: "Select every line of the draft program that needs to change.",
+        points: 4,
+        hint: "Ask of each line who is left untrained and for how long, whether people would still remember, and whether anything about a person is shown to people who have no need to see it.",
+        explanation:
+          "Four lines need to change. Joiners are trained before, or as soon as, they receive access, not whenever the next session falls. One session a year with nothing in between is easy to forget: ongoing training means regular refreshers and reminders. Training is for everyone, and directors are the people whose requests attackers imitate. A risk score is data about an individual that exists to direct support, so it is not published. The other lines are sound: simulations with their difficulty recorded, targeted modules for an exposed role and for hybrid staff, and a portal where people help themselves.",
+        items: [
+          { id: "p1", text: "Phishing   One simulated email each quarter, with its difficulty recorded", correct: false, why: "Simulations are part of ongoing training, and a click rate means little without the email's difficulty." },
+          { id: "p2", text: "Joiners    Trained at the next yearly session, whenever they start", correct: true, why: "Initial training is given before, or as soon as, a person receives access. This could leave a joiner untrained for most of a year." },
+          { id: "p3", text: "All staff  One 90-minute classroom session a year; nothing in between", correct: true, why: "A single yearly course on its own is easy to forget. Ongoing training adds regular refreshers and reminders." },
+          { id: "p4", text: "Admins     An extra module on attacks against privileged accounts", correct: false, why: "Targeted training for a group whose role exposes it to a particular attack." },
+          { id: "p5", text: "Portal     Guides and the report-a-message form on the intranet for all", correct: false, why: "A self-service portal is where people find guidance and tools for themselves when they need them." },
+          { id: "p6", text: "Directors  Excused from the sessions and from the simulated emails", correct: true, why: "Initial and ongoing training are for everyone. An executive's urgent payment request is exactly what attackers imitate." },
+          { id: "p7", text: "Scores     Each person's risk score listed on the intranet for all to see", correct: true, why: "A behaviour risk score is data about an individual. It needs privacy safeguards and guides support, not punishment." },
+          { id: "p8", text: "Hybrid     A module on home Wi-Fi, the VPN and locking the device", correct: false, why: "Remote and hybrid work is one of the common training topics, and these are its points." },
+        ],
+      },
+      {
+        id: "measures",
+        kind: "match",
+        prompt: "The directors ask how success could be measured. Sort five measures by the kind of measure each one is. A kind may be used more than once.",
+        points: 5,
+        hint: "Ask what was counted: people who sat through something, what people did when they were tested, what people say, or what people do in their ordinary work.",
+        explanation:
+          "NIST's guidance separates kinds of measure. Attendance and completion are counts of activity. Reporting a simulated email is a response to a test. A survey captures attitudes. Locked screens seen on a walk-round and a fall in incidents caused by staff are behaviour in the workplace, which is what the program exists to change.",
+        reuse: true,
+        options: [
+          { id: "test", label: "A response to a test" },
+          { id: "behaviour", label: "Behaviour at work" },
+          { id: "activity", label: "A count of activity" },
+          { id: "attitude", label: "An attitude" },
+        ],
+        slots: [
+          { id: "m1", label: "96% of staff attended the yearly session", accept: ["activity"], why: "Attendance and completion rates count activity. They are easy to collect." },
+          { id: "m2", label: "41% of the people who received the simulated email reported it", accept: ["test"], why: "The reporting rate is a response to a simulated attack." },
+          { id: "m3", label: "In a survey, 7 in 10 staff say that it is safe to report their own mistake", accept: ["attitude"], why: "A survey measures attitudes: whether staff support the security culture." },
+          { id: "m4", label: "On a walk-round, 9 in 10 unattended screens were locked, up from 6 in 10", accept: ["behaviour"], why: "This is a change of behaviour in the workplace, seen in ordinary work and not in a test." },
+          { id: "m5", label: "Incidents traced to something a member of staff did fell from 9 to 4", accept: ["behaviour"], why: "The number of real incidents caused by staff is a measure of behaviour." },
+        ],
+      },
+      {
+        id: "open",
+        kind: "form",
+        prompt: "Settle three questions that the draft leaves open.",
+        points: 3,
+        hint: "New threats do not wait for the yearly course, one thing matters most on a joiner's first day, and an unknown device is not for plugging in.",
+        explanation:
+          "Emerging topics are best delivered as short updates, without waiting for the yearly course. Initial training covers acceptable use and data handling, and above all how to report something suspicious. A found USB device can carry malware or pose as a keyboard, so it is handed to IT and never plugged in.",
+        fields: [
+          {
+            id: "new",
+            label: "In May, staff begin to receive video calls in which a convincing fake of the managing director asks for gift cards. The yearly session is eight months away. What should the program do?",
+            type: "choice",
+            options: [
+              { id: "wait", label: "Add the scam to next year's session and say nothing until then" },
+              { id: "portal", label: "Put a page on the intranet and leave staff to come across it" },
+              { id: "update", label: "Send every member of staff a short update about it straight away" },
+              { id: "repeat", label: "Run the whole yearly session again for all 220 staff within the month" },
+            ],
+            accept: ["update"],
+            why: "Emerging topics, such as AI-generated voices and video in scam calls, are best delivered as short updates.",
+          },
+          {
+            id: "first",
+            label: "Whatever else the joiners' training covers, what must it teach above all?",
+            type: "choice",
+            options: [
+              { id: "report", label: "How to report something suspicious" },
+              { id: "history", label: "The history of attacks on the timber trade" },
+              { id: "rules", label: "The rule set of the mill's firewall" },
+              { id: "register", label: "The directors' register of risks" },
+            ],
+            accept: ["report"],
+            why: "Initial training covers the acceptable use policy and data handling, and above all how to report something suspicious.",
+          },
+          {
+            id: "usb",
+            label: "A USB stick labelled 'Bonuses' is found in the mill car park. What should the training tell staff to do with it?",
+            type: "choice",
+            options: [
+              { id: "look", label: "Open it on a work PC to find out whose it is" },
+              { id: "home", label: "Check it on a home computer before bringing it in" },
+              { id: "bin", label: "Leave it on the reception desk for its owner" },
+              { id: "it", label: "Hand it to IT without plugging it in anywhere" },
+            ],
+            accept: ["it"],
+            why: "A USB device can carry malware or pose as a keyboard and type commands. Found devices are not plugged in: they go to IT.",
+          },
+        ],
+      },
+    ],
+    solution: [
+      "Read the draft for who is left out and what is exposed. Joiners must be trained when they start, the yearly session needs refreshers and reminders between sessions, directors are trained like everyone else, and personal risk scores are not published.",
+      "Sort the measures: attendance is a count of activity, the reporting rate is a response to a test, the survey is an attitude, and the locked screens and the fall in incidents are behaviour at work.",
+      "Send a short update when a new scam appears, make sure joiners learn how to report something suspicious, and have found USB devices handed to IT unopened.",
+    ],
+    lessonIds: ["les-5-6-awareness"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-50r1", "nist-tn-2276", "ncsc-using-peripherals-securely"],
+    status: "authored",
+  },
 ];

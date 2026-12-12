@@ -38,7 +38,7 @@ Required sections: overview, foundation (for beginners), technical sections (opt
 
 - A form opens with exactly three PBQs. Each must exist, be on no study-day set and on no other form, and the three must come from three different domains (the domain of a PBQ's first objective). The validator enforces all of this and warns if their estimated minutes pass a third of the exam time; keep them near 25 minutes in all.
 - Before placing a PBQ on a form, print that form's questions on the PBQ's objectives and read them against the PBQ. Reject the placement if a question states or asks the same fact as a PBQ part (either one would give the other away), or uses the same scenario. Prefer three different formats on a form.
-- A PBQ placed on a form leaves the PBQ page, the objectives page and the Day 56 picker until that exam has been sat. Check what that removes: if it was the only PBQ for an objective, that objective has nothing to practise until then, and a practice PBQ should be written to replace it.
+- A PBQ placed on a form leaves the PBQ page, the objectives page and the Day 56 picker until that exam has been sat. Check what that removes: every objective must keep at least one PBQ that is on no form (a unit test in `tests/unit/pbq-content.test.ts` fails otherwise), so if the PBQ was the only one for an objective, write a practice PBQ for that objective first. Give the practice PBQ a different scenario and a different kind of task from the exam PBQ, and do not ask the exam PBQ's questions again in other words: read the exam PBQ's parts before writing.
 - Do not move a PBQ between forms, or off a form, once learners may have sat it: their saved sittings name the PBQ by id.
 
 ## Performance-based questions (`content/pbqs/pbq-dD.ts`)

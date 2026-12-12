@@ -35,7 +35,7 @@ Phases follow the project spec. A phase is complete only when its features work 
 ## Phase 5: Practice and labs
 
 - Question bank ≥ 500 original practice questions plus a reserved pool for 5 mock exams (≥ 450 more, so mocks never reuse practice items). Diagnostic of 50.
-- 30+ labs and 40+ PBQs, guided and exam modes, partial credit, auto-grading. (Done: 42 PBQs; 41 labs, built by grading the lesson simulations rather than writing new scenarios. See PROJECT_STATUS.md.)
+- 30+ labs and 40+ PBQs, guided and exam modes, partial credit, auto-grading. (Done: 51 PBQs; 41 labs, built by grading the lesson simulations rather than writing new scenarios. See PROJECT_STATUS.md.)
 - 300-400+ flashcards; custom cards; cards from missed questions.
 - Quiz builder (domain, weak topic, difficulty, missed, unseen, bookmarked, timed).
 - Mock exams: realistic (90 min, uninterrupted) and split modes; flagging, navigation, confirmation, results with remediation plan.
