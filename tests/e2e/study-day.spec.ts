@@ -309,3 +309,32 @@ test("Day 39 access control lab: role permissions drive the access tests, cover 
   await expect(page.getByText("7 of 7 found.", { exact: true })).toBeVisible();
   await expect(page.getByText("Routine expiration", { exact: true })).toBeVisible();
 });
+
+test("Day 40 automation lab: guardrails decide what a normal and a truncated run may change, and the release workflow has eight insecure steps", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-4-6-automation");
+  const normal = page.getByTestId("auto-normal");
+  const truncated = page.getByTestId("auto-truncated");
+  // No guardrails: the flawed rule disables the non-person accounts every night, and a bad file locks out the company.
+  await expect(normal).toHaveText("Normal night: 1 leaver disabled, 2 other accounts disabled, 1 new starter created, 0 changes waiting for approval.");
+  await expect(truncated).toHaveText("Truncated export: 10 accounts disabled, 0 changes waiting for approval.");
+  // A change limit alone trips on an ordinary night.
+  await page.getByRole("checkbox", { name: /Change limit/ }).check();
+  await expect(normal).toHaveText("Normal night: run halted, nothing changed.");
+  await expect(truncated).toHaveText("Truncated export: run halted, nothing changed.");
+  // Protected accounts plus the limit: routine work runs, the abnormal run stops.
+  await page.getByRole("checkbox", { name: /Protected accounts/ }).check();
+  await expect(normal).toHaveText("Normal night: 1 leaver disabled, 0 other accounts disabled, 1 new starter created, 0 changes waiting for approval.");
+  await expect(truncated).toHaveText("Truncated export: run halted, nothing changed.");
+  await expect(page.getByText(/Guardrails set: routine work runs unattended/)).toBeVisible();
+  // Approving everything by hand is safe but defeats the purpose.
+  await page.getByRole("checkbox", { name: /Manual approval/ }).check();
+  await expect(normal).toHaveText("Normal night: 0 leavers disabled, 0 other accounts disabled, 0 new starters created, 2 changes waiting for approval.");
+  await expect(page.getByText(/Guardrails set/)).toHaveCount(0);
+
+  // Part 2: eight insecure steps in the release workflow.
+  const steps = [/trigger: push to any branch/, /author may approve their own/, /on failure, continue/, /rebuild from source/, /approval: none/, /organization-wide admin token/, /print all environment variables/, /run after production deploy/];
+  for (const name of steps) await page.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Check my review" }).click();
+  await expect(page.getByText("8 of 8 found.", { exact: true })).toBeVisible();
+});

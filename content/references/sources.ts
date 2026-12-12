@@ -934,6 +934,38 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-12",
   },
+  {
+    id: "nsa-cisa-cicd",
+    title: "NSA and CISA, Defending Continuous Integration/Continuous Delivery (CI/CD) Environments (Cybersecurity Information Sheet, June 2023)",
+    url: "https://media.defense.gov/2023/Jun/28/2003249466/-1/-1/0/CSI_DEFENDING_CI_CD_ENVIRONMENTS.PDF",
+    publisher: "NSA and CISA",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "nist-sp800-204d",
+    title: "NIST SP 800-204D, Strategies for the Integration of Software Supply Chain Security in DevSecOps CI/CD Pipelines",
+    url: "https://csrc.nist.gov/pubs/sp/800/204/d/final",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "k8s-controllers",
+    title: "Kubernetes documentation, Controllers",
+    url: "https://kubernetes.io/docs/concepts/architecture/controller/",
+    publisher: "The Kubernetes Authors",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "cisa-agentic-ai-2026",
+    title: "CISA and Partners Release Guidance on Adopting Agentic AI Services (bulletin, 1 May 2026)",
+    url: "https://content.govdelivery.com/accounts/USDHSCISA/bulletins/41544ff",
+    publisher: "CISA",
+    verified: true,
+    accessed: "2026-12-12",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));

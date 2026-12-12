@@ -59,7 +59,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 37 | Alerting and monitoring | 4.4.a, 4.4.b, 4.4.c | 2.5, 4.1 | 60 | les-4-4-monitoring (authored) |
 | 38 | Identity lifecycle, federation and SSO | 4.5.a, 4.5.b | 1.1, 3.2 | 60 | les-4-5-federation-sso (authored) |
 | 39 | MFA, access control models and passwords | 4.5.c, 4.5.d, 4.5.e, 4.5.f | 4.5, 1.1 | 60 | les-4-5-access-control (authored) |
-| 40 | Automation, orchestration, AI and CI/CD | 4.6.a, 4.6.b, 4.6.c, 4.6.d | 1.2, 2.6 | 60 | les-4-6-automation (planned) |
+| 40 | Automation, orchestration, AI and CI/CD | 4.6.a, 4.6.b, 4.6.c, 4.6.d | 1.2, 2.6 | 60 | les-4-6-automation (authored) |
 | 41 | Incident response: preparation through investigation | 4.7.a, 4.7.b | 4.4, 2.5 | 60 | les-4-7-ir-prep-investigation (planned) |
 | 42 | Incident response: containment to lessons learned | 4.7.c, 4.7.d | 4.7, 5.1 | 60 | les-4-7-ir-containment-post (planned) |
 | 43 | Investigation data, artifacts and sources | 4.8.a, 4.8.b, 4.8.c, 4.8.d | 4.4, 4.7 | 60 | les-4-8-investigation-data (planned) |

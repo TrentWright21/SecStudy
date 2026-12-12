@@ -28,6 +28,7 @@ import { PriorityLab } from "./priority-lab";
 import { SiemAlertLab } from "./siem-alert-lab";
 import { FederationFlowExplorer } from "./federation-flow-explorer";
 import { AccessControlLab } from "./access-control-lab";
+import { AutomationGuardrailsLab } from "./automation-guardrails-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -68,6 +69,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   SiemAlertLab,
   FederationFlowExplorer,
   AccessControlLab,
+  AutomationGuardrailsLab,
 };
 
 export function Diagram({ name }: { name: string }) {
