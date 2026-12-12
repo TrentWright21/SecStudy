@@ -359,3 +359,50 @@ test("Day 41 incident walkthrough: the life cycle steps through, and the custody
   await expect(page.getByText("Hash differs from the one taken at collection", { exact: true })).toBeVisible();
   await expect(page.getByText(/The log says T\. Alvarez had the item, yet it arrives from D\. Okoye/)).toBeVisible();
 });
+
+test("Day 42 ransomware decision lab: each decision changes the outcome, and the draft report has seven weak lines", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-4-7-ir-containment-post");
+  const outcome = page.getByTestId("ir-outcome");
+  await expect(outcome).toHaveText("0 of 6 decisions made. The outcome appears when all six are chosen.");
+
+  // A hasty response: cut the power, wipe, pay quietly, restore at once, say nothing, blame someone.
+  await page.getByRole("radio", { name: /Pull the power/ }).check();
+  await page.getByRole("radio", { name: /Wipe and reimage/ }).check();
+  await page.getByRole("radio", { name: /IT manager pays/ }).check();
+  await page.getByRole("radio", { name: /Restore the backup onto the servers immediately/ }).check();
+  await page.getByRole("radio", { name: /Say nothing outside the response team/ }).check();
+  await expect(outcome).toHaveText("5 of 6 decisions made. The outcome appears when all six are chosen.");
+  await page.getByRole("radio", { name: /start disciplinary action/ }).check();
+  await expect(outcome).toHaveText("Machines encrypted: 4. Evidence kept: none. Way in: never found. Second attack: yes. Ransom paid: yes. Reporting deadline: missed. Improvements tracked: 0.");
+  await expect(page.getByText("Attacked again.", { exact: true })).toBeVisible();
+  await expect(page.getByText("One person paid.", { exact: true })).toBeVisible();
+
+  // The response the lesson teaches.
+  await page.getByRole("radio", { name: /Disconnect the four machines/ }).check();
+  await page.getByRole("radio", { name: /Capture memory and a disk image/ }).check();
+  await page.getByRole("radio", { name: /Pass the demand to leadership/ }).check();
+  await page.getByRole("radio", { name: /Remove the attacker's access and fix the way in/ }).check();
+  await page.getByRole("radio", { name: /Follow the communication plan/ }).check();
+  await page.getByRole("radio", { name: /Hold a lessons-learned meeting/ }).check();
+  await expect(outcome).toHaveText("Machines encrypted: 4. Evidence kept: memory and disk. Way in: found and closed. Second attack: no. Ransom paid: no. Reporting deadline: met. Improvements tracked: 3.");
+  await expect(page.getByText("Sound response.", { exact: true })).toBeVisible();
+
+  // One change: wipe without capturing evidence, and the way in is never found even though everything else is right.
+  await page.getByRole("radio", { name: /Wipe and reimage/ }).check();
+  await expect(outcome).toHaveText("Machines encrypted: 4. Evidence kept: none. Way in: never found. Second attack: yes. Ransom paid: no. Reporting deadline: met. Improvements tracked: 1.");
+  // Leaving the machines connected lets the encryption spread.
+  await page.getByRole("radio", { name: /Leave everything connected/ }).check();
+  await expect(outcome).toContainText("Machines encrypted: 19.");
+
+  // Part 2: cutting a laptop off from the network is containment, not eradication.
+  await page.getByRole("radiogroup", { name: "Which stage of the response is this?" }).getByRole("radio", { name: "Eradication" }).click();
+  await expect(page.getByText("Containment.", { exact: true })).toBeVisible();
+
+  // Part 4: seven lines of the draft report fall short.
+  const weak = [/Timeline\s+to be reconstructed/, /Root cause\s+a dispatcher/, /Responsible\s+J\. Mercer/, /Action 2\s+improve security awareness/, /Evidence\s+disk images/, /Distribution\s+all staff/, /Follow-up\s+none planned/];
+  for (const name of weak) await page.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Check my review" }).click();
+  await expect(page.getByText("7 of 7 found.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Stops at the first cause", { exact: true })).toBeVisible();
+});

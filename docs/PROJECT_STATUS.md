@@ -4,7 +4,7 @@ _Last updated: 2026-12-11._ Keep this file current: it is how work resumes in a 
 
 ## Summary
 
-Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete**: Days 4-10 have full lessons with interactive exercises, and objectives 1.1, 1.2 and 1.3 are all "authored". Day 11 (Domain 1 review) works: a balanced cumulative quiz and a remediation set aimed at the weakest objective. **Domain 2 is complete**: Days 12-21 are written and all six objectives (2.1-2.6) are authored; Day 22 is the Domain 2 review day. **Domain 3 is complete**: Days 23-30 are written and all four objectives (3.1-3.4) are authored; Day 31 is the Domain 3 review day. That is 13 of 27 objectives, covering 59% of the exam by domain weight (16 + 24 + 19). The 50-question diagnostic (days 1-2) works. **Domain 4 is in progress**: Days 32-41 are written; objectives 4.1 to 4.6 are authored (19 of 27 objectives in all) and 4.7 is half done (parts a and b). Day 3 and Days 42-60 have their plans, timing and objectives, but no lessons yet; the app says so instead of showing filler. Next: Day 42 (`les-4-7-ir-containment-post`).
+Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete**: Days 4-10 have full lessons with interactive exercises, and objectives 1.1, 1.2 and 1.3 are all "authored". Day 11 (Domain 1 review) works: a balanced cumulative quiz and a remediation set aimed at the weakest objective. **Domain 2 is complete**: Days 12-21 are written and all six objectives (2.1-2.6) are authored; Day 22 is the Domain 2 review day. **Domain 3 is complete**: Days 23-30 are written and all four objectives (3.1-3.4) are authored; Day 31 is the Domain 3 review day. That is 13 of 27 objectives, covering 59% of the exam by domain weight (16 + 24 + 19). The 50-question diagnostic (days 1-2) works. **Domain 4 is in progress**: Days 32-42 are written; objectives 4.1 to 4.7 are authored (20 of 27 objectives in all) and only 4.8 remains. Day 3 and Days 43-60 have their plans, timing and objectives, but no lessons yet; the app says so instead of showing filler. Next: Day 43 (`les-4-8-investigation-data`).
 
 ## Verified checks (run 2026-12-11, Linux, Node 22)
 
@@ -12,10 +12,10 @@ Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete
 |---|---|
 | `npm run lint` | Clean, 0 problems |
 | `npm run typecheck` | Clean |
-| `npm test` | 20 files, 130 tests passed (after Day 41) |
-| `npm run build` | Succeeded (Next.js 16.5.1, Turbopack), rerun after Day 41 |
-| `npm run test:e2e` | 12 tests: 11 passed in a full run after Day 40, and the new Day 41 test passed when run alone (Domain 4: Day 35 scan review lab with shuffled answer choices, Day 36 priority lab, Day 37 SIEM rule tuning, Day 38 federation flow explorer and account review, Day 39 role permissions lab and password policy report, Day 40 automation guardrails and release workflow review, Day 41 incident life cycle walkthrough and custody log; earlier: Day 4 session, export, Day 5 control grid, Day 19 log hunt and Day 13 CVSS builder, Day 29 DR budget lab, Day 30 metrics calculator and Day 28 data transformer), using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
-| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 35 lessons, 470 questions (420 practice/lesson-check, 50 diagnostic), 525 flashcards (after Day 41). Warnings list the lessons not written yet |
+| `npm test` | 21 files, 141 tests passed (after Day 42) |
+| `npm run build` | Succeeded (Next.js 16.5.1, Turbopack), rerun after Day 42 |
+| `npm run test:e2e` | 13 tests, all passed in a full run after Day 42 was written; the Day 42 test was then re-run alone after a final wording and alignment change (Domain 4: Day 35 scan review lab with shuffled answer choices, Day 36 priority lab, Day 37 SIEM rule tuning, Day 38 federation flow explorer and account review, Day 39 role permissions lab and password policy report, Day 40 automation guardrails and release workflow review, Day 41 incident life cycle walkthrough and custody log, Day 42 ransomware decision lab and post-incident report review; earlier: Day 4 session, export, Day 5 control grid, Day 19 log hunt and Day 13 CVSS builder, Day 29 DR budget lab, Day 30 metrics calculator and Day 28 data transformer), using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
+| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 36 lessons, 482 questions (432 practice/lesson-check, 50 diagnostic), 540 flashcards (after Day 42). Warnings list the lessons not written yet |
 
 Not yet run on Windows. The commands are cross-platform (no shell-specific scripts).
 
@@ -72,13 +72,14 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - **Day 39** multifactor authentication, the six access control models, access management and password concepts (4.5.c-f); a lab that configures role permissions and reruns eight access tests with separation of duties and least privilege checks (`lib/iam/rbac.ts`, unit-tested), two sorting exercises, and a password policy report audited against SP 800-63B-4 (`lib/iam/password-policy.ts`, unit-tested).
 - **Day 40** automation use cases, considerations, AI in security operations, CI/CD, automation workflows and integrations (4.6.a-d); a lab that runs a nightly account automation against a normal and a truncated HR export and lets the learner choose guardrails (`lib/automation/reconcile.ts`, unit-tested), a release workflow review with eight insecure steps, and two sorting exercises.
 - **Day 41** incident response preparation, identification and investigation (4.7.a-b); a walkthrough of one incident mapped to both the classic phases and the CSF 2.0 functions, a preparation-activity sorter, an order of volatility sequencer, and a chain of custody log whose broken entries are found by `lib/ir/custody.ts` (unit-tested).
+- **Day 42** incident response containment, negotiation, eradication, recovery, notification and post-incident activity (4.7.c-d); a ransomware decision lab in which six decisions (first move, evidence, the ransom demand, recovery, notification, review) are played out by `lib/ir/ransomware-response.ts` (unit-tested, all 324 combinations checked), a response-stage sorter, a notification-audience sorter, and a draft post-incident report with seven weak lines to find.
 - Each of Days 32-37 has 12 questions and 15 flashcards, with sources and what was read of each in SOURCES.md.
 - **Saving**: the IndexedDB adapter issues its writes in one tick and commits at once, so a study day finished just before the tab reloads or closes is kept. The Day 4 end-to-end test reloads immediately after finishing and checks this.
 - **Review days** (11, and later domain reviews): the check block is a 12-question cumulative quiz split evenly across the review objectives, missed questions first; the remediation block serves 8 questions from the objective with the lowest mastery score (no evidence counts as weakest). Selection is frozen when the block opens.
 
 ## Not built yet (shown honestly in the app)
 
-- Lessons for the rest of Domain 4 and Domain 5 (Days 42-55, about 11 lessons) and Day 3, with their questions/flashcards. The flashcard target (300-400) is passed at 525; practice questions stand at 420 of the 500+ target.
+- Lessons for the rest of Domain 4 and Domain 5 (Days 43-55, about 10 lessons) and Day 3, with their questions/flashcards. The flashcard target (300-400) is passed at 540; practice questions stand at 432 of the 500+ target.
 - Labs (30+), PBQs (40+), mock exams (5+ from a reserved pool). Session blocks of these kinds show "not built yet" with a manual "Mark block done".
 - Supabase cloud sync and auth; persistent rate limiting; AI usage dashboard.
 - Custom flashcards and cards from missed questions.
@@ -97,6 +98,7 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - Day 39: rule-based, time-based and just-in-time access, technical versus administrative policies, password history and minimum age, password managers' risks, compromised credential monitoring beyond the blocklist check, account auditing and policy reports are taught as general knowledge without a source read for them (the CISA Zero Trust Maturity Model PDF could not be fetched; the NIST glossary entry for 'rule-based security policy' was read but not used, because it does not match how the exam uses the term). SP 800-63B-4 Appendix B on syncable authenticators was not read; synced versus device-bound passkeys come from the FIDO Alliance page. HOTP is described only through what RFC 6238 says about it.
 - Day 40: the seven considerations (guardrails, logic, process engineering, complexity, financial, process risks, deployment), the five use cases, the four AI capabilities and six outcomes are explained as general knowledge; the objectives name them but no source read defines them. The agentic AI guidance is cited from CISA's bulletin about it; the full document could not be fetched. SP 800-204D was read as an abstract only.
 - Day 41: internal and external advisories, simulations (beyond NIST's functional exercise definition), the distinction between training and testing, and legal holds are explained as general knowledge. SP 800-61 Rev. 3, SP 800-86 and the CISA playbooks were each read as a summary of the first 100,000 characters, so their appendices and later sections were not seen.
+- Day 42: the outcome counts in the decision lab (4 and 19 machines, a second attack two weeks later) describe one invented scenario and are not statistics. What negotiation aims at (gaining time, testing claims, reducing the demand), the use of specialist negotiators, cyber insurance notice terms, the content of customer notices and of an after-action report, and the 'keep asking why' habit are explained as general knowledge; the NCSC page read does not mention negotiators. GDPR Article 33 and the SEC fact sheet were read as summaries, not verbatim. The CIRCIA status comes from one law firm article (24 November 2026) and was not checked against the Federal Register; the lesson says to check it. The full CISA #StopRansomware guide PDF was not read, only its web page and the response checklist page.
 - The AI tutor is given answer choices by text, not letter, because choices are shuffled on screen. This has not been tested against a live provider.
 - In-memory AI rate limiting is only correct for a single local dev server.
 
@@ -104,7 +106,7 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 
 1. Code is on GitHub at TrentWright21/SecStudy (`main`).
 2. Run the app on Windows and confirm `npm install`, `npm run dev` and `npm test`.
-3. Phase 4: write lessons in curriculum order, continuing with Domain 4 (Day 42, `les-4-7-ir-containment-post`). Day 3 (networking refresher) needs a schema change first: lessons and questions currently require an exam objective, and the refresher maps to none, each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
+3. Phase 4: write lessons in curriculum order, continuing with Domain 4 (Day 43, `les-4-8-investigation-data`), then the Day 44 review and Domain 5. Day 3 (networking refresher) needs a schema change first: lessons and questions currently require an exam objective, and the refresher maps to none, each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
 4. Phase 5: mock exam engine and reserved pool, then PBQ engine.
 5. Phase 6/7: Supabase auth and sync before any deployment with AI.
 
@@ -131,4 +133,5 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - `4e0934d` Day 38
 - `4af9f4a` Day 39
 - `1f1574a` Day 40
-- Day 41 (see `git log` for the hash)
+- `8926a40` Day 41
+- Day 42 (see `git log` for the hash)

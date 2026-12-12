@@ -30,6 +30,7 @@ import { FederationFlowExplorer } from "./federation-flow-explorer";
 import { AccessControlLab } from "./access-control-lab";
 import { AutomationGuardrailsLab } from "./automation-guardrails-lab";
 import { IncidentLifecycleWalkthrough } from "./incident-lifecycle-walkthrough";
+import { RansomwareDecisionLab } from "./ransomware-decision-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -72,6 +73,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   AccessControlLab,
   AutomationGuardrailsLab,
   IncidentLifecycleWalkthrough,
+  RansomwareDecisionLab,
 };
 
 export function Diagram({ name }: { name: string }) {
