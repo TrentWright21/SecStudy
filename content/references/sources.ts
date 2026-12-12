@@ -1134,6 +1134,46 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-12",
   },
+  {
+    id: "nist-ir-8286r1",
+    title: "NIST IR 8286 Rev. 1, Integrating Cybersecurity and Enterprise Risk Management (ERM) (December 2025)",
+    url: "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286r1.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "nist-ir-8286ar1",
+    title: "NIST IR 8286A Rev. 1, Identifying and Estimating Cybersecurity Risk for Enterprise Risk Management (December 2025)",
+    url: "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "boisestate-crq-terminology",
+    title: "Deaver-Vazquez, Cybersecurity Risk Quantification (2024), Module 1: Terminology and Concepts",
+    url: "https://boisestate.pressbooks.pub/cybersecurityriskquantification/chapter/module-1-terminology-concepts/",
+    publisher: "Boise State University Pressbooks (CC BY-NC-SA 4.0)",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "wikipedia-ale",
+    title: "Wikipedia: Annualized loss expectancy",
+    url: "https://en.wikipedia.org/wiki/Annualized_loss_expectancy",
+    publisher: "Wikipedia",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "wikipedia-sle",
+    title: "Wikipedia: Single-loss expectancy",
+    url: "https://en.wikipedia.org/wiki/Single-loss_expectancy",
+    publisher: "Wikipedia",
+    verified: true,
+    accessed: "2026-12-12",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));

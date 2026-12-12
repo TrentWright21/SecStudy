@@ -467,3 +467,56 @@ test("Day 45 governance exercise: wording identifies the document level, and the
   await expect(page.getByText("Policy approved at too low a level", { exact: true })).toBeVisible();
   await expect(page.getByText("Rests on the wrong level", { exact: true })).toBeVisible();
 });
+
+test("Day 46 risk lab: the arithmetic is checked, and the best treatment for each register risk brings everything inside the appetite", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-5-2-risk-management");
+  // Part 1: $40,000 x 0.25, once in 20 years. A wrong ALE is caught, then corrected.
+  const p1 = page.getByRole("group", { name: "Problem 1" });
+  const check = p1.getByRole("button", { name: "Check problem 1" });
+  await expect(check).toBeDisabled();
+  await p1.getByLabel("SLE ($)").fill("10,000");
+  await p1.getByLabel("ARO (times a year)").fill("0.05");
+  await p1.getByLabel("ALE ($ a year)").fill("5000");
+  await check.click();
+  await expect(p1.getByRole("status")).toContainText("Not yet. Look again at ALE.");
+  await p1.getByLabel("ALE ($ a year)").fill("500");
+  await check.click();
+  await expect(p1.getByRole("status")).toContainText("Correct. SLE = $40,000 × 0.25 = $10,000. ARO = 1 ÷ 20 = 0.05. ALE = $10,000 × 0.05 = $500 a year.");
+  // The working is hidden after a wrong answer until it is asked for.
+  const p2 = page.getByRole("group", { name: "Problem 2" });
+  await p2.getByLabel("SLE ($)").fill("8000");
+  await p2.getByLabel("ARO (times a year)").fill("0.33");
+  await p2.getByLabel("ALE ($ a year)").fill("2640");
+  await p2.getByRole("button", { name: "Check problem 2" }).click();
+  await expect(p2.getByRole("status")).toContainText("Not yet. Look again at ARO and ALE.");
+  await p2.getByRole("button", { name: "Show the working for problem 2" }).click();
+  await expect(p2.getByRole("status")).toContainText("ARO = 3, because it happens 3 times a year. ALE = $8,000 × 3 = $24,000 a year.");
+
+  // Part 2: accepting the flood risk fails on the single loss, not the yearly average; insurance is the best choice.
+  const summary = page.getByTestId("risk-summary");
+  await expect(summary).toHaveText("0 of 4 risks treated.");
+  const risk = (id: string) => page.getByRole("article", { name: new RegExp(`^${id} `) });
+  await risk("R-01").getByRole("radio", { name: /^Accept\./ }).check();
+  await expect(risk("R-01").getByRole("status")).toContainText("Outside the appetite. Not allowed: a single loss of $1,000,000 is more than the $250,000 the company will absorb.");
+  await risk("R-01").getByRole("radio", { name: /^Transfer\./ }).check();
+  await expect(risk("R-01").getByRole("status")).toContainText("Best choice. In all it costs $25,000 a year");
+  await risk("R-02").getByRole("radio", { name: /^Accept\./ }).check();
+  await risk("R-03").getByRole("radio", { name: /^Accept\./ }).check();
+  await expect(risk("R-03").getByRole("status")).toContainText("Allowed, but costs more. It stays inside the appetite, but costs $15,000 a year in all, against $9,000 for the best option.");
+  // Insurance does not cure a breach of contract.
+  await risk("R-04").getByRole("radio", { name: /^Transfer\./ }).check();
+  await expect(risk("R-04").getByRole("status")).toContainText("Not allowed: the company would still be in breach of its contract.");
+  await expect(summary).toHaveText("2 of 4 best choices. Expected loss falls from $76,500 to $20,000 a year, for $36,000 a year in treatment costs. 1 risk is still outside the appetite.");
+  await risk("R-03").getByRole("radio", { name: /^Mitigate\./ }).check();
+  await risk("R-04").getByRole("radio", { name: /^Avoid\./ }).check();
+  await expect(summary).toHaveText("4 of 4 best choices. Expected loss falls from $76,500 to $8,500 a year, for $32,000 a year in treatment costs. Every risk is now inside the appetite.");
+
+  // Part 3: insurance is transfer. Part 4: low, medium and high ratings are qualitative analysis.
+  const part3 = page.getByRole("region", { name: "Name the treatment" });
+  await part3.getByRole("radiogroup", { name: "Which risk treatment is this?" }).getByRole("radio", { name: "Mitigate" }).click();
+  await expect(part3.getByText("Transfer.", { exact: true })).toBeVisible();
+  const part4 = page.getByRole("region", { name: "Name the term" });
+  await part4.getByRole("radiogroup", { name: "Which risk term is this?" }).getByRole("radio", { name: "Qualitative analysis" }).click();
+  await expect(part4.getByText("Qualitative analysis.", { exact: true })).toBeVisible();
+});

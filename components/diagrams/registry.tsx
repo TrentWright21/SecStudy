@@ -33,6 +33,7 @@ import { IncidentLifecycleWalkthrough } from "./incident-lifecycle-walkthrough";
 import { RansomwareDecisionLab } from "./ransomware-decision-lab";
 import { InvestigationTimelineLab } from "./investigation-timeline-lab";
 import { GovernanceHierarchySorter } from "./governance-hierarchy-sorter";
+import { RiskTreatmentLab } from "./risk-treatment-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -78,6 +79,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   RansomwareDecisionLab,
   InvestigationTimelineLab,
   GovernanceHierarchySorter,
+  RiskTreatmentLab,
 };
 
 export function Diagram({ name }: { name: string }) {
