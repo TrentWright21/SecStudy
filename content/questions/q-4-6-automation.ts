@@ -39,7 +39,7 @@ export const QUESTIONS_4_6_AUTOMATION: Question[] = [
     pool: "lesson-check",
     stem: "A nightly job at Lakeside Outfitters disables any account missing from the HR export. One night the export file is empty, and by morning 400 accounts are disabled. The script worked as written. Which addition would BEST prevent a repeat without slowing normal nights?",
     choices: [
-      { id: "a", text: "A guardrail that halts the run and alerts a person if it would disable more than a small number of accounts", rationale: "Correct. Routine runs pass untouched, and an abnormal run stops itself before doing damage." },
+      { id: "a", text: "A guardrail that halts a run disabling too many accounts", rationale: "Correct. Routine runs pass untouched, and an abnormal run stops itself before doing damage." },
       { id: "b", text: "Running the job twice each night", rationale: "Running a flawed job twice repeats the damage; it adds no check on the input or the result." },
       { id: "c", text: "Giving the job's service account more privileges", rationale: "More privilege increases the harm a bad run can do." },
       { id: "d", text: "Requiring a person to approve every individual account change", rationale: "This removes the benefit of automating and trains reviewers to approve long lists without reading them." },
@@ -134,7 +134,7 @@ export const QUESTIONS_4_6_AUTOMATION: Question[] = [
     pool: "practice",
     stem: "An attacker steals a developer's credentials at Willowcreek Analytics and tries to push malicious code through the CI/CD pipeline to production. Which control MOST directly stops the change from being merged?",
     choices: [
-      { id: "a", text: "A two-person rule: every change must be reviewed and approved by someone other than its author", rationale: "Correct. One compromised account cannot both write and approve the change." },
+      { id: "a", text: "A two-person rule for approving every change", rationale: "Correct. One compromised account cannot both write and approve the change." },
       { id: "b", text: "A dashboard showing the number of deployments per week", rationale: "A dashboard informs after the fact and does not block a merge." },
       { id: "c", text: "Faster build servers", rationale: "Build speed has no bearing on who is allowed to merge code." },
       { id: "d", text: "A longer retention period for build artifacts", rationale: "Retention helps investigation later; it does not prevent the malicious merge." },
@@ -212,7 +212,7 @@ export const QUESTIONS_4_6_AUTOMATION: Question[] = [
     stem: "Copperline Freight has written a workflow that automatically blocks sender domains found in reported phishing emails. Which rollout BEST limits the risk of the new automation?",
     choices: [
       { id: "a", text: "Enable it for all mail immediately, since tested code needs no trial", rationale: "Testing rarely covers every real input; an untried workflow acting on all mail can cause an outage." },
-      { id: "b", text: "Run it in report-only mode first, compare its decisions with the analysts', then enable low-risk actions for a small scope with a rollback plan", rationale: "Correct. Gradual deployment exposes logic errors before they can do harm and keeps a way back." },
+      { id: "b", text: "Run it in report-only mode first, then enable it for a small scope", rationale: "Correct. Gradual deployment exposes logic errors before they can do harm and keeps a way back." },
       { id: "c", text: "Enable it only at night, when fewer people would notice a problem", rationale: "Fewer witnesses does not reduce the damage; it delays its discovery." },
       { id: "d", text: "Give the workflow administrator rights so no step can fail for lack of permission", rationale: "Excess privilege enlarges the damage an untested workflow can do." },
     ],
@@ -232,7 +232,7 @@ export const QUESTIONS_4_6_AUTOMATION: Question[] = [
     choices: [
       { id: "a", text: "Give the agent the security team's shared administrator account so it is never blocked", rationale: "A shared administrator account is broad, unaccountable access: exactly what the guidance warns against." },
       { id: "b", text: "Let the agent act freely and review its decisions once a year", rationale: "Annual review is not oversight; errors would run unnoticed for months." },
-      { id: "c", text: "Give the agent its own least-privilege identity, log its actions, and require a person's approval before high-impact steps such as isolating servers", rationale: "Correct. Limited autonomy, accountability through its own identity and logging, and human oversight where the impact is high." },
+      { id: "c", text: "Give it a least-privilege identity and require approval for high-impact steps", rationale: "Correct. Limited autonomy, accountability through its own identity and logging, and human oversight where the impact is high." },
       { id: "d", text: "Hide the agent's actions from the SIEM to reduce alert volume", rationale: "Removing its actions from monitoring creates the accountability gap the guidance names as a risk." },
     ],
     correct: ["c"],

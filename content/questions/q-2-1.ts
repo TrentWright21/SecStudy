@@ -39,8 +39,8 @@ export const QUESTIONS_2_1: Question[] = [
     pool: "lesson-check",
     stem: "What does a CVE ID provide that a CVSS score does not?",
     choices: [
-      { id: "a", text: "A severity rating from 0.0 to 10.0", rationale: "That is what CVSS provides." },
-      { id: "b", text: "A unique, shared identifier for a specific publicly disclosed vulnerability", rationale: "Correct. CVE names the vulnerability so everyone refers to the same thing." },
+      { id: "a", text: "A severity rating on a scale that runs from 0.0 to 10.0", rationale: "That is what CVSS provides." },
+      { id: "b", text: "A shared identifier for one disclosed vulnerability", rationale: "Correct. CVE names the vulnerability so everyone refers to the same thing." },
       { id: "c", text: "A guarantee that a patch exists", rationale: "A CVE can be published before any fix is available." },
       { id: "d", text: "Evidence of active exploitation", rationale: "That is what the KEV catalog records, not the CVE ID itself." },
     ],
@@ -78,10 +78,10 @@ export const QUESTIONS_2_1: Question[] = [
     pool: "lesson-check",
     stem: "A hospital joins a group through which healthcare organizations share threat indicators and incident lessons with each other. What type of intelligence source is this?",
     choices: [
-      { id: "a", text: "An Information Sharing and Analysis Center (ISAC)", rationale: "Correct. ISACs share intelligence among members of a sector." },
+      { id: "a", text: "An information sharing and analysis center", rationale: "Correct. ISACs share intelligence among members of a sector." },
       { id: "b", text: "Dark web monitoring", rationale: "Dark web monitoring watches criminal forums, not a member-sharing group." },
       { id: "c", text: "Internal telemetry", rationale: "Internal sources are the hospital's own logs and incidents." },
-      { id: "d", text: "A proprietary vendor feed", rationale: "A vendor feed is sold by a company, not shared among sector peers." },
+      { id: "d", text: "A proprietary feed bought from a security vendor", rationale: "A vendor feed is sold by a company, not shared among sector peers." },
     ],
     correct: ["a"],
     explanation: "Sector-based sharing communities are ISACs. They complement OSINT, commercial feeds and internal data.",

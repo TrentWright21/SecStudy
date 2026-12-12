@@ -58,7 +58,7 @@ export const QUESTIONS_4_1_HARDENING_DECEPTION: Question[] = [
     pool: "lesson-check",
     stem: "A hospital's imaging machine runs an old operating system the vendor won't allow to be patched. Which mitigation BEST reduces the risk?",
     choices: [
-      { id: "a", text: "Place it in its own network segment with rules allowing only the traffic it needs", rationale: "Correct. Segmentation is the usual compensating control when patching isn't possible." },
+      { id: "a", text: "Place it in its own restricted network segment", rationale: "Correct. Segmentation is the usual compensating control when patching isn't possible." },
       { id: "b", text: "Connect it directly to the internet for vendor support", rationale: "That exposes an unpatchable system to everyone." },
       { id: "c", text: "Install games to test its performance", rationale: "Unneeded software increases attack surface." },
       { id: "d", text: "Do nothing, because it's a medical device", rationale: "Unpatched devices are attractive targets whatever their purpose." },
@@ -115,7 +115,7 @@ export const QUESTIONS_4_1_HARDENING_DECEPTION: Question[] = [
     pool: "lesson-check",
     stem: "Why are alerts from honeypots and canary accounts usually treated as high confidence?",
     choices: [
-      { id: "a", text: "They have no legitimate use, so any interaction is suspicious", rationale: "Correct. There's no normal activity to confuse with an attack." },
+      { id: "a", text: "They have no legitimate use", rationale: "Correct. There's no normal activity to confuse with an attack." },
       { id: "b", text: "They block all attacks automatically", rationale: "Deception detects and delays; it doesn't block." },
       { id: "c", text: "They encrypt the attacker's traffic", rationale: "Encryption isn't what makes the alert reliable." },
       { id: "d", text: "They replace the need for patching", rationale: "Deception adds to hardening; it doesn't replace it." },
@@ -134,8 +134,8 @@ export const QUESTIONS_4_1_HARDENING_DECEPTION: Question[] = [
     pool: "practice",
     stem: "After malware infected one office PC at Copperline Freight, it spread to 60 others and two file servers within an hour. Which control would have MOST limited the spread?",
     choices: [
-      { id: "a", text: "Network segmentation with rules restricting traffic between user devices and to servers", rationale: "Correct. Segmentation limits lateral movement." },
-      { id: "b", text: "A larger internet connection", rationale: "Bandwidth doesn't stop internal spread." },
+      { id: "a", text: "Segmentation between user devices and servers", rationale: "Correct. Segmentation limits lateral movement." },
+      { id: "b", text: "A faster internet connection with a second provider", rationale: "Bandwidth doesn't stop internal spread." },
       { id: "c", text: "A honeyfile on the web server", rationale: "It might detect the intrusion but wouldn't contain it." },
       { id: "d", text: "Longer log retention", rationale: "Helpful for investigation, not containment." },
     ],
@@ -153,7 +153,7 @@ export const QUESTIONS_4_1_HARDENING_DECEPTION: Question[] = [
     pool: "practice",
     stem: "An organization wants every new company laptop to have the same approved security settings, and to detect laptops whose settings change later. What should it establish?",
     choices: [
-      { id: "a", text: "A secure baseline, deployed and monitored for drift", rationale: "Correct. A baseline is the approved configuration; monitoring catches deviation." },
+      { id: "a", text: "A secure baseline", rationale: "Correct. A baseline is the approved configuration; monitoring catches deviation." },
       { id: "b", text: "A honeynet", rationale: "Decoy networks don't configure laptops." },
       { id: "c", text: "A cold site", rationale: "That's a disaster recovery facility." },
       { id: "d", text: "A data transpose routine", rationale: "That obscures data; it isn't configuration management." },
@@ -191,7 +191,7 @@ export const QUESTIONS_4_1_HARDENING_DECEPTION: Question[] = [
     pool: "practice",
     stem: "Northgate Robotics deploys a honeypot that imitates a design-file server. Which precaution is MOST important?",
     choices: [
-      { id: "a", text: "Isolate it so an attacker who compromises it can't use it to reach real systems, and monitor it closely", rationale: "Correct. A honeypot must never become a stepping stone." },
+      { id: "a", text: "Isolate it so it can't be used to reach real systems", rationale: "Correct. A honeypot must never become a stepping stone." },
       { id: "b", text: "Store real design files on it to make it convincing", rationale: "Never put real sensitive data in a decoy." },
       { id: "c", text: "Give it domain administrator credentials", rationale: "That would hand attackers real privilege." },
       { id: "d", text: "Turn off its logging to save disk space", rationale: "The logs are the whole point of a honeypot." },
@@ -210,8 +210,8 @@ export const QUESTIONS_4_1_HARDENING_DECEPTION: Question[] = [
     pool: "practice",
     stem: "A server keeps detailed logs locally for seven days, but nobody reviews them and nothing is forwarded. An intrusion is discovered three weeks later. What was missing?",
     choices: [
-      { id: "a", text: "Central log collection with alerting on important events", rationale: "Correct. Logs need to be collected, kept and watched to be useful." },
-      { id: "b", text: "A second network card", rationale: "Hardware redundancy doesn't detect intrusions." },
+      { id: "a", text: "Central log collection", rationale: "Correct. Logs need to be collected, kept and watched to be useful." },
+      { id: "b", text: "A second network card in each server", rationale: "Hardware redundancy doesn't detect intrusions." },
       { id: "c", text: "Data masking", rationale: "Masking hides data from viewers; it doesn't detect attacks." },
       { id: "d", text: "A warm site", rationale: "That's for disaster recovery." },
     ],

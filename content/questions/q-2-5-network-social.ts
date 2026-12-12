@@ -20,7 +20,7 @@ export const QUESTIONS_2_5_NETWORK_SOCIAL: Question[] = [
     pool: "lesson-check",
     stem: "A switch log shows a workstation repeatedly sending unsolicited ARP replies claiming the default gateway's IP address. What attack is MOST likely under way?",
     choices: [
-      { id: "a", text: "ARP spoofing to set up an on-path attack", rationale: "Correct. Traffic meant for the gateway will flow through the attacker." },
+      { id: "a", text: "ARP spoofing", rationale: "Correct. Traffic meant for the gateway will flow through the attacker." },
       { id: "b", text: "DNS cache poisoning", rationale: "DNS poisoning targets name resolution, not ARP tables." },
       { id: "c", text: "Volumetric DDoS", rationale: "A few ARP replies aren't a traffic flood." },
       { id: "d", text: "Skimming", rationale: "Skimming is a physical card-reader attack." },
@@ -58,8 +58,8 @@ export const QUESTIONS_2_5_NETWORK_SOCIAL: Question[] = [
     pool: "lesson-check",
     stem: "Users typing a bank's domain are sent to an internal IP address, and the resolver shows the record cached with a one-week TTL. Which resolver behavior from RFC 5452 makes this attack harder?",
     choices: [
-      { id: "a", text: "Using unpredictable query IDs and source ports for outgoing queries", rationale: "Correct. Attackers must guess both to forge an accepted answer." },
-      { id: "b", text: "Using the same source port for every query", rationale: "RFC 5452 warns that a fixed port is easy for attackers to learn." },
+      { id: "a", text: "Using unpredictable query IDs and source ports", rationale: "Correct. Attackers must guess both to forge an accepted answer." },
+      { id: "b", text: "Using the same source port for every outgoing query", rationale: "RFC 5452 warns that a fixed port is easy for attackers to learn." },
       { id: "c", text: "Disabling DNS caching on all clients", rationale: "The poisoned cache is on the resolver; this doesn't address forging." },
       { id: "d", text: "Increasing the default TTL", rationale: "Longer TTLs keep poisoned records longer." },
     ],
@@ -77,7 +77,7 @@ export const QUESTIONS_2_5_NETWORK_SOCIAL: Question[] = [
     pool: "lesson-check",
     stem: "A finance clerk receives a video call from someone who looks and sounds exactly like the CEO, asking for an urgent wire transfer. What is the BEST response?",
     choices: [
-      { id: "a", text: "Verify through a separate, known channel and follow dual approval before any transfer", rationale: "Correct. Out-of-band verification defeats convincing impersonation." },
+      { id: "a", text: "Verify through a separate, known channel first", rationale: "Correct. Out-of-band verification defeats convincing impersonation." },
       { id: "b", text: "Transfer the funds because video proves identity", rationale: "Deepfakes can imitate faces and voices convincingly." },
       { id: "c", text: "Ask the caller to confirm their date of birth", rationale: "Such details are often public or stolen." },
       { id: "d", text: "Reply by email to the address shown in the meeting invite", rationale: "The attacker may control that channel too." },
@@ -115,10 +115,10 @@ export const QUESTIONS_2_5_NETWORK_SOCIAL: Question[] = [
     pool: "lesson-check",
     stem: "Several laptops receive IP settings naming an unknown host as both their gateway and DNS server. Which attack and control fit BEST?",
     choices: [
-      { id: "a", text: "Rogue DHCP server; enable DHCP snooping on switches", rationale: "Correct. Snooping only allows DHCP offers from trusted ports." },
+      { id: "a", text: "Rogue DHCP server; DHCP snooping", rationale: "Correct. Snooping only allows DHCP offers from trusted ports." },
       { id: "b", text: "Logic bomb; reimage servers", rationale: "No triggered malware is described." },
       { id: "c", text: "Whaling; executive training", rationale: "No phishing is involved." },
-      { id: "d", text: "Forced entry; stronger doors", rationale: "This is a network attack." },
+      { id: "d", text: "Forced entry; stronger doors and locks", rationale: "This is a network attack." },
     ],
     correct: ["a"],
     explanation: "A rogue DHCP server makes itself the gateway and DNS, enabling on-path attacks and DNS spoofing.",
@@ -153,8 +153,8 @@ export const QUESTIONS_2_5_NETWORK_SOCIAL: Question[] = [
     pool: "practice",
     stem: "A packet capture shows usernames and passwords in readable form in FTP and Telnet sessions. What is the BEST remediation?",
     choices: [
-      { id: "a", text: "Replace them with encrypted protocols such as SFTP and SSH, and rotate the exposed credentials", rationale: "Correct. Encryption stops sniffing from revealing credentials." },
-      { id: "b", text: "Change the FTP port number", rationale: "Traffic would still be cleartext." },
+      { id: "a", text: "Replace them with SFTP and SSH", rationale: "Correct. Encryption stops sniffing from revealing credentials." },
+      { id: "b", text: "Change the FTP and Telnet port numbers", rationale: "Traffic would still be cleartext." },
       { id: "c", text: "Shorten the passwords", rationale: "That weakens them without stopping exposure." },
       { id: "d", text: "Disable switch logging", rationale: "That reduces visibility and doesn't protect traffic." },
     ],
@@ -229,7 +229,7 @@ export const QUESTIONS_2_5_NETWORK_SOCIAL: Question[] = [
     pool: "practice",
     stem: "A caller whose number displays as the company help desk asks an employee to read out the MFA code just sent to their phone 'to fix a sync error'. What is this?",
     choices: [
-      { id: "a", text: "Vishing with caller ID spoofing", rationale: "Correct. A voice call with a forged number seeking an authentication code." },
+      { id: "a", text: "Vishing", rationale: "Correct. A voice call with a forged number seeking an authentication code." },
       { id: "b", text: "Shoulder surfing", rationale: "Nobody is physically watching." },
       { id: "c", text: "DDoS", rationale: "No service is being flooded." },
       { id: "d", text: "Skimming", rationale: "No card reader is involved." },

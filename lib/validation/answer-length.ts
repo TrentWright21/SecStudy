@@ -40,5 +40,8 @@ export function answerLengthStat(questions: Question[]): AnswerLengthStat {
   };
 }
 
-/** A ready mock exam form is reported when its correct choice is the longest this often or more. */
+/** A ready mock exam form, or a question pool, is reported when its correct choice is the longest this often or more. */
 export const ANSWER_LENGTH_WARN_PCT = 40;
+
+/** A question pool with fewer single-answer questions than this is measured but never warned about. */
+export const ANSWER_LENGTH_MIN_SAMPLE = 20;

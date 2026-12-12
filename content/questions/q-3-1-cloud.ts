@@ -39,10 +39,10 @@ export const QUESTIONS_3_1_CLOUD: Question[] = [
     pool: "lesson-check",
     stem: "Which responsibility stays with the customer in on-premises, IaaS, PaaS AND SaaS models?",
     choices: [
-      { id: "a", text: "Managing user accounts and protecting the organization's data", rationale: "Correct. Data and access are always the customer's." },
+      { id: "a", text: "Managing user accounts and protecting its data", rationale: "Correct. Data and access are always the customer's." },
       { id: "b", text: "Patching the hypervisor", rationale: "That moves to the provider in every cloud model." },
       { id: "c", text: "Maintaining data center power", rationale: "That belongs to the provider in cloud models." },
-      { id: "d", text: "Patching the SaaS application code", rationale: "The SaaS provider maintains its own application." },
+      { id: "d", text: "Patching the code of the SaaS application itself", rationale: "The SaaS provider maintains its own application." },
     ],
     correct: ["a"],
     explanation: "The NSA shared responsibility sheet lists data, endpoints, accounts and access control policies as always the customer's responsibility.",
@@ -77,7 +77,7 @@ export const QUESTIONS_3_1_CLOUD: Question[] = [
     pool: "lesson-check",
     stem: "A team deploys all cloud networks from version-controlled templates. One template opens a storage bucket to the public, and it is reused in 40 projects. Which practice would BEST have prevented this?",
     choices: [
-      { id: "a", text: "Scanning IaC templates for misconfigurations and reviewing changes before deployment", rationale: "Correct. Catches the error once, before it is copied everywhere." },
+      { id: "a", text: "Scanning IaC templates before deployment", rationale: "Correct. Catches the error once, before it is copied everywhere." },
       { id: "b", text: "Stopping use of version control", rationale: "Version control is what makes review and rollback possible." },
       { id: "c", text: "Deploying everything manually instead", rationale: "Manual builds are less consistent and harder to review." },
       { id: "d", text: "Giving every developer full admin rights", rationale: "That increases risk." },
@@ -96,7 +96,7 @@ export const QUESTIONS_3_1_CLOUD: Question[] = [
     pool: "lesson-check",
     stem: "A team moves an image-processing job to serverless functions. Which security task becomes MORE important for the team?",
     choices: [
-      { id: "a", text: "Giving each function least-privilege permissions and validating every event input", rationale: "Correct. With no servers to manage, function permissions and inputs are the main attack surface." },
+      { id: "a", text: "Giving each function least-privilege permissions", rationale: "Correct. With no servers to manage, function permissions and inputs are the main attack surface." },
       { id: "b", text: "Patching the operating system of the function hosts", rationale: "The provider manages the underlying OS in serverless." },
       { id: "c", text: "Replacing failed hard drives", rationale: "Hardware is the provider's responsibility." },
       { id: "d", text: "Managing data center access badges", rationale: "Physical security belongs to the provider." },
@@ -153,8 +153,8 @@ export const QUESTIONS_3_1_CLOUD: Question[] = [
     pool: "practice",
     stem: "What is the MAIN security challenge introduced by using three different public cloud providers?",
     choices: [
-      { id: "a", text: "Keeping identity, policy and monitoring consistent across different tools and defaults", rationale: "Correct. Each provider works differently, so gaps appear between them." },
-      { id: "b", text: "Physical security of each provider's data centers", rationale: "Each provider handles its own physical security." },
+      { id: "a", text: "Keeping identity, policy and monitoring consistent", rationale: "Correct. Each provider works differently, so gaps appear between them." },
+      { id: "b", text: "Physical security of each provider's own data centers", rationale: "Each provider handles its own physical security." },
       { id: "c", text: "The need to buy more servers", rationale: "Multicloud doesn't require buying servers." },
       { id: "d", text: "Cloud computing can't use encryption", rationale: "All major models support encryption." },
     ],
@@ -230,8 +230,8 @@ export const QUESTIONS_3_1_CLOUD: Question[] = [
     pool: "practice",
     stem: "An attacker uses a stolen cloud admin key to create new virtual machines in a customer's account. Why should the customer, not only the provider, be watching for this?",
     choices: [
-      { id: "a", text: "Providers don't generally detect exploitation caused by customer-side mistakes such as stolen credentials", rationale: "Correct. The NSA sheet tells customers to hunt for intrusions in their own tenant." },
-      { id: "b", text: "Providers are not allowed to log any activity", rationale: "Providers offer extensive logging; customers must use it." },
+      { id: "a", text: "Providers don't generally detect customer-side mistakes", rationale: "Correct. The NSA sheet tells customers to hunt for intrusions in their own tenant." },
+      { id: "b", text: "Providers are not allowed to log any activity in a customer's account", rationale: "Providers offer extensive logging; customers must use it." },
       { id: "c", text: "Virtual machines can't be monitored", rationale: "They can, through cloud logs and agents." },
       { id: "d", text: "Stolen keys always expire within seconds", rationale: "Static keys can remain valid for a long time." },
     ],

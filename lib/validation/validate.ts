@@ -23,7 +23,7 @@ import {
   type SourceRef,
 } from "@/lib/content/schemas";
 import { formStatus } from "@/lib/exams/blueprint";
-import { ANSWER_LENGTH_WARN_PCT, answerLengthStat, type AnswerLengthStat } from "@/lib/validation/answer-length";
+import { ANSWER_LENGTH_MIN_SAMPLE, ANSWER_LENGTH_WARN_PCT, answerLengthStat, type AnswerLengthStat } from "@/lib/validation/answer-length";
 
 export interface ContentBundle {
   blueprint: ExamBlueprint;
@@ -64,6 +64,8 @@ export interface ValidationReport {
   coverage: ObjectiveCoverage[];
   counts: { lessons: number; questions: number; mockQuestions: number; flashcards: number; objectives: number; subtopics: number; days: number };
   examForms: ExamFormReport[];
+  /** The same answer-length measurement for each pool the learner practises from (practice, lesson-check, diagnostic). */
+  answerLengthByPool: { pool: string; stat: AnswerLengthStat }[];
 }
 
 function check<T>(schema: z.ZodType<T>, items: unknown[], label: string, errors: string[]) {
@@ -204,6 +206,19 @@ export function validateContent(b: ContentBundle): ValidationReport {
   }
   for (const id of mockIds) if (!formOf.has(id)) errors.push(`question ${id}: reserved mock question is not on any exam form`);
 
+  // The same tell in the pools the learner practises from. A handful of
+  // questions says nothing, so small pools are measured but not warned about.
+  const answerLengthByPool: ValidationReport["answerLengthByPool"] = [];
+  for (const pool of ["practice", "lesson-check", "diagnostic"]) {
+    const stat = answerLengthStat(b.questions.filter((q) => q.pool === pool));
+    if (stat.single === 0) continue;
+    answerLengthByPool.push({ pool, stat });
+    if (stat.single >= ANSWER_LENGTH_MIN_SAMPLE && stat.pct >= ANSWER_LENGTH_WARN_PCT)
+      warnings.push(
+        `${pool} questions: the correct choice is the longest in ${stat.correctLongest} of ${stat.single} single-answer questions (${stat.pct}%; chance would give about ${stat.chancePct}%). Even out the choice lengths.`,
+      );
+  }
+
   // A reserved question must not be a reworded copy of a question the learner
   // meets elsewhere. Exact duplicates are caught above; this catches near copies.
   const words = (text: string) => new Set(norm(text).split(" ").filter((w) => w.length > 3));
@@ -272,5 +287,6 @@ export function validateContent(b: ContentBundle): ValidationReport {
       days: b.curriculum.length,
     },
     examForms,
+    answerLengthByPool,
   };
 }

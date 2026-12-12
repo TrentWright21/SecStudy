@@ -141,7 +141,7 @@ export const QUESTIONS_1_2: Question[] = [
     stem:
       "An engineer edits a production firewall configuration directly on the device. A week later nobody can tell what changed or restore the prior rules. Which practice would BEST address both problems?",
     choices: [
-      { id: "a", text: "Store configurations in version control and apply changes from there", rationale: "Correct. Version control records who changed what and when, and keeps prior versions for rollback." },
+      { id: "a", text: "Keep the configuration in version control", rationale: "Correct. Version control records who changed what and when, and keeps prior versions for rollback." },
       { id: "b", text: "Restart the firewall weekly", rationale: "Restarts do not record or restore configuration history." },
       { id: "c", text: "Add the engineer to the CAB", rationale: "CAB membership does not create a change history." },
       { id: "d", text: "Switch the firewall to a deny-list model", rationale: "This changes filtering behavior, not change tracking." },
@@ -161,7 +161,7 @@ export const QUESTIONS_1_2: Question[] = [
     stem:
       "A proposed change will open an inbound port on a server that stores customer payment data so a new partner can connect. What should the impact analysis emphasize MOST from a security perspective?",
     choices: [
-      { id: "a", text: "How the new exposure changes risk to the payment data and how to limit it, such as restricting source addresses", rationale: "Correct. Security impact analysis looks at new attack surface and how to minimize it." },
+      { id: "a", text: "How the new exposure changes the risk to payment data", rationale: "Correct. Security impact analysis looks at new attack surface and how to minimize it." },
       { id: "b", text: "How long the change meeting will last", rationale: "Meeting length is not a security impact." },
       { id: "c", text: "Which team will update the help desk knowledge base", rationale: "Useful, but not the main security consideration." },
       { id: "d", text: "Whether the server's hostname follows naming standards", rationale: "Naming has no meaningful security impact here." },
@@ -221,7 +221,7 @@ export const QUESTIONS_1_2: Question[] = [
     stem: "An organization wants every engineer to apply monthly OS patches the same way, with the same checks. Which document BEST supports this?",
     choices: [
       { id: "a", text: "Standard operating procedure", rationale: "Correct. An SOP gives repeatable, documented steps for a routine task." },
-      { id: "b", text: "Network diagram", rationale: "A diagram shows topology, not task steps." },
+      { id: "b", text: "Network architecture diagram", rationale: "A diagram shows topology, not task steps." },
       { id: "c", text: "Backout plan", rationale: "A backout plan covers reverting one change, not routine consistency." },
       { id: "d", text: "Risk register", rationale: "A risk register tracks risks, not procedures." },
     ],

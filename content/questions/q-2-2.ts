@@ -61,7 +61,7 @@ export const QUESTIONS_2_2: Question[] = [
     stem: "According to CISA, which description defines an insider?",
     choices: [
       { id: "a", text: "Anyone physically inside the organization's buildings", rationale: "Location is not the test; a remote contractor with access is also an insider." },
-      { id: "b", text: "Any person who has or had authorized access to or knowledge of the organization's resources", rationale: "Correct. This is CISA's definition, and it includes former staff and contractors." },
+      { id: "b", text: "Anyone who has or had authorized access or knowledge", rationale: "Correct. This is CISA's definition, and it includes former staff and contractors." },
       { id: "c", text: "Only current full-time employees", rationale: "Contractors, vendors and former employees can also be insiders." },
       { id: "d", text: "Any attacker who has gained a foothold on the internal network", rationale: "An outside attacker on the network is still external; insiders were granted access legitimately." },
     ],
@@ -101,9 +101,9 @@ export const QUESTIONS_2_2: Question[] = [
       "An analyst stores a customer export in a cloud folder shared with \"anyone with the link\" so they can open it at home. A search engine later indexes the link. How should this threat actor be classified?",
     choices: [
       { id: "a", text: "Malicious insider", rationale: "There was no intent to harm the organization." },
-      { id: "b", text: "Unintentional (accidental or negligent) insider", rationale: "Correct. An authorized user exposed data through carelessness, without malice." },
+      { id: "b", text: "Unintentional insider", rationale: "Correct. An authorized user exposed data through carelessness, without malice." },
       { id: "c", text: "Competitor", rationale: "No rival organization was involved." },
-      { id: "d", text: "Unskilled attacker", rationale: "No outside attacker took any action." },
+      { id: "d", text: "Unskilled external attacker", rationale: "No outside attacker took any action." },
     ],
     correct: ["b"],
     explanation: "CISA describes unintentional insider threats as negligence (carelessness) or accidents (mistakes). The fix is training and guardrails such as sharing restrictions and DLP.",
@@ -201,7 +201,7 @@ export const QUESTIONS_2_2: Question[] = [
       "A risk analyst must rank two adversaries. Group A is extremely capable but has never shown interest in the analyst's industry. Group B is moderately capable and has attacked three similar organizations this month. Following NIST SP 800-30 Rev. 1, which factors should drive the likelihood ranking?",
     choices: [
       { id: "a", text: "Capability alone, so Group A ranks higher", rationale: "SP 800-30 weighs more than capability; ignoring intent and targeting misjudges likelihood." },
-      { id: "b", text: "Capability, intent and targeting together, which may rank Group B higher", rationale: "Correct. SP 800-30 Rev. 1 bases adversarial likelihood on capability, intent and targeting; B is actively targeting the sector." },
+      { id: "b", text: "Capability, intent and targeting together", rationale: "Correct. SP 800-30 Rev. 1 bases adversarial likelihood on capability, intent and targeting; B is actively targeting the sector." },
       { id: "c", text: "Country of origin of each group", rationale: "Origin is not one of the factors and is often uncertain." },
       { id: "d", text: "Media coverage of each group", rationale: "Publicity does not measure capability, intent or targeting." },
     ],

@@ -58,7 +58,7 @@ export const QUESTIONS_4_7_IR_CONTAINMENT_POST: Question[] = [
     pool: "lesson-check",
     stem: "A ransom note at Copperline Freight links to a chat page run by the attackers. A systems administrator offers to use it to ask for a few more days. What is the BEST response?",
     choices: [
-      { id: "a", text: "Refer the demand to senior leadership and legal counsel, who decide whether anyone contacts the attackers and who does it", rationale: "Correct. Responding to an extortion demand is a leadership decision taken with legal advice, usually with the insurer and law enforcement involved." },
+      { id: "a", text: "Refer the demand to senior leadership and legal counsel", rationale: "Correct. Responding to an extortion demand is a leadership decision taken with legal advice, usually with the insurer and law enforcement involved." },
       { id: "b", text: "Agree, because asking for more time commits the company to nothing", rationale: "Unplanned contact reveals information and pressure to the attacker and starts a negotiation that nobody authorized." },
       { id: "c", text: "Pay the demand quickly so that the price does not rise", rationale: "Paying guarantees nothing, may be unlawful, and is not a decision for technical staff acting under time pressure." },
       { id: "d", text: "Reply that the police have been called, to frighten the attackers off", rationale: "Provoking the attacker is still unauthorized contact and may trigger publication of stolen data." },
@@ -80,7 +80,7 @@ export const QUESTIONS_4_7_IR_CONTAINMENT_POST: Question[] = [
       { id: "a", text: "When the investigation is complete, so that the report is accurate", rationale: "The clock starts when the controller becomes aware of the breach, not when the investigation ends." },
       { id: "b", text: "Only if a ransom is paid", rationale: "Whether a ransom is paid has no bearing on the duty to notify a personal data breach." },
       { id: "c", text: "Only if affected customers complain", rationale: "The duty to notify does not depend on complaints from the people affected." },
-      { id: "d", text: "Without undue delay and, where feasible, within 72 hours of becoming aware, with further details supplied later if necessary", rationale: "Correct. Article 33 sets the 72-hour expectation and allows information to be provided in phases." },
+      { id: "d", text: "Without undue delay and, where feasible, within 72 hours", rationale: "Correct. Article 33 sets the 72-hour expectation and allows information to be provided in phases." },
     ],
     correct: ["d"],
     explanation: "GDPR Article 33: notify without undue delay and, where feasible, not later than 72 hours after becoming aware, unless the breach is unlikely to result in a risk to people. Information may follow in phases.",
@@ -98,7 +98,7 @@ export const QUESTIONS_4_7_IR_CONTAINMENT_POST: Question[] = [
     choices: [
       { id: "a", text: "A root cause must name the threat actor responsible", rationale: "Identifying the actor can be part of the analysis, but it is not what makes a cause a root cause." },
       { id: "b", text: "A root cause must be a software vulnerability with a published identifier", rationale: "Root causes are often missing controls or weak processes, not only software flaws." },
-      { id: "c", text: "It describes how the incident began, not the underlying weakness that let one click cause so much damage", rationale: "Correct. Asking why again leads to causes the organization can fix, such as missing MFA or a flat network." },
+      { id: "c", text: "It describes how the incident began, not the weakness behind it", rationale: "Correct. Asking why again leads to causes the organization can fix, such as missing MFA or a flat network." },
       { id: "d", text: "Root causes are determined by the regulator, not by the organization", rationale: "The organization carries out its own root cause analysis as part of the response." },
     ],
     correct: ["c"],
@@ -194,7 +194,7 @@ export const QUESTIONS_4_7_IR_CONTAINMENT_POST: Question[] = [
     choices: [
       { id: "a", text: "Reporting transfers legal responsibility for the breach to the police", rationale: "Responsibility for protecting the data and meeting reporting duties stays with the organization." },
       { id: "b", text: "Law enforcement will rebuild the affected systems", rationale: "Recovery is the organization's own work; law enforcement investigates the crime." },
-      { id: "c", text: "Law enforcement may hold decryption tools or intelligence on the group, and reports help protect other victims", rationale: "Correct. CISA advises consulting federal law enforcement about possible decryptors even when other mitigation is possible." },
+      { id: "c", text: "Law enforcement may hold decryption tools or intelligence", rationale: "Correct. CISA advises consulting federal law enforcement about possible decryptors even when other mitigation is possible." },
       { id: "d", text: "A police report replaces the notification owed to the privacy regulator", rationale: "Mandatory reporting to a regulator is a separate duty with its own deadline and content." },
     ],
     correct: ["c"],
@@ -212,7 +212,7 @@ export const QUESTIONS_4_7_IR_CONTAINMENT_POST: Question[] = [
     stem: "Riverbend Water's full post-incident report describes the weakness the attacker used and the gaps found in monitoring. Customers whose account details were exposed also need to be informed. What is the BEST approach?",
     choices: [
       { id: "a", text: "Publish the full report on the website so that everyone receives the same information", rationale: "The full report describes weaknesses in detail and would help the next attacker." },
-      { id: "b", text: "Send customers their own notice with what happened, what data was involved and what they can do; keep the full report for those who need it", rationale: "Correct. Each audience gets the confirmed facts that concern it. The technical detail is limited to those who act on it." },
+      { id: "b", text: "Send customers their own notice of what happened and what they can do", rationale: "Correct. Each audience gets the confirmed facts that concern it. The technical detail is limited to those who act on it." },
       { id: "c", text: "Tell customers nothing until every action in the report has been completed", rationale: "Customers need timely information to protect themselves, and the law may require it." },
       { id: "d", text: "Let each engineer answer customer questions individually", rationale: "Uncoordinated answers produce inconsistent and inaccurate statements. Use one spokesperson." },
     ],
@@ -232,7 +232,7 @@ export const QUESTIONS_4_7_IR_CONTAINMENT_POST: Question[] = [
     choices: [
       { id: "a", text: "Restore from backup; isolate the server; capture evidence; remove the attacker's access", rationale: "Restoring first puts clean data onto a network the attacker still controls, and overwrites evidence." },
       { id: "b", text: "Capture evidence; hold the lessons-learned review; isolate the server; restore from backup", rationale: "Containment cannot wait for evidence collection, and the review comes after recovery." },
-      { id: "c", text: "Isolate the server; capture evidence; remove the attacker's access and fix the weakness; restore from a verified backup; hold the lessons-learned review", rationale: "Correct. Contain, preserve evidence, eradicate, recover, then review." },
+      { id: "c", text: "Isolate the server; capture evidence; remove the attacker's access; restore from backup", rationale: "Correct. Contain, preserve evidence, eradicate, then recover from a verified backup. The lessons-learned review follows once service is back." },
       { id: "d", text: "Isolate the server; restore from backup; capture evidence; remove the attacker's access", rationale: "Restoring before evidence capture destroys the evidence, and before eradication it invites a repeat." },
     ],
     correct: ["c"],

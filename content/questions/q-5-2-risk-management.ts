@@ -195,7 +195,7 @@ export const QUESTIONS_5_2_RISK_MANAGEMENT: Question[] = [
       { id: "a", text: "The register uses qualitative ratings", rationale: "Qualitative ratings are a legitimate method. The age of the entries is the problem, not the scale." },
       { id: "b", text: "The register was first created for an audit", rationale: "Why a register was started matters less than whether it is kept current." },
       { id: "c", text: "Each risk has only one owner", rationale: "One accountable owner per risk is what a register should have." },
-      { id: "d", text: "The register has not been reviewed, so it no longer describes the company's risks", rationale: "Correct. Assets, threats and controls have all changed. Without review, the ratings and responses describe a company that no longer exists." },
+      { id: "d", text: "The register has not been reviewed", rationale: "Correct. Assets, threats and controls have all changed. Without review, the ratings and responses describe a company that no longer exists." },
     ],
     correct: ["d"],
     explanation: "Risk assessments are not one-time activities. A register is reviewed on a schedule and whenever something significant changes, such as new systems, sites or threats.",
@@ -212,7 +212,7 @@ export const QUESTIONS_5_2_RISK_MANAGEMENT: Question[] = [
     stem: "A regulation requires Riverbend Water to report certain incidents to its regulator within a fixed time. A department manager proposes recording 'late reporting' in the risk register as an accepted risk, because such incidents are rare and reporting is inconvenient. What is the BEST response?",
     choices: [
       { id: "a", text: "Agree, provided the manager signs the acceptance", rationale: "A manager's signature does not remove a legal duty. The organization would still be in breach." },
-      { id: "b", text: "Decline: a legal obligation is outside what the organization can choose to accept", rationale: "Correct. Laws and regulations set a floor. Risk acceptance applies to risks inside the appetite, and breaking the law is not inside it." },
+      { id: "b", text: "Decline: a legal obligation cannot be accepted", rationale: "Correct. Laws and regulations set a floor. Risk acceptance applies to risks inside the appetite, and breaking the law is not inside it." },
       { id: "c", text: "Agree, and buy insurance against the fine", rationale: "Insurance does not make the organization compliant, and the duty to report would still be broken." },
       { id: "d", text: "Agree, because the ALE of a rare event is low", rationale: "A low expected loss does not make a legal duty optional." },
     ],

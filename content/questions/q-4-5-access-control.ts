@@ -193,7 +193,7 @@ export const QUESTIONS_4_5_ACCESS_CONTROL: Question[] = [
     stem: "An auditor at Copperline Freight asks for one example of a logical (technical) access policy and one of an administrative (business) access policy. Which pair is correct?",
     choices: [
       { id: "a", text: "Technical: managers approve access requests. Administrative: the VPN requires MFA.", rationale: "These are reversed. Approval by a manager is a human procedure; an MFA requirement is enforced by the system." },
-      { id: "b", text: "Technical: the directory locks an account after repeated failed sign-ins. Administrative: a written rule that a manager must approve each access request.", rationale: "Correct. The lockout is enforced by a system; the approval rule is a documented procedure people follow." },
+      { id: "b", text: "Technical: account lockout. Administrative: managers approve access requests.", rationale: "Correct. The lockout is enforced by a system; the approval rule is a documented procedure people follow." },
       { id: "c", text: "Technical: the acceptable use policy. Administrative: session timeout after 15 minutes.", rationale: "An acceptable use policy is a written document, and a session timeout is a system setting; the labels are swapped." },
       { id: "d", text: "Technical: annual security awareness training. Administrative: firewall rules.", rationale: "Training is an administrative activity and firewall rules are technical, so both are mislabelled." },
     ],
@@ -233,7 +233,7 @@ export const QUESTIONS_4_5_ACCESS_CONTROL: Question[] = [
       { id: "a", text: "The site stores the user's fingerprint and compares it at each sign-in", rationale: "The biometric check happens on the user's device and the biometric data never goes to the site." },
       { id: "b", text: "A passkey is a long random password that the browser types for the user", rationale: "That describes a password manager. A passkey is a key pair, with no shared secret sent to the site." },
       { id: "c", text: "A passkey works on any site that asks for it, which makes sign-in portable", rationale: "A passkey is tied to the site it was created for; that binding is what makes it phishing-resistant." },
-      { id: "d", text: "The private key stays with the user's device, the site holds only a public key, and the user unlocks it locally with a biometric or PIN", rationale: "Correct. The site never receives a reusable secret, so there is nothing to phish or to steal from its database." },
+      { id: "d", text: "The private key stays on the device; the site holds a public key", rationale: "Correct. The site never receives a reusable secret, so there is nothing to phish or to steal from its database." },
     ],
     correct: ["d"],
     explanation: "FIDO Alliance: passkeys replace passwords with cryptographic key pairs; the user approves with the device's biometric or PIN, and biometric data never leaves the device.",

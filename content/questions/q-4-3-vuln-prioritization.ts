@@ -21,7 +21,7 @@ export const QUESTIONS_4_3_VULN_PRIORITIZATION: Question[] = [
     stem: "A scan at Lakeside Outfitters reports two vulnerabilities. One is CVSS 9.8 on a test server with no network route to other systems. The other is CVSS 7.2 on a domain controller and is listed in a catalog of actively exploited vulnerabilities. Which should be remediated FIRST?",
     choices: [
       { id: "a", text: "The test server, because 9.8 is the higher score", rationale: "The score ignores that the server is isolated and holds nothing of value." },
-      { id: "b", text: "The domain controller, because it is being exploited in the wild and is a critical asset", rationale: "Correct. Active exploitation plus asset criticality outweigh a higher base score on an isolated system." },
+      { id: "b", text: "The domain controller, because it is being exploited", rationale: "Correct. Active exploitation plus asset criticality outweigh a higher base score on an isolated system." },
       { id: "c", text: "Neither, until the next annual penetration test confirms them", rationale: "Waiting for a yearly test leaves a known, exploited flaw open for months." },
       { id: "d", text: "Both at exactly the same time, since both are high or critical", rationale: "Treating everything as equal is the absence of prioritization." },
     ],
@@ -116,7 +116,7 @@ export const QUESTIONS_4_3_VULN_PRIORITIZATION: Question[] = [
     stem: "A member of the public finds that a city utility's website exposes other customers' bills. She wants to report it but worries about being accused of hacking. Which document from the utility would MOST directly address her concern?",
     choices: [
       { id: "a", text: "An asset inventory", rationale: "An inventory lists the utility's assets; it gives a reporter no guidance or protection." },
-      { id: "b", text: "A responsible disclosure policy with a commitment not to pursue good-faith reporters", rationale: "Correct. It tells finders how to report and that good-faith research won't lead to legal action." },
+      { id: "b", text: "A responsible disclosure policy", rationale: "Correct. It tells finders how to report and that good-faith research won't lead to legal action." },
       { id: "c", text: "A certificate of destruction", rationale: "That records the disposal of media." },
       { id: "d", text: "A change management backout plan", rationale: "That covers reversing a failed change." },
     ],
@@ -174,7 +174,7 @@ export const QUESTIONS_4_3_VULN_PRIORITIZATION: Question[] = [
     choices: [
       { id: "a", text: "Wait for the patch so that only one change is needed", rationale: "An exploited, exposed system shouldn't stay open while waiting." },
       { id: "b", text: "Request a one-year exception and take no other action", rationale: "An exception without a compensating control leaves the attack path open." },
-      { id: "c", text: "Apply the vendor's mitigation now as an emergency change, then install the patch when it is released", rationale: "Correct. An emergency mitigation reduces risk before a patch exists and is replaced by the permanent fix." },
+      { id: "c", text: "Apply the vendor's mitigation now, then patch on release", rationale: "Correct. An emergency mitigation reduces risk before a patch exists and is replaced by the permanent fix." },
       { id: "d", text: "Rescan the gateway weekly until the finding clears by itself", rationale: "Scanning observes the problem; it does nothing to reduce the risk." },
     ],
     correct: ["c"],
@@ -211,7 +211,7 @@ export const QUESTIONS_4_3_VULN_PRIORITIZATION: Question[] = [
     stem: "The security team at Riverbend Water must brief executives each quarter on the vulnerability management program. Which content is MOST useful for that audience?",
     choices: [
       { id: "a", text: "The complete raw scanner output for every host", rationale: "Thousands of raw lines don't support a decision at executive level." },
-      { id: "b", text: "Trends: critical findings open, time to remediate, overdue items and accepted risks", rationale: "Correct. Management needs a summary of risk and progress, and visibility of risks accepted on their behalf." },
+      { id: "b", text: "Trends in open critical findings and time to remediate", rationale: "Correct. Management needs a summary of risk and progress, and visibility of risks accepted on their behalf." },
       { id: "c", text: "The administrator passwords used for credentialed scans", rationale: "Credentials must never appear in a report." },
       { id: "d", text: "Exploit code for each open vulnerability", rationale: "Exploit code is neither useful nor appropriate for an executive briefing." },
     ],

@@ -21,7 +21,7 @@ export const QUESTIONS_2_4: Question[] = [
     stem:
       "A program verifies that a user may write to /tmp/report, then a moment later opens it for writing. In between, an attacker replaces it with a link to a system file. What vulnerability is this?",
     choices: [
-      { id: "a", text: "Time-of-check to time-of-use race condition", rationale: "Correct. The resource changed between the check and the use." },
+      { id: "a", text: "TOCTOU race condition", rationale: "Correct. The resource changed between the check and the use." },
       { id: "b", text: "Hardcoded secret", rationale: "No credential is embedded in the code." },
       { id: "c", text: "Public object storage", rationale: "This happens on a local file system." },
       { id: "d", text: "Zero-day", rationale: "Zero-day describes patch availability, not this class of flaw." },
@@ -79,9 +79,9 @@ export const QUESTIONS_2_4: Question[] = [
     pool: "lesson-check",
     stem: "A researcher reports they can download a company's customer exports from a cloud storage URL without signing in. What is the MOST likely cause?",
     choices: [
-      { id: "a", text: "The storage bucket is configured for public read access", rationale: "Correct. Public object storage exposes data to anyone with the URL." },
+      { id: "a", text: "The bucket allows public read access", rationale: "Correct. Public object storage exposes data to anyone with the URL." },
       { id: "b", text: "A TOCTOU race condition", rationale: "No timing issue is involved; access is simply allowed." },
-      { id: "c", text: "An expired TLS certificate", rationale: "Certificate problems cause warnings, not open data access." },
+      { id: "c", text: "An expired TLS certificate on the storage endpoint", rationale: "Certificate problems cause warnings, not open data access." },
       { id: "d", text: "A malicious update", rationale: "Nothing indicates a compromised software update." },
     ],
     correct: ["a"],
@@ -117,8 +117,8 @@ export const QUESTIONS_2_4: Question[] = [
     pool: "lesson-check",
     stem: "Attackers exploit a flaw that the software vendor did not know about and has no patch for. Which statement is MOST accurate?",
     choices: [
-      { id: "a", text: "It is a zero-day; defense in depth and behavior-based detection are the main protections until a patch exists", rationale: "Correct. With no patch and no signature, layered controls limit the damage." },
-      { id: "b", text: "Signature-based antivirus will reliably block it", rationale: "Signatures need prior knowledge of the exploit." },
+      { id: "a", text: "It is a zero-day; rely on layered defenses until a patch exists", rationale: "Correct. With no patch and no signature, layered controls limit the damage." },
+      { id: "b", text: "Signature-based antivirus will reliably detect and block every attempt", rationale: "Signatures need prior knowledge of the exploit." },
       { id: "c", text: "Applying all current patches fully prevents it", rationale: "No patch exists for this flaw yet." },
       { id: "d", text: "It is a misconfiguration", rationale: "The flaw is in the vendor's code, not a setting." },
     ],
@@ -155,7 +155,7 @@ export const QUESTIONS_2_4: Question[] = [
     pool: "practice",
     stem: "A web server also has its database port and a file-sharing service reachable from the internet, though neither is needed externally. Which hardening step comes FIRST?",
     choices: [
-      { id: "a", text: "Disable or restrict the unneeded services and ports", rationale: "Correct. Removing unnecessary listening services reduces the attack surface." },
+      { id: "a", text: "Disable the unneeded services", rationale: "Correct. Removing unnecessary listening services reduces the attack surface." },
       { id: "b", text: "Buy a larger server", rationale: "Capacity has nothing to do with exposure." },
       { id: "c", text: "Change the website's color scheme", rationale: "Cosmetic changes don't affect security." },
       { id: "d", text: "Publish the server's IP address", rationale: "That increases exposure." },
@@ -174,7 +174,7 @@ export const QUESTIONS_2_4: Question[] = [
     pool: "practice",
     stem: "A cloud provider patches a flaw that let code in one customer's virtual machine read memory belonging to other customers' VMs on the same host. Which vulnerability category is this?",
     choices: [
-      { id: "a", text: "Virtualization (VM escape / isolation failure)", rationale: "Correct. Isolation between guests on a hypervisor broke down." },
+      { id: "a", text: "Virtualization", rationale: "Correct. Isolation between guests on a hypervisor broke down." },
       { id: "b", text: "Public repository", rationale: "No code repository is involved." },
       { id: "c", text: "Hardcoded secret", rationale: "No embedded credential is involved." },
       { id: "d", text: "Unsafe exception handling", rationale: "The issue is isolation, not error handling." },

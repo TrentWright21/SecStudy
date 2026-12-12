@@ -167,7 +167,7 @@ export const QUESTIONS_1_3_ENCRYPTION: Question[] = [
     pool: "practice",
     stem: "Why do protocols such as TLS and S/MIME use asymmetric cryptography only to establish or protect a key, then switch to symmetric encryption for the data?",
     choices: [
-      { id: "a", text: "Asymmetric operations are slow and limited to small inputs, while symmetric ciphers are fast for bulk data", rationale: "Correct. Hybrid designs get key distribution from asymmetric and speed from symmetric." },
+      { id: "a", text: "Asymmetric operations are far slower for bulk data", rationale: "Correct. Hybrid designs get key distribution from asymmetric and speed from symmetric." },
       { id: "b", text: "Symmetric encryption provides non-repudiation", rationale: "Symmetric keys are shared, so they cannot prove which party acted." },
       { id: "c", text: "Asymmetric encryption cannot provide confidentiality", rationale: "It can; it is just impractical for bulk data." },
       { id: "d", text: "Symmetric keys never need to be exchanged", rationale: "They do, which is exactly what the asymmetric step solves." },

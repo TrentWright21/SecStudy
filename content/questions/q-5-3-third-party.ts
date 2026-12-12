@@ -214,7 +214,7 @@ export const QUESTIONS_5_3_THIRD_PARTY: Question[] = [
       { id: "a", text: "Copperline has no obligations, because the risk was transferred by contract", rationale: "A contract can move financial liability. It does not remove Copperline's duties to its employees and regulators." },
       { id: "b", text: "Copperline has no obligations, because the bureau held the data", rationale: "Copperline collected the data and chose the bureau. Where the data sat does not change who answers for it." },
       { id: "c", text: "Copperline must end the contract immediately", rationale: "Ending the contract may or may not be the right response, and doing it at once would stop payroll. It is not what defines Copperline's position." },
-      { id: "d", text: "Copperline remains accountable to its employees and regulators, and can recover costs from the bureau under the contract", rationale: "Correct. Outsourcing shares the financial consequences, but accountability for the data stays with the organization that outsourced the work." },
+      { id: "d", text: "Copperline remains accountable to its employees and regulators", rationale: "Correct. Outsourcing shares the financial consequences, but accountability for the data stays with the organization that outsourced the work." },
     ],
     correct: ["d"],
     explanation: "Transfer moves cost, not responsibility. This is why due diligence, contract terms and continued monitoring matter for any vendor that holds your data.",

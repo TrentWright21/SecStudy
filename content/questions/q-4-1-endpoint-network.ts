@@ -20,10 +20,10 @@ export const QUESTIONS_4_1_ENDPOINT_NETWORK: Question[] = [
     pool: "lesson-check",
     stem: "Analysts need to see which processes ran on a compromised laptop, what files they changed, and then cut the laptop off from the network remotely. Which tool provides this?",
     choices: [
-      { id: "a", text: "Endpoint detection and response (EDR)", rationale: "Correct. EDR records endpoint activity and supports investigation and containment." },
+      { id: "a", text: "Endpoint detection and response", rationale: "Correct. EDR records endpoint activity and supports investigation and containment." },
       { id: "b", text: "A captive portal", rationale: "A captive portal gates guest network access with a web page." },
       { id: "c", text: "A surge protector", rationale: "That protects against voltage spikes." },
-      { id: "d", text: "A web application firewall", rationale: "A WAF filters HTTP traffic to web apps, not laptop process activity." },
+      { id: "d", text: "A web application firewall (WAF)", rationale: "A WAF filters HTTP traffic to web apps, not laptop process activity." },
     ],
     correct: ["a"],
     explanation: "EDR goes beyond antivirus: continuous recording, behavioral detection and response actions such as host isolation.",
@@ -58,8 +58,8 @@ export const QUESTIONS_4_1_ENDPOINT_NETWORK: Question[] = [
     pool: "lesson-check",
     stem: "A firewall has rule 1 'allow any to web server port 443' and rule 2 'deny 198.51.100.66 to any'. Traffic from 198.51.100.66 still reaches the website. Why?",
     choices: [
-      { id: "a", text: "Rules are evaluated top down and the first match wins, so rule 1 allows it before rule 2 is checked", rationale: "Correct. Move the deny rule above the allow rule." },
-      { id: "b", text: "Deny rules never work on firewalls", rationale: "Deny rules work when placed before a matching allow." },
+      { id: "a", text: "The first matching rule wins, so rule 1 allows it", rationale: "Correct. Move the deny rule above the allow rule." },
+      { id: "b", text: "Deny rules never take effect on a stateful firewall", rationale: "Deny rules work when placed before a matching allow." },
       { id: "c", text: "The implicit deny is disabled", rationale: "Implicit deny only applies to traffic matching no rule; this traffic matched rule 1." },
       { id: "d", text: "Port 443 can't be filtered", rationale: "Any port can be filtered." },
     ],
@@ -96,7 +96,7 @@ export const QUESTIONS_4_1_ENDPOINT_NETWORK: Question[] = [
     pool: "lesson-check",
     stem: "A visitor plugs a personal laptop into a wall socket in a meeting room and gets full access to the internal network. Which control prevents this?",
     choices: [
-      { id: "a", text: "802.1X port-based network access control", rationale: "Correct. The port carries no traffic until the device authenticates." },
+      { id: "a", text: "802.1X", rationale: "Correct. The port carries no traffic until the device authenticates." },
       { id: "b", text: "A honeynet", rationale: "It might detect the visitor's activity but wouldn't prevent access." },
       { id: "c", text: "Data masking", rationale: "A data protection method, unrelated to network admission." },
       { id: "d", text: "A UPS", rationale: "Power backup, unrelated." },
@@ -134,7 +134,7 @@ export const QUESTIONS_4_1_ENDPOINT_NETWORK: Question[] = [
     pool: "practice",
     stem: "A Harborview Dental manager loses a company phone containing patient emails. Which capability matters MOST right now?",
     choices: [
-      { id: "a", text: "Remote lock and wipe through mobile device management", rationale: "Correct. MDM can lock the device and delete enterprise data remotely." },
+      { id: "a", text: "Remote lock and wipe through MDM", rationale: "Correct. MDM can lock the device and delete enterprise data remotely." },
       { id: "b", text: "A network-based IDS at head office", rationale: "The phone isn't on the office network." },
       { id: "c", text: "Group Policy on the file server", rationale: "Group Policy configures Windows domain computers, not a lost phone." },
       { id: "d", text: "A captive portal", rationale: "That controls guest Wi-Fi access." },
@@ -153,7 +153,7 @@ export const QUESTIONS_4_1_ENDPOINT_NETWORK: Question[] = [
     pool: "practice",
     stem: "A Linux web server process is exploited, but it can't read files outside the web directory even though it runs with high privileges. Which control MOST likely confined it?",
     choices: [
-      { id: "a", text: "SELinux mandatory access control policy", rationale: "Correct. SELinux policy limits what a labeled process can access regardless of its user privileges." },
+      { id: "a", text: "An SELinux policy", rationale: "Correct. SELinux policy limits what a labeled process can access regardless of its user privileges." },
       { id: "b", text: "A longer password", rationale: "Passwords don't confine a running process." },
       { id: "c", text: "A captive portal", rationale: "Unrelated to process confinement." },
       { id: "d", text: "A block list of websites", rationale: "That filters browsing, not process file access." },
@@ -172,7 +172,7 @@ export const QUESTIONS_4_1_ENDPOINT_NETWORK: Question[] = [
     pool: "practice",
     stem: "A new anomaly-based IPS keeps blocking the nightly backup job as an 'unusual data transfer'. What is this, and what should be done?",
     choices: [
-      { id: "a", text: "A false positive; tune the system so the known backup traffic is recognized as normal", rationale: "Correct. Benign activity was flagged; tuning improves accuracy." },
+      { id: "a", text: "A false positive; tune the system", rationale: "Correct. Benign activity was flagged; tuning improves accuracy." },
       { id: "b", text: "A false negative; disable the IPS", rationale: "A false negative is a missed attack, and disabling protection isn't the fix." },
       { id: "c", text: "A true positive; stop running backups", rationale: "The backup is legitimate and necessary." },
       { id: "d", text: "A honeytoken; alert the incident team", rationale: "No bait data is involved." },
@@ -191,7 +191,7 @@ export const QUESTIONS_4_1_ENDPOINT_NETWORK: Question[] = [
     pool: "practice",
     stem: "An employee returns from three months of leave. Their laptop authenticates successfully, but it's missing critical patches. What should NAC do?",
     choices: [
-      { id: "a", text: "Place it in a quarantine network where it can only reach update servers until it's compliant", rationale: "Correct. Posture checks send non-compliant devices to remediation." },
+      { id: "a", text: "Quarantine it with access only to update servers", rationale: "Correct. Posture checks send non-compliant devices to remediation." },
       { id: "b", text: "Give it full access because the user authenticated", rationale: "Authentication alone doesn't prove the device is safe." },
       { id: "c", text: "Permanently ban the user", rationale: "The device needs remediation, not a ban." },
       { id: "d", text: "Disable the firewall so updates download faster", rationale: "That weakens protection for everyone." },

@@ -96,7 +96,7 @@ export const QUESTIONS_4_5_FEDERATION_SSO: Question[] = [
     pool: "lesson-check",
     stem: "An employee at Pinecrest Timber moved from accounts payable to purchasing two years ago and then to the audit team. An access review finds that she can still create purchase orders and approve payments. What does this describe, and what is the BEST correction?",
     choices: [
-      { id: "a", text: "Permission creep; remove the access from her earlier roles and assign access through groups tied to the current job", rationale: "Correct. Old access was never removed as she moved. Group-based assignment by job and regular reviews prevent it." },
+      { id: "a", text: "Permission creep; remove the access from her earlier roles", rationale: "Correct. Old access was never removed as she moved. Group-based assignment by job and regular reviews prevent it." },
       { id: "b", text: "Identity proofing failure; verify her identity documents again", rationale: "Nobody doubts who she is. The problem is what her account is allowed to do." },
       { id: "c", text: "Federation; disable the trust with the purchasing system", rationale: "This is access inside one organization that built up over time, not a trust between organizations." },
       { id: "d", text: "An orphaned account; delete her account immediately", rationale: "She still works there and uses the account, so it isn't orphaned. Deleting it would stop her working." },
@@ -192,7 +192,7 @@ export const QUESTIONS_4_5_FEDERATION_SSO: Question[] = [
     stem: "Every laptop at Copperline Freight is built from one image, and all share the same password for the built-in local administrator account. An attacker recovers that password from one stolen laptop. What is the MAIN risk, and which control addresses it?",
     choices: [
       { id: "a", text: "The global directory administrator is locked out; create more emergency access accounts", rationale: "A local password on laptops does not lock out directory administrators, and more break-glass accounts add risk." },
-      { id: "b", text: "The attacker can sign in to every laptop as administrator; give each machine a unique, automatically rotated local administrator password", rationale: "Correct. One shared local secret unlocks all machines, enabling lateral movement. Unique rotated passwords contain the loss to one device." },
+      { id: "b", text: "The attacker can administer every laptop; use unique, rotated local passwords", rationale: "Correct. One shared local secret unlocks all machines, enabling lateral movement. Unique rotated passwords contain the loss to one device." },
       { id: "c", text: "Service accounts stop working; store their credentials in a vault", rationale: "Service accounts are a different account type and are not affected by a local administrator password." },
       { id: "d", text: "Federation with partners breaks; reissue the identity provider's signing certificate", rationale: "Local accounts on laptops are not part of the federation trust or its certificates." },
     ],

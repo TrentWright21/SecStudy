@@ -132,9 +132,9 @@ export const QUESTIONS_3_3_DATA_FUNDAMENTALS: Question[] = [
     pool: "practice",
     stem: "A system administrator reads email and browses the web while logged in with a domain admin account. What is the BEST improvement?",
     choices: [
-      { id: "a", text: "Give the admin a separate standard account for daily work and use the privileged account only for admin tasks", rationale: "Correct. Malware from email or web then runs without admin rights." },
+      { id: "a", text: "Give the admin a separate standard account for daily work", rationale: "Correct. Malware from email or web then runs without admin rights." },
       { id: "b", text: "Block the admin from using email", rationale: "Impractical, and doesn't address the risky account use." },
-      { id: "c", text: "Share the admin account with the help desk", rationale: "That removes accountability and spreads privilege." },
+      { id: "c", text: "Share the admin account with the help desk to spread the workload", rationale: "That removes accountability and spreads privilege." },
       { id: "d", text: "Increase the admin password length only", rationale: "Helpful, but malware running as the admin still gets full rights." },
     ],
     correct: ["a"],
@@ -207,8 +207,8 @@ export const QUESTIONS_3_3_DATA_FUNDAMENTALS: Question[] = [
     pool: "practice",
     stem: "A clinic encrypts patient records at rest and in transit. A reviewer points out that records are still exposed while clinicians view them. Which controls BEST address this state?",
     choices: [
-      { id: "a", text: "Least-privilege access to records, automatic session timeouts and endpoint protection on clinic PCs", rationale: "Correct. Data in use is decrypted, so limit who can open it and protect the endpoint." },
-      { id: "b", text: "Stronger disk encryption", rationale: "Disk encryption protects data at rest, not data open in memory." },
+      { id: "a", text: "Least-privilege access and automatic session timeouts", rationale: "Correct. Data in use is decrypted, so limit who can open it and protect the endpoint." },
+      { id: "b", text: "Stronger disk encryption on the clinic PCs and the database server", rationale: "Disk encryption protects data at rest, not data open in memory." },
       { id: "c", text: "Moving to a split-tunnel VPN", rationale: "That doesn't protect data being viewed." },
       { id: "d", text: "Reclassifying records as public", rationale: "That lowers protection." },
     ],

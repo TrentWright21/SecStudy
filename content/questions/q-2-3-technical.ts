@@ -21,7 +21,7 @@ export const QUESTIONS_2_3_TECHNICAL: Question[] = [
     stem:
       "An attacker uses infostealer malware to copy a user's browser cookies, then opens the user's cloud email without being asked for a password or MFA. What was exploited?",
     choices: [
-      { id: "a", text: "A stolen session token (session hijacking)", rationale: "Correct. The cookie carries an already-authenticated session, so sign-in is skipped." },
+      { id: "a", text: "A stolen session token", rationale: "Correct. The cookie carries an already-authenticated session, so sign-in is skipped." },
       { id: "b", text: "A weak password policy", rationale: "No password was used at all." },
       { id: "c", text: "An exposed RDP server", rationale: "Nothing indicates remote desktop access." },
       { id: "d", text: "A malicious USB device", rationale: "The theft was done by malware reading browser data." },
@@ -41,9 +41,9 @@ export const QUESTIONS_2_3_TECHNICAL: Question[] = [
     stem:
       "During an investigation, responders find no malware files. The intruder used PowerShell, WMIC and PsExec, which were already installed. Which technique is this, and which control BEST helps detect it?",
     choices: [
-      { id: "a", text: "Living off the land; centralized logging with behavioral baselines", rationale: "Correct. Joint CISA/NSA/FBI guidance recommends logging and baselines because the tools themselves are legitimate." },
+      { id: "a", text: "Living off the land; logging with behavioral baselines", rationale: "Correct. Joint CISA/NSA/FBI guidance recommends logging and baselines because the tools themselves are legitimate." },
       { id: "b", text: "Fileless phishing; DMARC", rationale: "DMARC protects email; this activity is on endpoints." },
-      { id: "c", text: "Supply chain compromise; vendor contract review", rationale: "No supplier was involved." },
+      { id: "c", text: "Supply chain compromise; a review of every vendor contract", rationale: "No supplier was involved." },
       { id: "d", text: "Living off the land; signature-based antivirus", rationale: "Signatures don't flag legitimate built-in tools." },
     ],
     correct: ["a"],
@@ -61,7 +61,7 @@ export const QUESTIONS_2_3_TECHNICAL: Question[] = [
     stem: "A scan shows a server accepting remote desktop connections directly from the internet. What is the BEST fix?",
     choices: [
       { id: "a", text: "Change RDP to a different port and leave it exposed", rationale: "Moving the port only slows automated scans; the service is still exposed." },
-      { id: "b", text: "Remove direct exposure and require access through a VPN or gateway with MFA", rationale: "Correct. This removes the open door and adds strong authentication." },
+      { id: "b", text: "Require access through a VPN or gateway with MFA", rationale: "Correct. This removes the open door and adds strong authentication." },
       { id: "c", text: "Disable logging on the server to reduce noise", rationale: "That removes visibility and helps attackers." },
       { id: "d", text: "Allow only the administrator account to use RDP", rationale: "The admin account becomes the target; the service is still exposed." },
     ],
@@ -79,7 +79,7 @@ export const QUESTIONS_2_3_TECHNICAL: Question[] = [
     pool: "lesson-check",
     stem: "Why do attackers specifically target managed service providers?",
     choices: [
-      { id: "a", text: "A compromised MSP can be an initial access vector into many customer networks", rationale: "Correct. Joint advisory AA22-131A highlights this cascading effect." },
+      { id: "a", text: "One compromised MSP reaches many customers", rationale: "Correct. Joint advisory AA22-131A highlights this cascading effect." },
       { id: "b", text: "MSPs never use MFA", rationale: "Many do; the attraction is their access, not a universal weakness." },
       { id: "c", text: "MSPs store data only on paper", rationale: "MSPs operate digital systems and remote tools." },
       { id: "d", text: "MSP networks are always isolated from customers", rationale: "The opposite: MSPs have trusted connections into customer environments." },
@@ -98,7 +98,7 @@ export const QUESTIONS_2_3_TECHNICAL: Question[] = [
     pool: "lesson-check",
     stem: "Which reason BEST explains why network infrastructure devices such as firewalls and VPN appliances are attractive targets?",
     choices: [
-      { id: "a", text: "They sit in privileged network positions and usually can't run endpoint protection agents", rationale: "Correct. Compromise gives broad visibility and control with little monitoring." },
+      { id: "a", text: "They sit in privileged network positions", rationale: "Correct. Compromise gives broad visibility and control with little monitoring." },
       { id: "b", text: "They store every user's email", rationale: "Mail is stored on mail servers or cloud services." },
       { id: "c", text: "They are patched automatically every day", rationale: "They are often patched slowly, which is part of the risk." },
       { id: "d", text: "They cannot be reached from the internet", rationale: "Edge devices are internet-facing by design." },
@@ -117,10 +117,10 @@ export const QUESTIONS_2_3_TECHNICAL: Question[] = [
     pool: "lesson-check",
     stem: "A USB drive found in the car park, when plugged in, is detected as a keyboard and opens a command prompt. Which vector and control fit BEST?",
     choices: [
-      { id: "a", text: "External media; restrict removable devices and train users to hand found media to IT", rationale: "Correct. Malicious USB devices are the external media vector." },
+      { id: "a", text: "External media; restrict removable devices", rationale: "Correct. Malicious USB devices are the external media vector." },
       { id: "b", text: "Browser-based; block extensions", rationale: "No browser was involved." },
       { id: "c", text: "Supply chain; audit the MSP", rationale: "The device was a lure, not delivered through a supplier." },
-      { id: "d", text: "Network-based; replace the firewall", rationale: "The attack happened on the endpoint through its USB port." },
+      { id: "d", text: "Network-based; replace the perimeter firewall", rationale: "The attack happened on the endpoint through its USB port." },
     ],
     correct: ["a"],
     explanation: "Some malicious USB devices emulate keyboards to type commands instantly. Device control policies and user awareness are the main defenses.",
@@ -136,8 +136,8 @@ export const QUESTIONS_2_3_TECHNICAL: Question[] = [
     pool: "practice",
     stem: "Which control BEST reduces the risk from malicious browser extensions across a company's laptops?",
     choices: [
-      { id: "a", text: "Centrally managed allow list of approved extensions", rationale: "Correct. Only vetted extensions can be installed." },
-      { id: "b", text: "Clearing browser history weekly", rationale: "History clearing doesn't remove or block extensions." },
+      { id: "a", text: "An allow list of approved extensions", rationale: "Correct. Only vetted extensions can be installed." },
+      { id: "b", text: "Clearing browser history and cookies every week", rationale: "History clearing doesn't remove or block extensions." },
       { id: "c", text: "Using a longer Wi-Fi password", rationale: "Wi-Fi security doesn't control browser add-ons." },
       { id: "d", text: "Disabling DNS", rationale: "That would break browsing without addressing extensions." },
     ],
@@ -156,7 +156,7 @@ export const QUESTIONS_2_3_TECHNICAL: Question[] = [
     stem:
       "Northgate Robotics (fictional) finds that several network switches delivered by a new courier contain unexpected components. Which risk category does NIST SP 800-161r1 address for this situation?",
     choices: [
-      { id: "a", text: "Cybersecurity supply chain risk (counterfeit or tampered products)", rationale: "Correct. C-SCRM covers counterfeit products and malicious functionality introduced through the supply chain." },
+      { id: "a", text: "Cybersecurity supply chain risk", rationale: "Correct. C-SCRM covers counterfeit products and malicious functionality introduced through the supply chain." },
       { id: "b", text: "Social engineering of help desk staff", rationale: "No person was manipulated here." },
       { id: "c", text: "Session hijacking", rationale: "Session hijacking concerns stolen tokens, not hardware." },
       { id: "d", text: "Shoulder surfing", rationale: "That is observing someone's screen or keyboard." },
@@ -175,7 +175,7 @@ export const QUESTIONS_2_3_TECHNICAL: Question[] = [
     pool: "practice",
     stem: "Why is a compromise of a hypervisor's management console more serious than a compromise of a single virtual machine?",
     choices: [
-      { id: "a", text: "It gives control over every guest VM the hypervisor hosts", rationale: "Correct. The console manages all guests, so its compromise exposes them all." },
+      { id: "a", text: "It gives control over every guest VM", rationale: "Correct. The console manages all guests, so its compromise exposes them all." },
       { id: "b", text: "Hypervisor consoles are never logged", rationale: "Consoles can and should be logged; that isn't why the impact is larger." },
       { id: "c", text: "Virtual machines cannot be backed up", rationale: "VMs can be backed up; this doesn't explain the difference." },
       { id: "d", text: "Hypervisors cannot be patched", rationale: "Hypervisors are patched regularly." },

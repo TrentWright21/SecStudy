@@ -183,7 +183,7 @@ export const MOCK_1_D5: Question[] = [
     choices: [
       { id: "a", text: "Proof that employees are following the policy", rationale: "An acknowledgement does not prove behaviour. Monitoring, such as spot checks and automated controls, does that." },
       { id: "b", text: "A formal opinion from an independent auditor that the controls work", rationale: "That describes an attestation by an outside auditor, such as a SOC 2 report." },
-      { id: "c", text: "Evidence that each person knew the rules, which removes the defence of not knowing", rationale: "Correct. An acknowledgement is an individual's record of having received, read and understood a policy." },
+      { id: "c", text: "Evidence that each person knew what the rules were", rationale: "Correct. An acknowledgement is an individual's record of having received, read and understood a policy." },
       { id: "d", text: "A transfer of the company's legal obligations to its staff", rationale: "An acknowledgement records what a person knows. It does not move the organization's own obligations onto individuals." },
     ],
     correct: ["c"],
@@ -288,7 +288,7 @@ export const MOCK_1_D5: Question[] = [
       { id: "a", text: "It is one-to-many delivery, which reaches everyone quickly with the same message", rationale: "One-to-many is a classroom session, webinar or recorded video. Here a trainer works with one person at a time." },
       { id: "b", text: "It is a self-service portal, because each owner learns separately", rationale: "A self-service portal is where people find guidance for themselves when they need it. A booked session with a trainer is not self-service." },
       { id: "c", text: "It is one-to-one delivery, the cheapest way to train a whole workforce", rationale: "It is one-to-one, but that is the most expensive method per head, not the cheapest." },
-      { id: "d", text: "It is one-to-one delivery, the most expensive per head, so it is kept for cases such as executives and sensitive roles", rationale: "Correct. One-to-one training is a trainer with a single person, and its cost per head is why it is reserved for a few people." },
+      { id: "d", text: "It is one-to-one delivery, the most expensive way to train each person", rationale: "Correct. One-to-one training is a trainer with a single person, and its cost per head is why it is reserved for a few people." },
     ],
     correct: ["d"],
     explanation: "One-to-one training is the most expensive per head, so it is kept for executives, people in sensitive roles and corrective coaching. One-to-many delivery, such as a webinar or recorded video, reaches everyone quickly with the same message. Most programs use both.",

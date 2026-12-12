@@ -20,10 +20,10 @@ export const QUESTIONS_1_3_HASHING: Question[] = [
     pool: "lesson-check",
     stem: "An administrator downloads an ISO file and compares its SHA-256 value with the one published on the vendor's site. What does a match confirm?",
     choices: [
-      { id: "a", text: "The file was not altered compared with the file the vendor hashed", rationale: "Correct. Matching digests show integrity." },
+      { id: "a", text: "The file matches the one the vendor hashed", rationale: "Correct. Matching digests show integrity." },
       { id: "b", text: "The file is encrypted", rationale: "Hashing does not encrypt anything." },
       { id: "c", text: "The file contains no malware", rationale: "If the vendor's own file was malicious, the hash would still match." },
-      { id: "d", text: "The vendor's website is authentic", rationale: "A hash on the same site an attacker controls proves little about who published it; that needs a signature." },
+      { id: "d", text: "The vendor's website is authentic and not spoofed", rationale: "A hash on the same site an attacker controls proves little about who published it; that needs a signature." },
     ],
     correct: ["a"],
     explanation: "A hash comparison verifies integrity. It does not prove origin unless the hash itself is delivered through a trusted, signed channel.",
@@ -96,7 +96,7 @@ export const QUESTIONS_1_3_HASHING: Question[] = [
     pool: "lesson-check",
     stem: "An internal certificate authority still signs certificates using SHA-1. Why should this be changed?",
     choices: [
-      { id: "a", text: "SHA-1 collisions are practical, so a forged certificate could share a signed digest", rationale: "Correct. Collision resistance is essential for signatures." },
+      { id: "a", text: "SHA-1 collisions are practical", rationale: "Correct. Collision resistance is essential for signatures." },
       { id: "b", text: "SHA-1 is reversible", rationale: "No hash is designed to be reversible; the problem is collisions." },
       { id: "c", text: "SHA-1 produces variable-length output", rationale: "SHA-1 always produces a 160-bit digest." },
       { id: "d", text: "SHA-1 requires a symmetric key", rationale: "SHA-1 is keyless." },
@@ -115,7 +115,7 @@ export const QUESTIONS_1_3_HASHING: Question[] = [
     pool: "lesson-check",
     stem: "A developer stores passwords as salted SHA-256 hashes computed once. What change BEST slows offline brute-force attacks?",
     choices: [
-      { id: "a", text: "Use a password hashing scheme with a tunable cost factor, such as Argon2 or PBKDF2", rationale: "Correct. Key stretching makes each guess expensive." },
+      { id: "a", text: "Use a password hashing scheme with a tunable cost", rationale: "Correct. Key stretching makes each guess expensive." },
       { id: "b", text: "Switch to MD5", rationale: "MD5 is faster and weaker, which helps attackers." },
       { id: "c", text: "Store the salt in a separate column", rationale: "Where the salt is stored doesn't change guessing speed." },
       { id: "d", text: "Encrypt the hashes with the same key used for TLS", rationale: "Reusing keys is poor practice and doesn't slow guessing if the key is exposed." },
@@ -136,7 +136,7 @@ export const QUESTIONS_1_3_HASHING: Question[] = [
     stem:
       "Two companies exchange orders protected with an HMAC using a shared key. In a dispute, Company A claims Company B forged an order. Why can't the HMAC settle the dispute?",
     choices: [
-      { id: "a", text: "Both companies hold the key, so either could have produced the HMAC", rationale: "Correct. A shared key cannot prove which party acted; that requires a private-key signature." },
+      { id: "a", text: "Both companies hold the same key", rationale: "Correct. A shared key cannot prove which party acted; that requires a private-key signature." },
       { id: "b", text: "HMACs do not detect changes to the message", rationale: "They do detect modification; the issue is attribution." },
       { id: "c", text: "HMACs are encrypted and can't be read", rationale: "An HMAC is a keyed hash, not encryption." },
       { id: "d", text: "HMACs only work with MD5", rationale: "HMAC works with SHA-2 and other hashes." },
@@ -155,7 +155,7 @@ export const QUESTIONS_1_3_HASHING: Question[] = [
     pool: "practice",
     stem: "A software update's signature fails verification on a client, although the file downloaded completely. What is the MOST likely explanation?",
     choices: [
-      { id: "a", text: "The file was altered after signing, or it was signed with a different private key", rationale: "Correct. Either condition makes verification against the vendor's public key fail." },
+      { id: "a", text: "The file was altered after it was signed", rationale: "Correct. Either condition makes verification against the vendor's public key fail." },
       { id: "b", text: "The client's disk is not encrypted", rationale: "Disk encryption has no effect on signature verification." },
       { id: "c", text: "The file is too large to hash", rationale: "Hashes accept inputs of any practical length." },
       { id: "d", text: "The vendor's public key was used to sign it", rationale: "A public key cannot create a signature at all." },
@@ -174,7 +174,7 @@ export const QUESTIONS_1_3_HASHING: Question[] = [
     pool: "practice",
     stem: "What does a rainbow table attack rely on?",
     choices: [
-      { id: "a", text: "Precomputed hashes of likely passwords that match unsalted stored hashes", rationale: "Correct. Unique salts make precomputation impractical." },
+      { id: "a", text: "Precomputed hashes of likely passwords", rationale: "Correct. Unique salts make precomputation impractical." },
       { id: "b", text: "Intercepting passwords in transit", rationale: "That is sniffing or on-path interception." },
       { id: "c", text: "Guessing passwords against a live login page", rationale: "That is an online brute-force or spraying attack." },
       { id: "d", text: "Finding two files with the same hash", rationale: "That is a collision attack." },

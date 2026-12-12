@@ -77,7 +77,7 @@ export const QUESTIONS_3_1_INFRASTRUCTURE: Question[] = [
     pool: "lesson-check",
     stem: "Lakeside Outfitters splits its online store into 20 microservices. Which new security concern is MOST directly created by this change?",
     choices: [
-      { id: "a", text: "Many more service-to-service APIs that must be authenticated, encrypted and monitored", rationale: "Correct. Microservices increase the number of network paths and APIs to secure." },
+      { id: "a", text: "Many more service-to-service APIs that must be secured", rationale: "Correct. Microservices increase the number of network paths and APIs to secure." },
       { id: "b", text: "Every change now requires redeploying the entire application", rationale: "That is a drawback of a monolith, not of microservices." },
       { id: "c", text: "A failure in one component always stops the whole site", rationale: "Microservices make it easier to isolate failures, for example with circuit breakers." },
       { id: "d", text: "The company now needs an air-gapped data center", rationale: "Microservices don't require an air gap; an online store must be reachable." },
@@ -172,8 +172,8 @@ export const QUESTIONS_3_1_INFRASTRUCTURE: Question[] = [
     pool: "practice",
     stem: "Harborview Dental's small IT team has no data center and cannot staff overnight on-call. The practice needs its scheduling system to be highly available. Which choice BEST fits?",
     choices: [
-      { id: "a", text: "A SaaS scheduling product with a strong availability commitment, configured with MFA", rationale: "Correct. The provider runs redundant infrastructure, matching the team's limited capacity." },
-      { id: "b", text: "A single on-premises server in the front office", rationale: "One server is a single point of failure, and nobody is available to fix it overnight." },
+      { id: "a", text: "A SaaS scheduling product with an availability commitment", rationale: "Correct. The provider runs redundant infrastructure, matching the team's limited capacity." },
+      { id: "b", text: "A single on-premises server in the practice's front office", rationale: "One server is a single point of failure, and nobody is available to fix it overnight." },
       { id: "c", text: "An air-gapped server in a locked cupboard", rationale: "Staff need network access to book appointments; an air gap doesn't help availability." },
       { id: "d", text: "A self-built microservices platform", rationale: "That needs far more operational skill than the team has." },
     ],

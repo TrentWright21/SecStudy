@@ -58,7 +58,7 @@ export const QUESTIONS_3_4_BACKUPS_METRICS: Question[] = [
     pool: "lesson-check",
     stem: "Ransomware operators often delete backups before encrypting systems. Which backup property BEST defeats this?",
     choices: [
-      { id: "a", text: "Immutability: backups that can't be changed or deleted for a set period, or offline copies", rationale: "Correct. Attackers can't destroy what can't be altered or reached." },
+      { id: "a", text: "Immutability, or offline copies", rationale: "Correct. Attackers can't destroy what can't be altered or reached." },
       { id: "b", text: "Storing backups on the same file server as the data", rationale: "They'd be encrypted or deleted with everything else." },
       { id: "c", text: "Shorter retention", rationale: "That leaves fewer recovery points, not more protection." },
       { id: "d", text: "Using the domain admin account for backup jobs", rationale: "A stolen admin account could then delete the backups." },
@@ -77,8 +77,8 @@ export const QUESTIONS_3_4_BACKUPS_METRICS: Question[] = [
     pool: "lesson-check",
     stem: "Backup jobs report success every night. What is the BEST way to confirm the organization can actually recover?",
     choices: [
-      { id: "a", text: "Regularly restore data and systems from the backups and verify they work", rationale: "Correct. Only a restore proves a backup is usable." },
-      { id: "b", text: "Check that the backup files are large", rationale: "Size says nothing about whether they restore." },
+      { id: "a", text: "Regularly restore from the backups and verify", rationale: "Correct. Only a restore proves a backup is usable." },
+      { id: "b", text: "Check that the backup files are large enough to be complete", rationale: "Size says nothing about whether they restore." },
       { id: "c", text: "Trust the success messages", rationale: "Jobs can report success while missing data or producing unusable copies." },
       { id: "d", text: "Increase retention to ten years", rationale: "Keeping more untested backups doesn't prove recoverability." },
     ],
@@ -153,8 +153,8 @@ export const QUESTIONS_3_4_BACKUPS_METRICS: Question[] = [
     pool: "practice",
     stem: "A restoration test shows the payroll system takes 14 hours to restore. Its RTO is 8 hours. What does this mean?",
     choices: [
-      { id: "a", text: "The current recovery strategy doesn't meet the objective and must be improved", rationale: "Correct. Measured recovery time exceeds the target." },
-      { id: "b", text: "The RPO has been exceeded", rationale: "RPO is about data loss, not recovery duration." },
+      { id: "a", text: "The recovery strategy doesn't meet the objective", rationale: "Correct. Measured recovery time exceeds the target." },
+      { id: "b", text: "The RPO has been exceeded by six hours of lost data", rationale: "RPO is about data loss, not recovery duration." },
       { id: "c", text: "The MTBF is too low", rationale: "MTBF measures time between failures." },
       { id: "d", text: "The test was unnecessary", rationale: "The test revealed exactly the gap it's meant to find." },
     ],

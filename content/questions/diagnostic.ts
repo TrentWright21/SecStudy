@@ -83,7 +83,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       { id: "a", text: "Upgrade the VPN concentrator to use AES-256 and a longer pre-shared key", rationale: "Stronger tunnel encryption protects data in transit but still grants broad network trust once connected." },
       { id: "b", text: "Require MFA once per day at VPN login, then allow full network access", rationale: "MFA at the perimeter improves authentication, but a single check followed by broad access is still implicit trust." },
       { id: "c", text: "Move all internal servers into the DMZ so they can be reached without a VPN", rationale: "This expands the attack surface and removes protection rather than enforcing per-request decisions." },
-      { id: "d", text: "Evaluate each request to each application using identity, device health and context, granting only the access needed", rationale: "Correct. Zero Trust removes implicit trust based on network location and makes per-resource, per-session access decisions." },
+      { id: "d", text: "Evaluate each request using identity, device health and context", rationale: "Correct. Zero Trust removes implicit trust based on network location and makes per-resource, per-session access decisions." },
     ],
     correct: ["d"],
     explanation:
@@ -128,7 +128,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
     choices: [
       { id: "a", text: "Turning off application allow listing during every maintenance window", rationale: "Routinely removing a security control during changes creates unnecessary exposure; the fix is to update it." },
       { id: "b", text: "Replacing the allow list with a deny list so new software runs by default", rationale: "A deny list is a weaker model that lets unknown software run; it trades away security to avoid planning." },
-      { id: "c", text: "Updating the allow list with the new agent binaries and validating the change in a test environment first", rationale: "Correct. The impact analysis should identify the allow-list dependency, and testing would have exposed the blocked binaries before production." },
+      { id: "c", text: "Updating the allow list with the new agent binaries before rollout", rationale: "Correct. The impact analysis should identify the allow-list dependency, and testing would have exposed the blocked binaries before production." },
       { id: "d", text: "Scheduling an application restart after the change", rationale: "Restarting does not help; the new binary is still blocked because its hash is not on the allow list." },
     ],
     correct: ["c"],
@@ -150,7 +150,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       "A backup archive containing the private key for portal.adatum.example was posted to a public file share. The certificate is valid for eight more months. Which action BEST ensures clients stop trusting the exposed key?",
     choices: [
       { id: "a", text: "Renew the certificate using the existing CSR", rationale: "Reusing the CSR reuses the compromised key pair, so the attacker's copy of the key would still work." },
-      { id: "b", text: "Ask the CA to revoke the certificate, then issue a new certificate for a newly generated key pair", rationale: "Correct. Revocation publishes the certificate's status through CRL and OCSP, and a new key pair makes the leaked key useless." },
+      { id: "b", text: "Revoke the certificate and reissue it with a new key pair", rationale: "Correct. Revocation publishes the certificate's status through CRL and OCSP, and a new key pair makes the leaked key useless." },
       { id: "c", text: "Delete the certificate and key from the web server", rationale: "The attacker still has a copy of a certificate that clients would trust until it expires." },
       { id: "d", text: "Replace it with a wildcard certificate for *.adatum.example", rationale: "A wildcard changes scope, not trust in the leaked certificate, and widens the impact of any future key compromise." },
     ],
@@ -175,7 +175,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       { id: "a", text: "Store passwords encrypted with AES-256, with the key kept in the application config file", rationale: "Encryption is reversible; anyone who steals the database and the config file can recover every password." },
       { id: "b", text: "Switch to unsalted SHA-512 because it has a longer digest", rationale: "A longer fast hash is still fast to guess and, without salts, identical passwords produce identical digests." },
       { id: "c", text: "Hash with MD5 and one salt value shared by all users", rationale: "MD5 is fast and weak, and a shared salt still lets an attacker crack all accounts in one pass." },
-      { id: "d", text: "Use a deliberately slow password-hashing function such as bcrypt, scrypt, Argon2 or PBKDF2, with a unique random salt per user", rationale: "Correct. Per-user salts defeat precomputed tables and the work factor slows offline guessing." },
+      { id: "d", text: "Use a slow password-hashing function such as Argon2 with a unique salt per user", rationale: "Correct. Per-user salts defeat precomputed tables and the work factor slows offline guessing." },
     ],
     correct: ["d"],
     explanation:
@@ -299,7 +299,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
     stem:
       "During an investigation at Alpine Ski House, analysts find that the attacker used PowerShell, certutil and scheduled tasks to download a payload and maintain persistence. The signature-based antivirus raised no alerts. Which explanation is MOST likely?",
     choices: [
-      { id: "a", text: "The attacker used living-off-the-land techniques with trusted, built-in operating system tools", rationale: "Correct. Built-in, signed administration tools are not malware, so signature-based detection rarely flags them." },
+      { id: "a", text: "The attacker used living-off-the-land techniques", rationale: "Correct. Built-in, signed administration tools are not malware, so signature-based detection rarely flags them." },
       { id: "b", text: "The attacker exploited a zero-day in the antivirus engine", rationale: "Nothing indicates the antivirus was attacked; it simply had no malicious file signature to match." },
       { id: "c", text: "The payload was delivered on a malicious USB device", rationale: "The evidence shows a download via certutil, not removable media." },
       { id: "d", text: "The workstation was an unmanaged rogue device", rationale: "The host had antivirus installed and was being monitored, so it was managed." },
@@ -432,7 +432,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
     choices: [
       { id: "a", text: "M. Lopez flew to Singapore and set up a new device", rationale: "Chicago to Singapore in 29 minutes is impossible, and the Chicago session keeps working at 09:35." },
       { id: "b", text: "A password spraying attack succeeded against the account", rationale: "There are no failed attempts, and the Singapore sign-in never presented a password at all." },
-      { id: "c", text: "An attacker stole and replayed the user's session token from an unregistered device", rationale: "Correct. Impossible travel, concurrent sessions, an unknown device and MFA satisfied only by a token claim all indicate session token theft." },
+      { id: "c", text: "An attacker replayed the user's stolen session token", rationale: "Correct. Impossible travel, concurrent sessions, an unknown device and MFA satisfied only by a token claim all indicate session token theft." },
       { id: "d", text: "The user's account was locked out and then automatically unlocked", rationale: "No lockout or failure events appear in the log." },
     ],
     correct: ["c"],
@@ -531,7 +531,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
     stem:
       "A platform team stops configuring cloud networks by hand in the provider's portal and moves to Infrastructure as Code templates stored in Git. Which security benefit is MOST significant?",
     choices: [
-      { id: "a", text: "Configurations become version-controlled, peer-reviewed and repeatable, so misconfigurations can be caught and drift detected", rationale: "Correct. Code can be reviewed, scanned before deployment and compared against what is actually running." },
+      { id: "a", text: "Configurations become version-controlled and peer-reviewed", rationale: "Correct. Code can be reviewed, scanned before deployment and compared against what is actually running." },
       { id: "b", text: "IaC automatically encrypts every resource it deploys", rationale: "IaC deploys whatever the template says; encryption still has to be specified." },
       { id: "c", text: "Access control is no longer needed on the cloud account", rationale: "The pipeline identity and the repository both need strong access control; IaC makes them high-value targets." },
       { id: "d", text: "The cloud provider becomes responsible for the configuration", rationale: "Under the shared responsibility model, the customer still owns its configuration." },
@@ -579,7 +579,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       "A software company stores personal data about its European customers in an EU cloud region. An engineer proposes replicating nightly backups to a cheaper region in another country for resilience. Which consideration should be reviewed FIRST?",
     choices: [
       { id: "a", text: "Whether the other region offers more compute capacity", rationale: "Compute capacity is irrelevant to a backup copy's legal status." },
-      { id: "b", text: "Data sovereignty and the legal requirements for transferring personal data across borders", rationale: "Correct. Data is subject to the laws where it is stored, and moving personal data across borders may be restricted." },
+      { id: "b", text: "Data sovereignty and cross-border data transfer law", rationale: "Correct. Data is subject to the laws where it is stored, and moving personal data across borders may be restricted." },
       { id: "c", text: "Whether backups can be compressed to reduce cost", rationale: "Compression affects cost, not whether the transfer is allowed." },
       { id: "d", text: "Which region has the lowest network latency", rationale: "Latency matters little for nightly backups and does not address the compliance question." },
     ],
@@ -632,7 +632,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
     stem:
       "Several Windows services at Woodgrove run under a domain user account whose password was set to 'never expire' years ago and is stored in a deployment script. Which change BEST reduces this risk with the least ongoing administrative effort?",
     choices: [
-      { id: "a", text: "Move the services to a Group Managed Service Account so Active Directory generates and rotates the password automatically", rationale: "Correct. gMSAs have long, complex passwords managed by the domain, removing the stored secret and manual rotation." },
+      { id: "a", text: "Move the services to a Group Managed Service Account (gMSA)", rationale: "Correct. gMSAs have long, complex passwords managed by the domain, removing the stored secret and manual rotation." },
       { id: "b", text: "Add the service account to Domain Admins so the services never fail", rationale: "This increases privilege and blast radius, the opposite of least privilege." },
       { id: "c", text: "Change the password manually once a year and update the script", rationale: "Better than never, but it is manual, error-prone and leaves the password in the script." },
       { id: "d", text: "Have all services share one local administrator account", rationale: "Shared accounts remove accountability and widen the impact of a single compromise." },
@@ -782,7 +782,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       { id: "a", text: "Change the SPF record from -all to ~all", rationale: "~all is a soft fail, which is weaker than the current hard fail." },
       { id: "b", text: "Publish a BIMI record so the company logo appears in inboxes", rationale: "BIMI displays a brand logo for authenticated mail and depends on DMARC enforcement; it does not block spoofing by itself." },
       { id: "c", text: "Disable DKIM to simplify mail authentication", rationale: "Removing DKIM weakens authentication and makes legitimate mail more likely to fail DMARC." },
-      { id: "d", text: "After reviewing the aggregate reports, change the DMARC policy from p=none to p=quarantine or p=reject", rationale: "Correct. p=none only monitors; an enforcement policy tells receivers to quarantine or reject mail that fails alignment." },
+      { id: "d", text: "Move the DMARC policy from p=none to p=reject", rationale: "Correct. p=none only monitors; an enforcement policy tells receivers to quarantine or reject mail that fails alignment." },
     ],
     correct: ["d"],
     explanation:
@@ -828,7 +828,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       { id: "a", text: "Perform a quick format of each drive before returning it", rationale: "A quick format rebuilds the file system tables; most data remains recoverable." },
       { id: "b", text: "Degauss the drives", rationale: "Degaussing relies on magnetism and is not effective on flash-based SSDs." },
       { id: "c", text: "Delete the database files and empty the recycle bin", rationale: "Deleting files removes references, not the stored data." },
-      { id: "d", text: "Sanitize with a method suited to SSDs, such as cryptographic erase or physical destruction, and keep documented certificates for each asset", rationale: "Correct. The method fits the media type, and records tie each asset tag to verified sanitization." },
+      { id: "d", text: "Cryptographically erase each drive and record it", rationale: "Correct. The method fits the media type, and records tie each asset tag to verified sanitization." },
     ],
     correct: ["d"],
     explanation:
@@ -917,7 +917,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
     stem:
       "A former sales employee at Fourth Coffee logged in to the company's CRM SaaS application two weeks after termination. HR offboarding disabled her directory account on her last day, but the CRM uses its own local usernames and passwords. Which change BEST prevents this from happening again?",
     choices: [
-      { id: "a", text: "Federate the CRM with the corporate identity provider using SAML SSO and automate account provisioning and deprovisioning", rationale: "Correct. Sign-in then depends on the central identity, so disabling it in the directory blocks CRM access, and automated deprovisioning removes the app account." },
+      { id: "a", text: "Federate the CRM with the corporate identity provider", rationale: "Correct. Sign-in then depends on the central identity, so disabling the directory account blocks CRM access. Automated deprovisioning can then remove the leftover app account as well." },
       { id: "b", text: "Require CRM passwords to be at least 16 characters", rationale: "Password length does not help when a valid, departed user still knows her own password." },
       { id: "c", text: "Ask HR to email the CRM administrator when someone leaves", rationale: "Manual notification is better than nothing but is easily missed; it still depends on people remembering." },
       { id: "d", text: "Review CRM accounts once a year", rationale: "An annual review would leave departed users with access for months." },
@@ -941,7 +941,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       "Eight engineers at Adatum hold permanent global administrator rights in the company's cloud tenant, although each uses them only a few times a month. Leadership wants to reduce the risk of these accounts being abused without slowing down legitimate admin work. Which approach BEST meets the goal?",
     choices: [
       { id: "a", text: "Mandatory access control based on security labels", rationale: "MAC assigns access by classification labels set by the system; it does not address standing administrative privilege." },
-      { id: "b", text: "Just-in-time elevation that grants admin rights on request, with approval and automatic expiry", rationale: "Correct. JIT removes standing privilege so a stolen account has no admin rights most of the time, while engineers can still elevate when needed." },
+      { id: "b", text: "Just-in-time elevation with approval and automatic expiry", rationale: "Correct. JIT removes standing privilege so a stolen account has no admin rights most of the time, while engineers can still elevate when needed." },
       { id: "c", text: "Discretionary access control so each engineer can grant rights to colleagues", rationale: "DAC lets owners share access at their discretion, which would spread privilege further." },
       { id: "d", text: "Permanently removing all administrators from the tenant", rationale: "Someone must be able to administer the tenant; this would halt legitimate work." },
     ],
@@ -989,7 +989,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
     choices: [
       { id: "a", text: "Ticket management", rationale: "Automatically opening tickets records the problem but does not fix or prevent the drift." },
       { id: "b", text: "User provisioning", rationale: "User provisioning creates and removes accounts; it does not enforce server configuration." },
-      { id: "c", text: "Desired state management that continuously compares servers to the hardened baseline and reapplies it", rationale: "Correct. Desired state tools detect configuration drift and automatically correct it." },
+      { id: "c", text: "Desired state management", rationale: "Correct. Desired state tools detect configuration drift and automatically correct it." },
       { id: "d", text: "Resource provisioning for new servers", rationale: "Building new servers correctly does not stop existing servers from drifting." },
     ],
     correct: ["c"],
@@ -1230,7 +1230,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       "Every employee at Adventure Works completed the annual security awareness course, but the CISO is not convinced behavior has changed. Which metric BEST shows whether the program is reducing phishing risk?",
     choices: [
       { id: "a", text: "The percentage of employees who completed the course in the LMS", rationale: "Completion shows attendance, not changed behavior." },
-      { id: "b", text: "Trends in simulated phishing click rates and in how often employees report suspicious messages", rationale: "Correct. Falling click rates and rising report rates measure actual behavior over time." },
+      { id: "b", text: "Trends in simulated phishing click rates and reporting rates", rationale: "Correct. Falling click rates and rising report rates measure actual behavior over time." },
       { id: "c", text: "Average score on the quiz at the end of the course", rationale: "An immediate quiz measures short-term recall, not what people do with real email." },
       { id: "d", text: "The number of training modules in the course catalog", rationale: "Catalog size measures content volume, not effectiveness." },
     ],

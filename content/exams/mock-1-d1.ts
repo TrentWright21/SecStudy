@@ -132,7 +132,7 @@ export const MOCK_1_D1: Question[] = [
       { id: "a", text: "A deny list entry for the old certificate", rationale: "A deny list blocks named items. It does not address the effect of the restart on users." },
       { id: "b", text: "A new network diagram", rationale: "Replacing a certificate does not change the network layout, so there is nothing new to draw." },
       { id: "c", text: "A legacy application exception", rationale: "Nothing in the scenario involves software that cannot support the change." },
-      { id: "d", text: "The service restart, its effect on open sessions, and a maintenance window for it", rationale: "Correct. A restart drops sessions and can fail to come back up, so it must be planned, timed and verified." },
+      { id: "d", text: "The restart and a maintenance window", rationale: "Correct. A restart drops sessions and can fail to come back up, so it must be planned, timed and verified." },
     ],
     correct: ["d"],
     explanation: "Service and application restarts are technical implications of a change. They can drop sessions, clear temporary settings or fail to start. A request that claims no impact while needing a restart has an incomplete impact analysis.",
@@ -173,7 +173,7 @@ export const MOCK_1_D1: Question[] = [
     choices: [
       { id: "a", text: "Full disk encryption uses keys that are too short for database files", rationale: "Key length is not the issue. The attacker never had to break the encryption at all." },
       { id: "b", text: "Full disk encryption only protects data while it crosses the network", rationale: "That describes transport encryption such as TLS. Full disk encryption protects stored data." },
-      { id: "c", text: "The disk is unlocked while the server runs, so anyone the system lets in sees decrypted data", rationale: "Correct. Full disk encryption protects a powered-off or stolen disk. A running, unlocked system serves readable data to authorized sessions." },
+      { id: "c", text: "The disk is unlocked while the server runs, so the system serves readable data", rationale: "Correct. Full disk encryption protects a powered-off or stolen disk. A running, unlocked system serves readable data to authorized sessions." },
       { id: "d", text: "Full disk encryption is asymmetric, so the administrator's password is the private key", rationale: "Disk encryption uses symmetric encryption, and a database password is not an encryption key." },
     ],
     correct: ["c"],
@@ -232,7 +232,7 @@ export const MOCK_1_D1: Question[] = [
     stem: "A web application stores each password hash next to a unique random salt. An attacker steals the whole table, so the salts are no longer secret. What do the salts still accomplish?",
     choices: [
       { id: "a", text: "They encrypt the hashes, so the attacker needs a key to read them", rationale: "A salt is not a key and does not encrypt anything. The hashes are readable." },
-      { id: "b", text: "They make precomputed tables useless and force each password to be attacked separately", rationale: "Correct. Every hash has a different salt, so one guess cannot be tested against all accounts at once." },
+      { id: "b", text: "They force each password to be attacked separately", rationale: "Correct. Every hash has a different salt, so one guess cannot be tested against all accounts at once." },
       { id: "c", text: "They make every individual hash calculation slower", rationale: "Slowing each guess is the job of key stretching, with a cost factor. A salt adds almost no work per hash." },
       { id: "d", text: "Nothing: a salt protects passwords only while it stays secret", rationale: "Salts are designed to be stored with the hash. Their value does not depend on secrecy." },
     ],
@@ -253,7 +253,7 @@ export const MOCK_1_D1: Question[] = [
     choices: [
       { id: "a", text: "The laptops can now issue certificates on behalf of the root CA", rationale: "Issuing needs the CA's private key. A trust store holds only the CA's public certificate." },
       { id: "b", text: "Certificates from public CAs stop being trusted on the laptops", rationale: "Adding a root does not remove the others. The existing trusted roots stay in place." },
-      { id: "c", text: "The laptops will trust any certificate that chains to that root, so the CA's private key must be strongly protected", rationale: "Correct. Whoever holds that key can issue a certificate the laptops accept for any name." },
+      { id: "c", text: "The laptops will trust any certificate that chains to that root", rationale: "Correct. Whoever holds the root CA's private key can issue a certificate the laptops accept for any name, so that key must be strongly protected." },
       { id: "d", text: "Revocation checking is no longer needed for internal certificates", rationale: "Internal certificates can still be compromised and still need revocation through a CRL or OCSP." },
     ],
     correct: ["c"],

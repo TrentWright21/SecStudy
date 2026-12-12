@@ -19,6 +19,10 @@ for (const f of r.examForms.filter((x) => x.ready))
   console.log(
     `  ${f.formId}: correct choice is the longest in ${f.answerLength.correctLongest} of ${f.answerLength.single} single-answer questions (${f.answerLength.pct}%, chance about ${f.answerLength.chancePct}%)`,
   );
+for (const p of r.answerLengthByPool)
+  console.log(
+    `  ${p.pool}: correct choice is the longest in ${p.stat.correctLongest} of ${p.stat.single} single-answer questions (${p.stat.pct}%, chance about ${p.stat.chancePct}%)`,
+  );
 console.log("");
 
 console.log("Objective  Status     Lessons  Qs  Cards  Subtopics taught/scheduled/total");

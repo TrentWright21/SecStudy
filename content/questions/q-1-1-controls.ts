@@ -80,9 +80,9 @@ export const QUESTIONS_1_1_CONTROLS: Question[] = [
       "An organization currently lets any device connected to its corporate VPN reach all internal applications. Which change BEST aligns with Zero Trust principles?",
     choices: [
       { id: "a", text: "Require a stronger VPN encryption cipher", rationale: "Stronger encryption protects the tunnel but still trusts anything inside it." },
-      { id: "b", text: "Evaluate identity and device health for each session to each application before granting access", rationale: "Correct. Zero Trust removes trust based on network location and decides access per session with dynamic policy." },
+      { id: "b", text: "Evaluate identity and device health for each session", rationale: "Correct. Zero Trust removes trust based on network location and decides access per session with dynamic policy." },
       { id: "c", text: "Add a second VPN concentrator for redundancy", rationale: "This improves availability, not trust decisions." },
-      { id: "d", text: "Move the applications to a separate data center", rationale: "Relocating resources does not change the implicit trust granted to VPN users." },
+      { id: "d", text: "Move the applications to a separate, newer data center", rationale: "Relocating resources does not change the implicit trust granted to VPN users." },
     ],
     correct: ["b"],
     explanation:
@@ -182,7 +182,7 @@ export const QUESTIONS_1_1_CONTROLS: Question[] = [
       "A security architect is told the email gateway will block 99% of phishing, so no other anti-phishing controls are needed. Which response BEST reflects defense in depth?",
     choices: [
       { id: "a", text: "Replace the gateway with a vendor that claims 99.9% blocking", rationale: "This still relies on a single control that can fail." },
-      { id: "b", text: "Add user reporting training, MFA and endpoint detection so a missed phish is less likely to lead to compromise", rationale: "Correct. Independent layers of different categories and types reduce the impact of one control failing." },
+      { id: "b", text: "Add user reporting training, MFA and endpoint detection", rationale: "Correct. Independent layers of different categories and types reduce the impact of one control failing." },
       { id: "c", text: "Duplicate the same gateway in series for redundancy", rationale: "Two identical controls tend to fail the same way; this adds availability, not depth." },
       { id: "d", text: "Accept the residual risk without further controls", rationale: "Acceptance may be valid for some risks, but it is not defense in depth." },
     ],

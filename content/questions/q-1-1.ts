@@ -179,7 +179,7 @@ export const QUESTIONS_1_1: Question[] = [
       "Two microservices authenticate API calls with an HMAC computed from a shared secret key. After a disputed transaction, service A claims service B forged a request. Why can't the HMAC settle the dispute?",
     choices: [
       { id: "a", text: "HMACs cannot detect modification of the request", rationale: "HMACs do detect modification; that is their purpose." },
-      { id: "b", text: "Both services hold the same key, so either could have produced a valid HMAC", rationale: "Correct. A shared-key MAC proves someone holding the key created it, but both parties hold it, so it cannot prove which one." },
+      { id: "b", text: "Both services hold the same key", rationale: "Correct. A shared-key MAC proves someone holding the key created it, but both parties hold it, so it cannot prove which one." },
       { id: "c", text: "HMACs only work over TLS", rationale: "HMACs are independent of transport encryption." },
       { id: "d", text: "HMACs provide confidentiality but not integrity", rationale: "It is the reverse: HMACs provide integrity and authenticity, not confidentiality." },
     ],

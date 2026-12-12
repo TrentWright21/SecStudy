@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANSWER_LENGTH_WARN_PCT, answerLengthStat } from "@/lib/validation/answer-length";
+import { ANSWER_LENGTH_MIN_SAMPLE, ANSWER_LENGTH_WARN_PCT, answerLengthStat } from "@/lib/validation/answer-length";
 import { validateContent } from "@/lib/validation/validate";
 import { currentBundle } from "@/lib/validation/bundle";
 import type { Question } from "@/lib/content/schemas";
@@ -76,11 +76,13 @@ describe("answer length on the written mock exams", () => {
     }
   });
 
-  it("mock exam 2 stays under the warning threshold", () => {
-    const mock2 = report.examForms.find((f) => f.formId === "mock-2")!;
-    expect(mock2.ready).toBe(true);
-    expect(mock2.answerLength.pct).toBeLessThan(ANSWER_LENGTH_WARN_PCT);
-    expect(report.warnings.some((w) => w.startsWith("exam form mock-2:") && w.includes("longest"))).toBe(false);
+  it("every written mock exam stays under the warning threshold", () => {
+    const ready = report.examForms.filter((f) => f.ready);
+    expect(ready.map((f) => f.formId)).toEqual(expect.arrayContaining(["mock-1", "mock-2"]));
+    for (const f of ready) {
+      expect(f.answerLength.pct, f.formId).toBeLessThan(ANSWER_LENGTH_WARN_PCT);
+      expect(report.warnings.some((w) => w.startsWith(`exam form ${f.formId}:`) && w.includes("longest")), f.formId).toBe(false);
+    }
   });
 
   it("warns when a ready form's correct choices are the longest too often", () => {
@@ -102,6 +104,28 @@ describe("answer length on the written mock exams", () => {
     expect(r.warnings.some((w) => w.startsWith("exam form mock-2: the correct choice is the longest in") && w.includes("Even out the choice lengths."))).toBe(true);
     // A giveaway is a quality warning, not a reason to block the content.
     expect(r.errors.filter((e) => e.includes("longest"))).toEqual([]);
+  });
+
+  it("measures the practice, lesson-check and diagnostic pools as well", () => {
+    expect(report.answerLengthByPool.map((p) => p.pool)).toEqual(["practice", "lesson-check", "diagnostic"]);
+    for (const p of report.answerLengthByPool) {
+      const inPool = bundle.questions.filter((question) => question.pool === p.pool && question.type === "single").length;
+      expect(p.stat.single, p.pool).toBe(inPool);
+      const warned = report.warnings.some((w) => w.startsWith(`${p.pool} questions:`) && w.includes("longest"));
+      expect(warned, p.pool).toBe(p.stat.pct >= ANSWER_LENGTH_WARN_PCT);
+    }
+  });
+
+  it("does not warn about a pool that is too small to judge", () => {
+    const few = bundle.questions.filter((question) => question.pool === "practice" && question.type === "single").slice(0, ANSWER_LENGTH_MIN_SAMPLE - 1);
+    const padded = few.map((question) => {
+      const longest = Math.max(...question.choices.map((c) => c.text.length));
+      return { ...question, choices: question.choices.map((c) => (c.id === question.correct[0] ? { ...c, text: c.text.padEnd(longest + 5, ".") } : c)) };
+    });
+    const r = validateContent({ ...bundle, questions: [...bundle.questions.filter((question) => question.pool !== "practice"), ...padded] });
+    const practice = r.answerLengthByPool.find((p) => p.pool === "practice")!;
+    expect(practice.stat.pct).toBe(100);
+    expect(r.warnings.some((w) => w.startsWith("practice questions:") && w.includes("longest"))).toBe(false);
   });
 
   it("does not warn about a form that is not written yet", () => {

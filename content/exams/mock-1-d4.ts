@@ -127,8 +127,8 @@ export const MOCK_1_D4: Question[] = [
     type: "single",
     stem: "The inventory at Copperline Freight lists 410 laptops. A discovery scan and the device management console together can account for only 371 of them in the past 90 days. Which stage of the asset management life cycle exposed this gap, and what should happen next?",
     choices: [
-      { id: "a", text: "Acquisition; order 39 replacement laptops", rationale: "Buying replacements does nothing to find out where 39 devices and their data went." },
-      { id: "b", text: "Monitoring and asset tracking; investigate the 39 as possibly lost, stolen or retired without record", rationale: "Correct. Checking the inventory against reality is the monitoring stage, and every mismatch needs an explanation." },
+      { id: "a", text: "Acquisition; order 39 replacement laptops from the approved supplier", rationale: "Buying replacements does nothing to find out where 39 devices and their data went." },
+      { id: "b", text: "Monitoring and asset tracking; investigate the 39 missing laptops", rationale: "Correct. Checking the inventory against reality is the monitoring stage, and every mismatch needs an explanation." },
       { id: "c", text: "Planning; rewrite the laptop standard", rationale: "Planning sets requirements before purchase. It does not locate missing devices." },
       { id: "d", text: "Disposal; mark the 39 as destroyed", rationale: "Marking devices destroyed without evidence hides a possible loss of data." },
     ],
@@ -190,7 +190,7 @@ export const MOCK_1_D4: Question[] = [
     stem: "A penetration test report for Harborview Dental rates three findings as Medium: a default password on a printer, a flat internal network, and a service account with far more rights than it needs. The narrative shows the tester combining them to take full control of the patient records system. How should the team prioritize them?",
     choices: [
       { id: "a", text: "As three separate Medium items in the normal queue", rationale: "This ignores what the report demonstrated: together the three lead to the organization's most sensitive system." },
-      { id: "b", text: "Together and urgently, because the demonstrated chain leads to full control of a critical system", rationale: "Correct. The value of a penetration test is the attack path. Breaking any link in the chain stops it." },
+      { id: "b", text: "Together and urgently, because the chain leads to full control", rationale: "Correct. The value of a penetration test is the attack path. Breaking any link in the chain stops it." },
       { id: "c", text: "Not at all until a vulnerability scan confirms each one", rationale: "The tester has already exploited them. A scan adds nothing and would miss the design weaknesses anyway." },
       { id: "d", text: "By fixing only the printer, because it has the default password", rationale: "Fixing one link helps, but the flat network and the over-privileged account would still serve the next attacker." },
     ],
@@ -403,7 +403,7 @@ export const MOCK_1_D4: Question[] = [
     choices: [
       { id: "a", text: "Financial, because the script was expensive to write", rationale: "Cost is about whether automation repays the effort. The problem here is dependence on it." },
       { id: "b", text: "Guardrails, because the script changed too many servers", rationale: "Guardrails limit what an automation is allowed to do. This script did too little, not too much." },
-      { id: "c", text: "Process risks, because the team depends on automation that can fail silently and has lost the manual skill", rationale: "Correct. Silent failure, a single point of failure and lost hands-on skill are the risks of relying on automation." },
+      { id: "c", text: "Process risks, because the team has lost the manual skill", rationale: "Correct. Silent failure, a single point of failure and lost hands-on skill are the risks of relying on automation." },
       { id: "d", text: "Deployment, because the script was released without a pilot", rationale: "The script ran well for three years. Its original rollout is not the issue." },
     ],
     correct: ["c"],
@@ -424,7 +424,7 @@ export const MOCK_1_D4: Question[] = [
     stem: "During a ransomware incident at Lakeside Outfitters, the IT manager orders a server shut down, the operations director orders it kept running, and the finance director tells staff to carry on as normal. Forty minutes pass before anyone acts. What should the incident response plan have settled in advance?",
     choices: [
       { id: "a", text: "Which forensic tool to use for imaging", rationale: "The delay came from conflicting instructions, not from a choice of tool." },
-      { id: "b", text: "Who holds each role and who has the authority to make containment decisions", rationale: "Correct. Shutting down a production system stops the attacker and the business, so someone must be authorized to order it." },
+      { id: "b", text: "Who has authority to order containment", rationale: "Correct. Shutting down a production system stops the attacker and the business, so someone must be authorized to order it." },
       { id: "c", text: "How long incident reports are retained", rationale: "Retention matters afterwards. It would not have resolved the argument during the incident." },
       { id: "d", text: "Which vendor supplies the backup software", rationale: "The backup vendor has no bearing on who decides." },
     ],

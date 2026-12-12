@@ -77,8 +77,8 @@ export const QUESTIONS_2_5_APP_CREDENTIAL: Question[] = [
     pool: "lesson-check",
     stem: "A user receives 25 MFA push notifications in a few minutes and finally taps Approve to make them stop. Which control BEST prevents this?",
     choices: [
-      { id: "a", text: "Number matching or phishing-resistant MFA such as FIDO2", rationale: "Correct. The user must enter a code shown at sign-in, or use a key bound to the real site." },
-      { id: "b", text: "Longer password expiration", rationale: "The attacker already has the password." },
+      { id: "a", text: "Number matching or phishing-resistant MFA", rationale: "Correct. The user must enter a code shown at sign-in, or use a key bound to the real site." },
+      { id: "b", text: "A longer password expiration period for all users", rationale: "The attacker already has the password." },
       { id: "c", text: "Disabling MFA", rationale: "That removes the protection entirely." },
       { id: "d", text: "Sending pushes more often", rationale: "That worsens fatigue." },
     ],
@@ -115,8 +115,8 @@ export const QUESTIONS_2_5_APP_CREDENTIAL: Question[] = [
     pool: "lesson-check",
     stem: "While logged in to their bank, a user visits a forum page that silently submits a transfer form to the bank, which processes it. What attack is this, and what prevents it?",
     choices: [
-      { id: "a", text: "Cross-site request forgery; anti-CSRF tokens and SameSite cookies", rationale: "Correct. The bank couldn't verify the request was intentional." },
-      { id: "b", text: "Directory traversal; path validation", rationale: "No file paths are involved." },
+      { id: "a", text: "Cross-site request forgery; anti-CSRF tokens", rationale: "Correct. The bank couldn't verify the request was intentional." },
+      { id: "b", text: "Directory traversal; validation of file paths in requests", rationale: "No file paths are involved." },
       { id: "c", text: "Brute force; account lockout", rationale: "No guessing is involved." },
       { id: "d", text: "Buffer overflow; ASLR", rationale: "No memory corruption is involved." },
     ],
@@ -134,7 +134,7 @@ export const QUESTIONS_2_5_APP_CREDENTIAL: Question[] = [
     pool: "practice",
     stem: "A network service crashes when sent a 5,000-character username, and a researcher shows the crash can redirect execution to their own code. What vulnerability is this?",
     choices: [
-      { id: "a", text: "Buffer overflow (out-of-bounds write)", rationale: "Correct. Oversized input wrote past the buffer and took control of execution." },
+      { id: "a", text: "Buffer overflow", rationale: "Correct. Oversized input wrote past the buffer and took control of execution." },
       { id: "b", text: "User enumeration", rationale: "No usernames are being discovered." },
       { id: "c", text: "Password spraying", rationale: "No passwords are being guessed." },
       { id: "d", text: "CSRF", rationale: "No browser request forgery is involved." },
@@ -153,7 +153,7 @@ export const QUESTIONS_2_5_APP_CREDENTIAL: Question[] = [
     pool: "practice",
     stem: "An attacker captures a valid authentication message on the network and re-sends it later to log in as the user. Which design feature MOST directly prevents this?",
     choices: [
-      { id: "a", text: "Including a unique nonce and timestamp that the server checks", rationale: "Correct. A replayed message carries an old nonce or time and is rejected." },
+      { id: "a", text: "Including a nonce and timestamp", rationale: "Correct. A replayed message carries an old nonce or time and is rejected." },
       { id: "b", text: "Using a longer username", rationale: "Usernames don't prevent replay." },
       { id: "c", text: "Showing detailed error messages", rationale: "That leaks information." },
       { id: "d", text: "Allowing unlimited sessions per user", rationale: "That makes misuse harder to spot." },
@@ -229,10 +229,10 @@ export const QUESTIONS_2_5_APP_CREDENTIAL: Question[] = [
     pool: "practice",
     stem: "An attacker calls the help desk posing as an employee who 'lost their phone' and asks them to register a new MFA device. Which control BEST prevents this MFA bypass?",
     choices: [
-      { id: "a", text: "Strong identity verification for MFA resets, such as a manager call-back or in-person check", rationale: "Correct. The reset process is the weak point being targeted." },
+      { id: "a", text: "Strong identity verification before any MFA reset", rationale: "Correct. The reset process is the weak point being targeted." },
       { id: "b", text: "Shorter passwords", rationale: "Password length doesn't affect the reset process." },
       { id: "c", text: "Disabling help desk logging", rationale: "That removes evidence." },
-      { id: "d", text: "Allowing MFA resets by email to any address", rationale: "That makes bypass easier." },
+      { id: "d", text: "Allowing MFA resets by email to any address the caller gives", rationale: "That makes bypass easier." },
     ],
     correct: ["a"],
     explanation: "MFA is only as strong as its recovery and reset process. Verify identity through independent channels.",

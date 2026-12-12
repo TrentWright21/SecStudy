@@ -20,10 +20,10 @@ export const QUESTIONS_1_3_PKI: Question[] = [
     pool: "lesson-check",
     stem: "Users see a browser warning when they open a new internal wiki. The server uses a certificate it signed with its own key. What is the BEST long-term fix?",
     choices: [
-      { id: "a", text: "Issue the certificate from the company's internal CA whose root is deployed to managed devices", rationale: "Correct. Clients then build a chain to a root they already trust." },
+      { id: "a", text: "Issue the certificate from the company's internal CA", rationale: "Correct. Clients then build a chain to a root they already trust." },
       { id: "b", text: "Tell users to click through the warning", rationale: "This trains users to ignore real attacks." },
       { id: "c", text: "Switch the wiki to HTTP", rationale: "This removes encryption and authentication entirely." },
-      { id: "d", text: "Use a longer key in the self-signed certificate", rationale: "Key length does not create trust." },
+      { id: "d", text: "Use a longer key in the server's self-signed certificate", rationale: "Key length does not create trust." },
     ],
     correct: ["a"],
     explanation: "A self-signed certificate is not anchored to any trusted root. An internal CA trusted by managed devices (or a public CA) fixes the trust problem.",
@@ -58,8 +58,8 @@ export const QUESTIONS_1_3_PKI: Question[] = [
     pool: "lesson-check",
     stem: "What does a certificate signing request (CSR) sent to a public CA contain?",
     choices: [
-      { id: "a", text: "The requester's public key and the requested names, signed with the requester's private key", rationale: "Correct. The signature proves possession of the private key, which stays with the requester." },
-      { id: "b", text: "The requester's private key so the CA can sign it", rationale: "The private key must never be sent to the CA." },
+      { id: "a", text: "The requester's public key and the requested names", rationale: "Correct. The signature proves possession of the private key, which stays with the requester." },
+      { id: "b", text: "The requester's private key so that the CA can sign it", rationale: "The private key must never be sent to the CA." },
       { id: "c", text: "The CA's root certificate", rationale: "The CA already has its own certificate." },
       { id: "d", text: "A list of revoked certificates", rationale: "A list of revoked certificates is a CRL, not a request." },
     ],
@@ -136,8 +136,8 @@ export const QUESTIONS_1_3_PKI: Question[] = [
     stem:
       "A website works in desktop browsers but some mobile apps report 'unable to verify certificate'. The server certificate is valid and issued by an intermediate CA of a well-known public root. What is the MOST likely cause?",
     choices: [
-      { id: "a", text: "The server is not sending the intermediate certificate", rationale: "Correct. Clients that can't fetch missing intermediates can't build a path to the root." },
-      { id: "b", text: "The root CA has expired", rationale: "Desktop browsers would also fail." },
+      { id: "a", text: "The intermediate certificate is not sent", rationale: "Correct. Clients that can't fetch missing intermediates can't build a path to the root." },
+      { id: "b", text: "The public root CA's certificate has expired", rationale: "Desktop browsers would also fail." },
       { id: "c", text: "The certificate uses SHA-256", rationale: "SHA-256 is standard and widely supported." },
       { id: "d", text: "The mobile apps use OCSP", rationale: "Using OCSP would not cause a path-building failure." },
     ],
@@ -155,7 +155,7 @@ export const QUESTIONS_1_3_PKI: Question[] = [
     pool: "practice",
     stem: "Which benefit does OCSP stapling provide compared with each client querying the CA's OCSP responder?",
     choices: [
-      { id: "a", text: "Clients get fresh revocation status in the handshake without contacting the CA, improving privacy and performance", rationale: "Correct. The server supplies a recent signed OCSP response." },
+      { id: "a", text: "Clients get revocation status without contacting the CA", rationale: "Correct. The server supplies a recent signed OCSP response." },
       { id: "b", text: "It removes the need for certificates", rationale: "Certificates are still required." },
       { id: "c", text: "It encrypts the private key", rationale: "Stapling has nothing to do with key storage." },
       { id: "d", text: "It allows wildcard certificates to cover multiple levels", rationale: "Wildcard matching rules don't change." },
@@ -174,7 +174,7 @@ export const QUESTIONS_1_3_PKI: Question[] = [
     pool: "practice",
     stem: "Why do organizations keep the root CA offline and issue certificates from an intermediate CA?",
     choices: [
-      { id: "a", text: "If the intermediate is compromised it can be revoked while the root stays trusted", rationale: "Correct. Protecting the root avoids replacing trust on every device." },
+      { id: "a", text: "A compromised intermediate can be revoked", rationale: "Correct. Protecting the root avoids replacing trust on every device." },
       { id: "b", text: "Root CAs cannot sign certificates", rationale: "Root CAs can sign; they sign intermediates." },
       { id: "c", text: "Intermediate CAs don't need private keys", rationale: "Every CA needs a private key to sign." },
       { id: "d", text: "Offline roots make OCSP unnecessary", rationale: "Revocation checking is still needed." },
@@ -193,8 +193,8 @@ export const QUESTIONS_1_3_PKI: Question[] = [
     pool: "practice",
     stem: "A browser reports that the certificate for portal.example.net is valid only for www.example.net. What is wrong?",
     choices: [
-      { id: "a", text: "The hostname is not in the certificate's subject alternative names", rationale: "Correct. The certificate doesn't cover the requested name." },
-      { id: "b", text: "The certificate is revoked", rationale: "The error describes a name mismatch, not revocation." },
+      { id: "a", text: "The hostname is not in the SAN list", rationale: "Correct. The certificate doesn't cover the requested name." },
+      { id: "b", text: "The certificate has been revoked by its CA", rationale: "The error describes a name mismatch, not revocation." },
       { id: "c", text: "The root is untrusted", rationale: "The error would mention an untrusted issuer." },
       { id: "d", text: "The certificate is expired", rationale: "The error would mention dates." },
     ],
@@ -232,7 +232,7 @@ export const QUESTIONS_1_3_PKI: Question[] = [
     pool: "practice",
     stem: "What is a limitation of relying only on certificate revocation lists?",
     choices: [
-      { id: "a", text: "Status is only as current as the last published list, and lists can be large", rationale: "Correct. CRLs are issued periodically and must be downloaded." },
+      { id: "a", text: "Status is only as current as the last list", rationale: "Correct. CRLs are issued periodically and must be downloaded." },
       { id: "b", text: "CRLs are not signed, so they can be forged", rationale: "RFC 5280 CRLs are signed by the CA or a CRL issuer." },
       { id: "c", text: "CRLs only list expired certificates", rationale: "They list revoked certificates by serial number." },
       { id: "d", text: "CRLs require the client's private key", rationale: "Clients only need the CA's public key to verify a CRL." },

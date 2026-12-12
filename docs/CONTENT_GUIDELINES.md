@@ -22,6 +22,7 @@ Required sections: overview, foundation (for beginners), technical sections (opt
 - Stems are scenario-based where the objective verb is "Given a scenario". Use BEST/FIRST/MOST only when one answer is clearly better and the rationale explains why.
 - Multiple-response questions say "Choose TWO" (or the exact number) and have that many keys.
 - Difficulty: foundational, intermediate, advanced, exam.
+- Keep a question's choices about the same length, and make every wrong answer something a half-prepared learner could believe. The validator reports how often the correct choice is the longest one in each pool and warns at 40% (see the mock exam rule below).
 
 ## Mock exam questions (`content/exams/mock-N-dD.ts`)
 
@@ -30,7 +31,7 @@ Required sections: overview, foundation (for beginners), technical sections (opt
 - Every question is new. Before writing, list the existing questions for the objective and pick an angle none of them uses; the validator rejects a stem that shares 70% or more of its longer words with any other question. Never copy a practice question and change the names.
 - Check each fact against the lesson for that objective, and cite only sources that lesson already cites and that were read. If the lesson does not teach a fact, do not test it.
 - Vary the position of the key in the file, and include multiple-response and exhibit questions.
-- Keep the choices of a question about the same length. Writers tend to qualify the right answer and leave the wrong ones short, and then "pick the longest" scores points without any knowledge. `npm run validate:content` prints, for each written form, how often the correct choice is strictly the longest among single-answer questions, and warns at 40% or more (chance is about 25% with four choices). Fix it by trimming the right answer or by giving a wrong answer an equally specific qualifier, never by padding with filler. The same habit is worth following in practice questions, where it is not yet measured.
+- Keep the choices of a question about the same length. Writers tend to qualify the right answer and leave the wrong ones short, and then "pick the longest" scores points without any knowledge. `npm run validate:content` prints, for each written form, how often the correct choice is strictly the longest among single-answer questions, and warns at 40% or more (chance is about 25% with four choices). Fix it by trimming the right answer or by giving a wrong answer an equally specific qualifier, never by padding with filler. The same measurement and warning apply to the practice, lesson-check and diagnostic pools.
 - A reserved question is never referenced from a lesson, a quiz, a flashcard or a lab.
 
 ## Flashcards (`content/flashcards/fc-D-N.ts`)

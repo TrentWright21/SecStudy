@@ -57,7 +57,7 @@ export const QUESTIONS_4_2_ASSETS_IDENTIFICATION: Question[] = [
     pool: "lesson-check",
     stem: "Harborview Dental is retiring a file server that holds patient billing records. Regulations require the records to be kept for several more years. What should happen FIRST?",
     choices: [
-      { id: "a", text: "Move the records that must be kept to approved storage, in line with the retention policy", rationale: "Correct. Retention requirements are met before any data is destroyed." },
+      { id: "a", text: "Move the records to approved storage", rationale: "Correct. Retention requirements are met before any data is destroyed." },
       { id: "b", text: "Shred the drives immediately", rationale: "That destroys records the practice is legally required to keep." },
       { id: "c", text: "Remove the server from the inventory", rationale: "The record is updated at the end, once the asset is really gone." },
       { id: "d", text: "Donate the server to a local school", rationale: "Releasing it with patient data still on the drives would be a breach." },
@@ -75,8 +75,8 @@ export const QUESTIONS_4_2_ASSETS_IDENTIFICATION: Question[] = [
     pool: "practice",
     stem: "A department at Lakeside Outfitters buys twenty low-cost tablets from an online marketplace with a company credit card and connects them to the office Wi-Fi. Which risk does this MOST directly create?",
     choices: [
-      { id: "a", text: "Unvetted devices that are missing from the inventory and from the patch process", rationale: "Correct. Bypassing procurement skips supplier checks and recording, so the devices are unmanaged." },
-      { id: "b", text: "A longer recovery time objective for the office", rationale: "RTO is a recovery target and isn't changed by how tablets are bought." },
+      { id: "a", text: "Unvetted devices that are missing from the inventory", rationale: "Correct. Bypassing procurement skips supplier checks and recording, so the devices are unmanaged." },
+      { id: "b", text: "A longer recovery time objective for the whole office", rationale: "RTO is a recovery target and isn't changed by how tablets are bought." },
       { id: "c", text: "Weaker encryption on the corporate VPN", rationale: "The VPN's cryptography is unrelated to this purchase." },
       { id: "d", text: "Loss of non-repudiation for email", rationale: "Email signing isn't affected by tablet purchases." },
     ],
@@ -93,7 +93,7 @@ export const QUESTIONS_4_2_ASSETS_IDENTIFICATION: Question[] = [
     pool: "practice",
     stem: "An auditor asks Northgate Robotics to show that its hardware inventory is accurate. Which activity BEST provides that evidence?",
     choices: [
-      { id: "a", text: "Enumerating devices on the network and comparing the results with the inventory", rationale: "Correct. Enumeration discovers what is really present, which tests the record." },
+      { id: "a", text: "Comparing a network device scan with the inventory", rationale: "Correct. Enumeration discovers what is really present, which tests the record." },
       { id: "b", text: "Asking each manager to confirm the list from memory", rationale: "Memory is the least reliable source and misses unknown devices entirely." },
       { id: "c", text: "Encrypting the inventory spreadsheet", rationale: "That protects the list's confidentiality, not its accuracy." },
       { id: "d", text: "Extending the data retention period", rationale: "Retention concerns how long data is kept, not whether the inventory is right." },
@@ -165,8 +165,8 @@ export const QUESTIONS_4_2_ASSETS_IDENTIFICATION: Question[] = [
     pool: "lesson-check",
     stem: "Willowcreek Analytics runs workloads with two cloud providers. It wants continuous detection of settings such as publicly readable storage and administrator accounts without MFA. Which tool is designed for this?",
     choices: [
-      { id: "a", text: "Cloud security posture management (CSPM)", rationale: "Correct. CSPM continuously evaluates cloud configuration against security policy and best practice." },
-      { id: "b", text: "IP address management (IPAM)", rationale: "IPAM tracks address space, DHCP and DNS; it doesn't assess cloud settings." },
+      { id: "a", text: "Cloud security posture management", rationale: "Correct. CSPM continuously evaluates cloud configuration against security policy and best practice." },
+      { id: "b", text: "IP address management (IPAM) software", rationale: "IPAM tracks address space, DHCP and DNS; it doesn't assess cloud settings." },
       { id: "c", text: "A static code analyzer", rationale: "That examines source code, not the configuration of cloud services." },
       { id: "d", text: "A honeynet", rationale: "A honeynet is a deception tool for detecting intruders, not misconfiguration." },
     ],

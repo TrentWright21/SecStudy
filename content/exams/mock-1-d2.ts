@@ -68,7 +68,7 @@ export const MOCK_1_D2: Question[] = [
       { id: "a", text: "A base score is recalculated for each organization, so the two companies saw different scores", rationale: "The base score describes the vulnerability itself and is the same for everyone." },
       { id: "b", text: "A CVE ID is assigned separately for each company that reports the flaw", rationale: "One CVE ID identifies one vulnerability, however many organizations are affected." },
       { id: "c", text: "Scores of 8.1 fall in the Medium band, where patching is optional", rationale: "8.1 is High, and no severity band makes patching optional." },
-      { id: "d", text: "The base score measures severity, and priority also depends on exposure, asset value, exploitation and other controls", rationale: "Correct. The same flaw can be internet-facing on a critical system in one company and isolated in another." },
+      { id: "d", text: "The base score measures severity; priority also depends on exposure and asset value", rationale: "Correct. The same flaw can be internet-facing on a critical system in one company and isolated in another." },
     ],
     correct: ["d"],
     explanation: "A CVSS base score is not a risk score for your organization. Prioritization combines severity with whether the flaw is being exploited, how exposed the system is, how valuable the asset is, and which compensating controls already exist.",
@@ -130,7 +130,7 @@ export const MOCK_1_D2: Question[] = [
       { id: "a", text: "External, with high sophistication", rationale: "She is a current employee, which makes her internal, and she needed no advanced technique." },
       { id: "b", text: "External, with low sophistication", rationale: "The low sophistication is right, but an employee using her own account is internal." },
       { id: "c", text: "Internal, with extensive resources and funding", rationale: "Nothing suggests funding or resources. She used access the company had already given her." },
-      { id: "d", text: "Internal, with low sophistication, because authorized access replaced the need for capability", rationale: "Correct. An insider starts with legitimate access, so little skill is needed to do damage." },
+      { id: "d", text: "Internal, with low sophistication", rationale: "Correct. An insider starts with legitimate access, so little skill is needed to do damage." },
     ],
     correct: ["d"],
     explanation: "Threat actors are compared on three attributes: internal or external, resources and funding, and level of sophistication. Insiders are dangerous because they are already inside with valid access, not because they are skilled.",
@@ -170,7 +170,7 @@ export const MOCK_1_D2: Question[] = [
     stem: "An external scan of Pinecrest Timber finds a sawmill control workstation that accepts Virtual Network Computing (VNC) connections from the internet. The session asks for no password and is not encrypted. Which action BEST reduces the risk while keeping remote support possible?",
     choices: [
       { id: "a", text: "Move the VNC service to a different port number", rationale: "Changing the port only hides the service from casual scans. It still has no authentication or encryption." },
-      { id: "b", text: "Remove internet exposure and allow VNC only through a VPN that requires MFA", rationale: "Correct. The service is no longer reachable from the internet, and remote users must authenticate strongly first." },
+      { id: "b", text: "Allow VNC only through a VPN that requires MFA", rationale: "Correct. The service is no longer reachable from the internet, and remote users must authenticate strongly first." },
       { id: "c", text: "Install antivirus software on the workstation", rationale: "Antivirus does not stop someone from simply connecting to an open remote control service." },
       { id: "d", text: "Rename the workstation so it is harder to identify", rationale: "The attacker connects by address, not by name. The name changes nothing." },
     ],
@@ -273,7 +273,7 @@ export const MOCK_1_D2: Question[] = [
     stem: "Riverbend Water plans to fit battery-powered pressure sensors that report over a low-power radio protocol and are expected to run for ten years. Why do devices like these form a distinct attack surface?",
     choices: [
       { id: "a", text: "Low-power radios cannot carry data, only alarms", rationale: "They carry readings and commands. That data is exactly what an attacker would want to read or forge." },
-      { id: "b", text: "Limited processing and battery often mean weak encryption, weak pairing and few updates", rationale: "Correct. The constraints that make the devices cheap and long-lived also limit their security." },
+      { id: "b", text: "Limited processing and battery often mean weak encryption and few updates", rationale: "Correct. The constraints that make the devices cheap and long-lived also limit their security." },
       { id: "c", text: "They always use default passwords that cannot be changed", rationale: "Default passwords are a common IoT problem, but 'always' and 'cannot be changed' are not true of the category." },
       { id: "d", text: "They connect directly to the internet without passing through any gateway", rationale: "Low-power sensors normally report through a gateway. Direct internet exposure is not what defines them." },
     ],
@@ -361,7 +361,7 @@ export const MOCK_1_D2: Question[] = [
     stem: "Copperline Freight locks an account after five failed sign-ins. Attackers copy the customer portal's password hash table. A week later they are signing in to hundreds of accounts on the first attempt, and the logs show no lockouts at all. Why did the lockout policy not help?",
     choices: [
       { id: "a", text: "The attackers used password spraying, which lockout policies cannot see", rationale: "Spraying tries passwords against the live sign-in page and leaves failures in the logs. These sign-ins succeeded first time." },
-      { id: "b", text: "The passwords were guessed offline against the stolen hashes, where no lockout applies", rationale: "Correct. Guessing against a stolen hash table happens on the attacker's own hardware, out of reach of the sign-in page." },
+      { id: "b", text: "The passwords were guessed offline against the stolen hashes", rationale: "Correct. Guessing against a stolen hash table happens on the attacker's own hardware, out of reach of the sign-in page." },
       { id: "c", text: "The attackers replayed captured authentication messages", rationale: "Replay reuses a captured message. The scenario gives the attackers the hash table, not captured sign-ins." },
       { id: "d", text: "The attackers enumerated valid usernames first", rationale: "Knowing usernames does not reveal passwords, and the hash table already lists the accounts." },
     ],
@@ -402,7 +402,7 @@ export const MOCK_1_D2: Question[] = [
     choices: [
       { id: "a", text: "Vishing, because the request arrives by voice", rationale: "Vishing uses phone calls. This attack arrives by email and uses an image." },
       { id: "b", text: "Whaling, because gateways do not inspect mail sent to executives", rationale: "Whaling targets senior executives. This campaign went to staff in general, and gateways inspect everyone's mail." },
-      { id: "c", text: "Quishing, because the link is inside a QR code image and is opened on a phone outside the company's controls", rationale: "Correct. There is no text link to check, and a personal phone bypasses the company's web filtering." },
+      { id: "c", text: "Quishing, because the link is hidden inside a QR code image", rationale: "Correct. There is no text link to check, and a personal phone bypasses the company's web filtering." },
       { id: "d", text: "Smishing, because the victim ends up using a phone", rationale: "Smishing is delivered by text message. The delivery channel here is email." },
     ],
     correct: ["c"],

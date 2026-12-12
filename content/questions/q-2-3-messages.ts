@@ -59,7 +59,7 @@ export const QUESTIONS_2_3_MESSAGES: Question[] = [
     stem: "Which description BEST matches an advanced persistent threat?",
     choices: [
       { id: "a", text: "An opportunistic attacker who scans the internet for any unpatched server", rationale: "Opportunistic, short-lived activity lacks the targeting and persistence of an APT." },
-      { id: "b", text: "A sophisticated, well-resourced adversary that uses multiple vectors to keep access to a target over a long period", rationale: "Correct. This matches NIST's definition." },
+      { id: "b", text: "A well-resourced adversary that keeps access to a target for a long time", rationale: "Correct. This matches NIST's definition." },
       { id: "c", text: "Malware that persists only until the next reboot", rationale: "The 'persistent' in APT refers to the adversary's long-term campaign, not one piece of malware." },
       { id: "d", text: "An employee who accidentally leaks data", rationale: "That is an unintentional insider, not an APT." },
     ],
@@ -136,8 +136,8 @@ export const QUESTIONS_2_3_MESSAGES: Question[] = [
     stem:
       "Employees at Willowcreek Analytics (fictional) receive chat invitations from an external workspace named like a partner, sharing a 'project brief'. Which control BEST reduces this risk?",
     choices: [
-      { id: "a", text: "Restricting or clearly flagging external tenants in the collaboration platform", rationale: "Correct. It removes or exposes the false trust the attacker relies on." },
-      { id: "b", text: "Increasing mailbox size limits", rationale: "Mailbox size has nothing to do with chat invitations." },
+      { id: "a", text: "Restricting or flagging external tenants", rationale: "Correct. It removes or exposes the false trust the attacker relies on." },
+      { id: "b", text: "Requiring longer passwords for internal accounts", rationale: "Password length does nothing about a message from an outside tenant that is named like a partner." },
       { id: "c", text: "Disabling DMARC", rationale: "DMARC protects email; disabling it makes things worse." },
       { id: "d", text: "Allowing macros from external sources", rationale: "That increases attachment risk." },
     ],
@@ -155,8 +155,8 @@ export const QUESTIONS_2_3_MESSAGES: Question[] = [
     pool: "practice",
     stem: "A marketing email contains a 1x1 transparent image loaded from the sender's server. What is its MOST likely purpose?",
     choices: [
-      { id: "a", text: "Encrypting the message", rationale: "An image download does not encrypt anything." },
-      { id: "b", text: "Confirming the message was opened and the address is active", rationale: "Correct. This is a tracking pixel, a form of embedded content." },
+      { id: "a", text: "Encrypting the message body in transit", rationale: "An image download does not encrypt anything." },
+      { id: "b", text: "Confirming that the message was opened", rationale: "Correct. This is a tracking pixel, a form of embedded content." },
       { id: "c", text: "Signing the message", rationale: "Signatures are applied through mechanisms like DKIM or S/MIME, not images." },
       { id: "d", text: "Running a macro", rationale: "Images in emails do not run macros." },
     ],
@@ -232,10 +232,10 @@ export const QUESTIONS_2_3_MESSAGES: Question[] = [
     stem:
       "Macros are blocked by default across Riverbend Water (fictional), yet a malicious document still compromises a workstation when opened. Which explanation is MOST plausible?",
     choices: [
-      { id: "a", text: "The document was an RTF or PDF file exploiting a vulnerability in an unpatched document reader", rationale: "Correct. RTF and PDF can carry embedded objects or exploits that need no macros." },
+      { id: "a", text: "The file exploited an unpatched document reader", rationale: "Correct. RTF and PDF can carry embedded objects or exploits that need no macros." },
       { id: "b", text: "Macro blocking always fails", rationale: "Macro blocking works for macros; the attack used a different technique." },
       { id: "c", text: "The file was a QR code", rationale: "A QR code is an image vector and does not run code when viewed." },
-      { id: "d", text: "DMARC was set to reject", rationale: "DMARC reject blocks spoofed mail; it does not cause compromise." },
+      { id: "d", text: "The sender's domain had its DMARC policy set to reject", rationale: "DMARC reject blocks spoofed mail; it does not cause compromise." },
     ],
     correct: ["a"],
     explanation: "Attachment risk isn't only macros. Patch document readers, sandbox attachments and restrict risky file types.",

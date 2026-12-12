@@ -20,7 +20,7 @@ export const QUESTIONS_3_2_ZONES: Question[] = [
     pool: "lesson-check",
     stem: "Willowcreek Analytics is launching a public website. Where should the web server be placed?",
     choices: [
-      { id: "a", text: "In a screened subnet (DMZ) between the internet and the internal network", rationale: "Correct. Internet-facing hosts go in the DMZ so a compromise doesn't land on the internal network." },
+      { id: "a", text: "In a screened subnet (DMZ)", rationale: "Correct. Internet-facing hosts go in the DMZ so a compromise doesn't land on the internal network." },
       { id: "b", text: "On the internal user LAN next to staff laptops", rationale: "That gives internet users a path onto the internal network." },
       { id: "c", text: "In the restricted zone with the customer database", rationale: "That exposes the most sensitive zone to the internet." },
       { id: "d", text: "In the management zone", rationale: "Management interfaces must never be reachable from the internet." },
@@ -38,7 +38,7 @@ export const QUESTIONS_3_2_ZONES: Question[] = [
     pool: "lesson-check",
     stem: "A team wants a device that can automatically block exploit traffic aimed at its DMZ servers. How must the device be deployed?",
     choices: [
-      { id: "a", text: "Inline, so traffic to the DMZ passes through it", rationale: "Correct. Only an inline device can block traffic." },
+      { id: "a", text: "Inline, in the traffic path", rationale: "Correct. Only an inline device can block traffic." },
       { id: "b", text: "Passively, on a network tap", rationale: "A passive sensor gets a copy of traffic and can only alert." },
       { id: "c", text: "On a switch mirror (SPAN) port", rationale: "A SPAN port also provides only a copy of traffic." },
       { id: "d", text: "On the guest Wi-Fi network", rationale: "Traffic to the DMZ doesn't pass there." },
@@ -74,7 +74,7 @@ export const QUESTIONS_3_2_ZONES: Question[] = [
     pool: "lesson-check",
     stem: "Which firewall rule set BEST protects a database in a restricted zone that is used only by two application servers?",
     choices: [
-      { id: "a", text: "Allow the two application servers on the database port; deny all other traffic", rationale: "Correct. Only the needed flow is allowed." },
+      { id: "a", text: "Allow only the two application servers", rationale: "Correct. Only the needed flow is allowed." },
       { id: "b", text: "Allow the whole internal network on all ports", rationale: "That gives every internal device a path to the database." },
       { id: "c", text: "Deny only known malicious IP addresses", rationale: "That is allow-by-default and lets everything else through." },
       { id: "d", text: "Allow all traffic but log it", rationale: "Logging doesn't prevent access." },
@@ -92,10 +92,10 @@ export const QUESTIONS_3_2_ZONES: Question[] = [
     pool: "lesson-check",
     stem: "A company uses one vendor's firewall at the perimeter and a different vendor's firewall between its internal network and its data zone. Which principle does this apply?",
     choices: [
-      { id: "a", text: "Diversity (defense in depth with different technologies)", rationale: "Correct. One vendor's flaw is less likely to defeat both layers." },
+      { id: "a", text: "Vendor diversity", rationale: "Correct. One vendor's flaw is less likely to defeat both layers." },
       { id: "b", text: "Fail open", rationale: "Fail open is about behavior on failure, not vendor choice." },
       { id: "c", text: "Air gap", rationale: "The networks are still connected through firewalls." },
-      { id: "d", text: "Single sign-on", rationale: "SSO is an identity concept, unrelated to firewall vendors." },
+      { id: "d", text: "Single sign-on (SSO)", rationale: "SSO is an identity concept, unrelated to firewall vendors." },
     ],
     correct: ["a"],
     explanation: "Diversity is listed under 3.2 infrastructure considerations; the trade-off is more products to manage.",
@@ -110,8 +110,8 @@ export const QUESTIONS_3_2_ZONES: Question[] = [
     pool: "lesson-check",
     stem: "A scan shows that the DMZ web server also has remote desktop and a database port open to the internet. What is the BEST action to reduce attack surface?",
     choices: [
-      { id: "a", text: "Close or block every port the public service doesn't need, leaving only HTTPS", rationale: "Correct. Expose only what must be public." },
-      { id: "b", text: "Move the web server to the internal network", rationale: "That brings internet traffic inside instead of reducing exposure." },
+      { id: "a", text: "Block every port the public service doesn't need", rationale: "Correct. Expose only what must be public." },
+      { id: "b", text: "Move the web server to the internal user network", rationale: "That brings internet traffic inside instead of reducing exposure." },
       { id: "c", text: "Add a second web server", rationale: "That doubles the exposed services." },
       { id: "d", text: "Change the remote desktop port number", rationale: "Obscurity doesn't remove the exposure; scanners find it." },
     ],
@@ -182,7 +182,7 @@ export const QUESTIONS_3_2_ZONES: Question[] = [
     pool: "practice",
     stem: "Administrators currently manage servers by connecting directly from their everyday laptops on the user network. What is the BEST architectural improvement?",
     choices: [
-      { id: "a", text: "Require admin access through a hardened jump server in a separate management zone", rationale: "Correct. One controlled, monitored path for privileged access." },
+      { id: "a", text: "Require admin access through a hardened jump server", rationale: "Correct. One controlled, monitored path for privileged access." },
       { id: "b", text: "Allow admin access from the internet for convenience", rationale: "That greatly expands the attack surface." },
       { id: "c", text: "Put the servers on the user network", rationale: "That removes the separation entirely." },
       { id: "d", text: "Share one admin password across the team", rationale: "That removes accountability and weakens access control." },
@@ -200,8 +200,8 @@ export const QUESTIONS_3_2_ZONES: Question[] = [
     pool: "practice",
     stem: "A company has a strong perimeter firewall, yet malware on one employee laptop spread directly to the finance servers. What design gap does this show?",
     choices: [
-      { id: "a", text: "No internal segmentation or firewall between the user zone and sensitive servers", rationale: "Correct. Internal host-to-host traffic never crossed the perimeter firewall." },
-      { id: "b", text: "The perimeter firewall should fail open", rationale: "Failure mode is unrelated to internal spread." },
+      { id: "a", text: "No internal segmentation between users and servers", rationale: "Correct. Internal host-to-host traffic never crossed the perimeter firewall." },
+      { id: "b", text: "The perimeter firewall should have been configured to fail open", rationale: "Failure mode is unrelated to internal spread." },
       { id: "c", text: "The DMZ is too large", rationale: "The finance servers weren't in the DMZ." },
       { id: "d", text: "The IDS was inline", rationale: "Placement of an IDS doesn't explain the lack of internal barriers." },
     ],

@@ -20,7 +20,7 @@ export const QUESTIONS_3_2_ZERO_TRUST: Question[] = [
     pool: "lesson-check",
     stem: "Which statement BEST describes Zero Trust?",
     choices: [
-      { id: "a", text: "No implicit trust from network location; every access request is verified using identity, device state and policy", rationale: "Correct. This is the central idea in NIST SP 800-207." },
+      { id: "a", text: "Every access request is verified; location grants no implicit trust", rationale: "Correct. This is the central idea in NIST SP 800-207." },
       { id: "b", text: "Anything inside the corporate network is trusted once the user passes the VPN", rationale: "That's the perimeter model Zero Trust replaces." },
       { id: "c", text: "No users are ever allowed to access any resource", rationale: "Zero Trust grants access, but only after verification and only as needed." },
       { id: "d", text: "Firewalls are no longer needed", rationale: "Zero Trust doesn't remove network controls; it stops relying on them alone." },
@@ -172,9 +172,9 @@ export const QUESTIONS_3_2_ZERO_TRUST: Question[] = [
     pool: "practice",
     stem: "After a phished VPN password let an attacker scan every internal server, Copperline Freight wants users to reach only the specific applications they need. Which approach BEST fits Zero Trust?",
     choices: [
-      { id: "a", text: "Zero Trust network access that publishes each application individually, checking identity and device per session", rationale: "Correct. Users reach apps, not networks." },
+      { id: "a", text: "Zero Trust network access for each application", rationale: "Correct. Users reach apps, not networks." },
       { id: "b", text: "A bigger VPN subnet", rationale: "That still places users on a network they can scan." },
-      { id: "c", text: "Trust all devices on the office Wi-Fi", rationale: "That's implicit trust from location." },
+      { id: "c", text: "Trust every device that joins the office Wi-Fi network", rationale: "That's implicit trust from location." },
       { id: "d", text: "Remove MFA to simplify access", rationale: "That weakens user authentication." },
     ],
     correct: ["a"],
@@ -210,8 +210,8 @@ export const QUESTIONS_3_2_ZERO_TRUST: Question[] = [
     pool: "practice",
     stem: "A company adopts an end-to-end encrypted messaging app for staff. Which consequence should the security team plan for?",
     choices: [
-      { id: "a", text: "The company's own inspection and data loss prevention tools can't read message content in transit", rationale: "Correct. Only the endpoints can decrypt the messages." },
-      { id: "b", text: "The messaging provider can read every message", rationale: "End-to-end encryption prevents the provider reading content." },
+      { id: "a", text: "The company's own DLP tools can't read message content", rationale: "Correct. Only the endpoints can decrypt the messages." },
+      { id: "b", text: "The messaging provider can read the content of every message", rationale: "End-to-end encryption prevents the provider reading content." },
       { id: "c", text: "Messages are sent in cleartext", rationale: "They're encrypted from sender to recipient." },
       { id: "d", text: "MFA is no longer needed", rationale: "Account security still matters; encryption doesn't stop account takeover." },
     ],

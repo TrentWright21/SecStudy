@@ -20,10 +20,10 @@ export const QUESTIONS_1_3_TLS_TOOLS: Question[] = [
     pool: "lesson-check",
     stem: "Which change in TLS 1.3 guarantees forward secrecy for every full handshake?",
     choices: [
-      { id: "a", text: "Removal of static RSA and static Diffie-Hellman key exchange", rationale: "Correct. Only ephemeral (EC)DHE or PSK modes remain, so long-term keys can't decrypt past sessions." },
+      { id: "a", text: "Removal of static RSA and DH key exchange", rationale: "Correct. Only ephemeral (EC)DHE or PSK modes remain, so long-term keys can't decrypt past sessions." },
       { id: "b", text: "Mandatory use of SHA-1", rationale: "SHA-1 is not mandatory and is not used for signatures in TLS 1.3." },
       { id: "c", text: "Use of self-signed certificates", rationale: "Certificate type has nothing to do with forward secrecy." },
-      { id: "d", text: "Disabling encryption of the handshake", rationale: "TLS 1.3 encrypts more of the handshake, not less." },
+      { id: "d", text: "Disabling encryption of the handshake messages", rationale: "TLS 1.3 encrypts more of the handshake, not less." },
     ],
     correct: ["a"],
     explanation: "RFC 8446 removed static RSA and DH cipher suites, so all public-key-based key exchange in TLS 1.3 provides forward secrecy.",
@@ -39,8 +39,8 @@ export const QUESTIONS_1_3_TLS_TOOLS: Question[] = [
     pool: "lesson-check",
     stem: "In a TLS 1.3 handshake, what does the server's CertificateVerify message prove?",
     choices: [
-      { id: "a", text: "That the server possesses the private key matching the certificate it sent", rationale: "Correct. It is a signature over the handshake made with that private key." },
-      { id: "b", text: "That the certificate has not been revoked", rationale: "Revocation is checked with CRL or OCSP." },
+      { id: "a", text: "That the server holds the certificate's private key", rationale: "Correct. It is a signature over the handshake made with that private key." },
+      { id: "b", text: "That the certificate has not been revoked by its issuing CA", rationale: "Revocation is checked with CRL or OCSP." },
       { id: "c", text: "That the client's password is correct", rationale: "TLS server authentication doesn't involve the client's password." },
       { id: "d", text: "That the symmetric cipher is AES", rationale: "Cipher selection happens in the Hello messages." },
     ],
@@ -193,7 +193,7 @@ export const QUESTIONS_1_3_TLS_TOOLS: Question[] = [
     stem: "A mobile banking app needs fingerprint data to be processed somewhere even a compromised operating system cannot read it. Which feature provides this?",
     choices: [
       { id: "a", text: "Secure enclave", rationale: "Correct. It isolates sensitive processing from the main OS." },
-      { id: "b", text: "CRL", rationale: "CRLs list revoked certificates." },
+      { id: "b", text: "Certificate revocation list", rationale: "CRLs list revoked certificates." },
       { id: "c", text: "Masking", rationale: "Masking affects display, not processing isolation." },
       { id: "d", text: "TLS 1.0", rationale: "An obsolete transport protocol is irrelevant here." },
     ],
