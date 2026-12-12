@@ -1070,6 +1070,38 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-12",
   },
+  {
+    id: "nist-glossary-snapshot",
+    title: "NIST CSRC Glossary, snapshot",
+    url: "https://csrc.nist.gov/glossary/term/Snapshot",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "nist-glossary-bit-stream-imaging",
+    title: "NIST CSRC Glossary, bit stream imaging",
+    url: "https://csrc.nist.gov/glossary/term/bit_stream_imaging",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "nist-glossary-write-blocker",
+    title: "NIST CSRC Glossary, write-blocker",
+    url: "https://csrc.nist.gov/glossary/term/write_blocker",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "nist-glossary-forensic-copy",
+    title: "NIST CSRC Glossary, forensic copy",
+    url: "https://csrc.nist.gov/glossary/term/forensic_copy",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));

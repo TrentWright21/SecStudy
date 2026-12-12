@@ -62,7 +62,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 40 | Automation, orchestration, AI and CI/CD | 4.6.a, 4.6.b, 4.6.c, 4.6.d | 1.2, 2.6 | 60 | les-4-6-automation (authored) |
 | 41 | Incident response: preparation through investigation | 4.7.a, 4.7.b | 4.4, 2.5 | 60 | les-4-7-ir-prep-investigation (authored) |
 | 42 | Incident response: containment to lessons learned | 4.7.c, 4.7.d | 4.7, 5.1 | 60 | les-4-7-ir-containment-post (authored) |
-| 43 | Investigation data, artifacts and sources | 4.8.a, 4.8.b, 4.8.c, 4.8.d | 4.4, 4.7 | 60 | les-4-8-investigation-data (planned) |
+| 43 | Investigation data, artifacts and sources | 4.8.a, 4.8.b, 4.8.c, 4.8.d | 4.4, 4.7 | 60 | les-4-8-investigation-data (authored) |
 | 44 | Domain 4 cumulative review | 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8 | 4.1, 4.3, 4.5, 4.7, 4.8 | 60 | - |
 | 45 | Governance artifacts: policies, standards and procedures | 5.1.a, 5.1.b, 5.1.c | 1.2, 4.7 | 60 | les-5-1-governance (planned) |
 | 46 | Risk management and risk math | 5.2.a, 5.2.b, 5.2.c | 2.1, 3.4 | 60 | les-5-2-risk-management (planned) |

@@ -406,3 +406,39 @@ test("Day 42 ransomware decision lab: each decision changes the outcome, and the
   await expect(page.getByText("7 of 7 found.", { exact: true })).toBeVisible();
   await expect(page.getByText("Stops at the first cause", { exact: true })).toBeVisible();
 });
+
+test("Day 43 investigation lab: converting to UTC repairs the timeline, four entries are abnormal, and the evidence supports a takeover", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-4-8-investigation-data");
+  const status = page.getByTestId("tl-status");
+  // Sorted by printed time, local and UTC entries are interleaved wrongly and a correlation rule reports something impossible.
+  await expect(status).toHaveText(
+    "Sorted by the time printed in each log. 10 of 12 entries are out of their true position, and the correlation rules report files read from a VPN address after its session had closed.",
+  );
+  const merged = page.getByRole("list", { name: "Merged timeline" }).getByRole("listitem");
+  await expect(merged).toHaveCount(12);
+  await expect(merged.nth(7)).toContainText("17:47 door exit: p.lindqvist");
+  await expect(merged.last()).toContainText("19:40 files read 1,240 files");
+
+  await page.getByRole("checkbox", { name: "Convert every source to UTC before sorting" }).check();
+  await expect(status).toHaveText("Sorted in UTC. Every entry is in its true position, and the impossible sequence has gone.");
+
+  // The corrected timeline: the badge exit (15:47 UTC) now comes before the remote sign-in, and four entries are abnormal.
+  await expect(page.getByRole("button", { name: /15:47\s+door\s+exit: p\.lindqvist/ })).toBeVisible();
+  for (const name of [/17:31\s+sign-in\s+FAILED x6/, /17:33\s+sign-in\s+ok/, /17:40\s+files\s+read 1,240 files/, /17:58\s+flow\s+2\.1 GB/]) await page.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Check my review" }).click();
+  await expect(page.getByText("4 of 4 found.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Success straight after the failures; Four MFA prompts before one was approved", { exact: true })).toBeVisible();
+
+  await page.getByRole("radio", { name: /copied the files from their desk/ }).check();
+  await expect(page.getByText("Not supported.", { exact: true })).toBeVisible();
+  await page.getByRole("radio", { name: /probably taken over/ }).check();
+  await expect(page.getByText("Supported.", { exact: true })).toBeVisible();
+
+  // Part 1: volume of data over time is a flow question, not a packet capture question.
+  await page.getByRole("radiogroup", { name: "Which data source answers this question best?" }).getByRole("radio", { name: "Packet capture" }).click();
+  await expect(page.getByText("NetFlow/IPFIX.", { exact: true })).toBeVisible();
+  // Part 4: an interview with a named employee goes through HR.
+  await page.getByRole("radiogroup", { name: "Which stakeholder does the investigator need?" }).getByRole("radio", { name: "Legal" }).click();
+  await expect(page.getByText("Human Resources (HR).", { exact: true })).toBeVisible();
+});
