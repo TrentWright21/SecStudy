@@ -24,8 +24,10 @@ const LEVEL_OPTIONS = [
 ];
 
 /**
- * Domain 4 PBQs: incident response (4.7), investigation data (4.8), firewalls (4.1),
- * access control (4.5) and security tools (4.4). All organizations, people, addresses and logs are invented.
+ * Domain 4 PBQs: incident response (4.7), investigation data (4.8), firewalls and application
+ * security (4.1), asset identification (4.2), vulnerability remediation (4.3), monitoring (4.4),
+ * access control and accounts (4.5) and automation (4.6). All organizations, people, addresses and
+ * logs are invented.
  */
 export const PBQS_D4: Pbq[] = [
   {
@@ -911,6 +913,739 @@ export const PBQS_D4: Pbq[] = [
     ],
     lessonIds: ["les-4-3-vuln-prioritization"],
     sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-40r4", "cisa-kev"],
+    status: "authored",
+  },
+  {
+    id: "pbq-4-009",
+    examVersion: "SY0-801",
+    title: "Closing the gaps in asset discovery at Riverbend Water",
+    format: "tool-selection",
+    objectiveIds: ["4.2"],
+    difficulty: "intermediate",
+    estimatedMinutes: 10,
+    scenario:
+      "An internal audit at Riverbend Water found that the security team's weekly network scan misses a good deal. Riverbend runs offices, a cloud account, a meter-reading application written in house and a network of pump controllers. The audit lists six gaps.\n\n" +
+      "Choose the identification method that closes each gap, answer four questions about scanning, then retire an old billing server properly.",
+    parts: [
+      {
+        id: "methods",
+        kind: "match",
+        prompt: "Choose the method that closes each gap. Every method is used at most once.",
+        points: 6,
+        hint: "Ask where the weakness lives: in a cloud setting, in an address record, in software on a host, or in code the organization wrote. Then ask what the method is allowed to touch.",
+        explanation:
+          "A public bucket is a cloud setting, which is what cloud security posture management watches. Lease history in IP address management ties an address at a given time to a device. A credentialed scan signs in and reads the real patch list without anything being installed. Agents suit laptops that are away when the network scan runs. Flaws in code the organization wrote are found by reviewing and statically analyzing that code. Passive discovery listens to traffic and sends nothing.",
+        reuse: false,
+        options: [
+          { id: "port", label: "Port scan" },
+          { id: "agent", label: "Agent-based scanning" },
+          { id: "cspm", label: "Cloud security posture management (CSPM)" },
+          { id: "noncred", label: "Non-credentialed vulnerability scan" },
+          { id: "sast", label: "Source code review with static analysis" },
+          { id: "ipam", label: "IP address management (IPAM)" },
+          { id: "passive", label: "Passive discovery" },
+          { id: "dast", label: "Dynamic analysis of the running application" },
+          { id: "cred", label: "Credentialed vulnerability scan" },
+        ],
+        slots: [
+          { id: "bucket", label: "A storage bucket in the cloud account was open to the public for weeks. The weekly scan of servers reported nothing.", accept: ["cspm"], why: "The open bucket is a setting in the provider's management layer, not a flaw in software on a host. CSPM continuously checks cloud settings against policy." },
+          { id: "lease", label: "An alert names the address 10.60.14.37 at 02:10 last Tuesday. Addresses are handed out by DHCP, and nobody can say which device held that one then.", accept: ["ipam"], why: "IPAM tracks address leases, so its lease history ties an address at a given time back to the device that held it." },
+          { id: "billing", label: "On the billing servers the scanner guesses at missing patches from what the services announce. The team wants the real patch list read from each server, and the supplier allows no extra software on them.", accept: ["cred"], why: "A credentialed scan signs in and reads the real patch list and configuration, so it finds more and guesses less. Nothing is installed on the server." },
+          { id: "laptops", label: "Field engineers' laptops are almost never on the office network when the scheduled scan runs.", accept: ["agent"], why: "An agent runs on the device itself, so it reports wherever the laptop is and sees it from the inside." },
+          { id: "app", label: "The meter-reading application's flaws are new, so no scanner has a signature for them. The team wants every change examined as the code is checked in, without running it.", accept: ["sast"], why: "For software the organization writes, the flaws are new, so you look in the code. Static analysis examines code without running it and can run at every check-in." },
+          { id: "pumps", label: "The pump controllers can crash when probed. The team must learn which devices are on that network without sending them a single packet.", accept: ["passive"], why: "Passive discovery listens to traffic without sending a packet. Active discovery, including a port scan, sends probes." },
+        ],
+      },
+      {
+        id: "scans",
+        kind: "form",
+        prompt: "Answer four questions that came up in the audit.",
+        points: 4,
+        hint: "Two questions are about how a scanner goes wrong or goes stale. One is about equipment that scanning can harm. One is about a purchase that security never heard of.",
+        explanation:
+          "A missed vulnerability is a false negative, the more dangerous error because nobody goes looking. A scanner only knows what is in its signature database, so update it before every scan. Fragile equipment is scanned on a schedule, with denial-of-service tests switched off and extra care. Hardware and services bought outside the approved process are shadow IT.",
+        fields: [
+          {
+            id: "fn",
+            label: "A scan reports nothing on a server that is later shown to have carried a published flaw the whole time. What is that result called?",
+            type: "choice",
+            options: [
+              { id: "tp", label: "A true positive" },
+              { id: "fp", label: "A false positive" },
+              { id: "fn", label: "A false negative" },
+              { id: "tn", label: "A true negative" },
+            ],
+            accept: ["fn"],
+            why: "A false negative misses a vulnerability that is there. A false positive reports one that is not.",
+          },
+          {
+            id: "db",
+            label: "What must be updated before each scan so that the scanner can recognize recently published flaws?",
+            type: "choice",
+            options: [
+              { id: "sigs", label: "Its database of vulnerability signatures" },
+              { id: "ports", label: "The list of open ports from the last scan" },
+              { id: "scores", label: "The severity scores in last month's report" },
+              { id: "owners", label: "The owner recorded for each asset" },
+            ],
+            accept: ["sigs"],
+            why: "Scanners rely on a repository of signatures and only know what is in it, so it is updated before every scan.",
+          },
+          {
+            id: "fragile",
+            label: "The pump controllers must still be actively scanned once a year. Which approach suits them?",
+            type: "choice",
+            options: [
+              { id: "peak", label: "Scan without warning at the busiest hour, to see a realistic load" },
+              { id: "weekly", label: "Scan them every week, like the office servers" },
+              { id: "never", label: "Leave them out for good, because a scan cannot help fragile devices" },
+              { id: "careful", label: "Schedule the scan, switch off its denial-of-service tests and take extra care" },
+            ],
+            accept: ["careful"],
+            why: "Scanning can slow or crash fragile systems. Schedule it, switch off the denial-of-service tests and take extra care with old or sensitive equipment.",
+          },
+          {
+            id: "shadow",
+            label: "The audit also found tablets that a depot bought from its own budget, outside the purchasing process, without telling security. What is this called?",
+            type: "choice",
+            options: [
+              { id: "drift", label: "Drift" },
+              { id: "shadow", label: "Shadow IT" },
+              { id: "enum", label: "Enumeration" },
+              { id: "creep", label: "Permission creep" },
+            ],
+            accept: ["shadow"],
+            why: "Shadow IT is hardware and services bought outside the approved process that security never hears about.",
+          },
+        ],
+      },
+      {
+        id: "retire",
+        kind: "order",
+        prompt: "Riverbend is retiring an old billing server. A disposal company will destroy its drives. Put the four steps in order.",
+        points: 4,
+        hint: "Nothing can be copied off a drive that has been destroyed, and a certificate cannot be cited before it exists.",
+        explanation:
+          "Retention comes first: keep what law or policy requires before anything is destroyed. Then the drives are destroyed, the certificate that proves it is filed, and the inventory is updated to show the server as disposed of, with the certificate as evidence.",
+        items: [
+          { id: "cert", text: "File the certificate of destruction that the disposal company sends back", rank: 3, why: "The certificate is the evidence that a third party destroyed the drives, so it follows the destruction." },
+          { id: "keep", text: "Check the retention rules and copy off the records that must be kept", rank: 1, why: "Data retention rules are followed first. Once the drives are destroyed nothing can be recovered from them." },
+          { id: "inventory", text: "Close the inventory record as disposed, citing the certificate", rank: 4, why: "Updating the inventory is the last step, and it points to the evidence gathered before it." },
+          { id: "destroy", text: "Take the server out of service and send its drives to the disposal company", rank: 2, why: "The storage is sanitized only after the records that must be kept are safe." },
+        ],
+      },
+      {
+        id: "leftovers",
+        kind: "select",
+        display: "list",
+        pick: 3,
+        prompt: "Choose the three other things belonging to the retired server that must be removed.",
+        points: 3,
+        hint: "Remove what would let something else pass itself off as the old server, or reach where it used to reach. Keep the evidence.",
+        explanation:
+          "Decommissioning removes the server's accounts, certificates, firewall rules and DNS records, so that nothing left behind can be reused. The retained records and the certificate of destruction are kept, and the inventory is updated, not erased.",
+        items: [
+          { id: "kept", text: "The billing records copied off under the retention rules", correct: false, why: "Those are the records that law or policy says must be kept." },
+          { id: "dns", text: "Its DNS records", correct: true, why: "DNS records for a server that no longer exists are removed as part of decommissioning." },
+          { id: "invrec", text: "Its inventory record, deleted so that no trace remains", correct: false, why: "The inventory is updated to show the server as disposed of. Deleting the record loses the evidence of what happened to it." },
+          { id: "fw", text: "The firewall rules that allowed traffic to and from it", correct: true, why: "Firewall rules for a server that no longer exists are removed as part of decommissioning." },
+          { id: "certdoc", text: "The certificate of destruction", correct: false, why: "It is the evidence that the drives were destroyed, so it is kept." },
+          { id: "acct", text: "Its service accounts and certificates", correct: true, why: "Its accounts and certificates are removed, so that nothing left behind can still be used." },
+        ],
+      },
+    ],
+    solution: [
+      "Sort the six gaps by where the weakness lives. A cloud setting needs CSPM, an address at a point in time needs IPAM lease history, and code written in house needs source code review with static analysis.",
+      "For hosts, ask what the method may touch. The billing servers allow a sign-in but no installed software, so a credentialed scan fits. The laptops are away during the scan, so they need an agent. The pump controllers must not be probed at all, so use passive discovery.",
+      "A missed flaw is a false negative. The signature database is updated before each scan. Fragile equipment is scanned on a schedule, with denial-of-service tests off. Purchases outside the approved process are shadow IT.",
+      "Retire the server in this order: keep the records that retention rules require, destroy the drives, file the certificate, then close the inventory record citing it.",
+      "Remove the DNS records, the firewall rules, and the service accounts and certificates. Keep the retained records and the certificate, and update the inventory record instead of deleting it.",
+    ],
+    lessonIds: ["les-4-2-assets-identification"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-115", "ms-ipam-define", "ncsc-cspm", "nist-sp800-218", "nist-sp1800-5"],
+    status: "authored",
+  },
+  {
+    id: "pbq-4-010",
+    examVersion: "SY0-801",
+    title: "Working out who can open what at Lakeside Outfitters",
+    format: "access-control",
+    objectiveIds: ["4.5"],
+    difficulty: "advanced",
+    estimatedMinutes: 11,
+    scenario:
+      "Lakeside Outfitters keeps its shared files in one folder tree. The file server works the way most do:\n\n" +
+      "- An entry set on a folder also applies to every folder inside it.\n" +
+      "- A person's access to a folder is everything their groups are allowed there, including entries that flow down from the folders above.\n" +
+      "- A Deny entry wins over any Allow.\n\n" +
+      "The owner has four requirements:\n\n" +
+      "1. Every member of staff may read Shared and Shared/Warehouse. Only warehouse staff change files in Warehouse.\n" +
+      "2. Only the finance team may open Shared/Finance or anything inside it.\n" +
+      "3. Interns must never open Payroll.\n" +
+      "4. People hold only the access their current job needs, and access is given to groups, not to named individuals.",
+    exhibits: [
+      {
+        title: "Folder entries and group membership today",
+        text:
+          "Entries set on each folder\n" +
+          "Shared                   Staff: Allow read\n" +
+          "Shared/Warehouse         Warehouse: Allow read and change\n" +
+          "Shared/Finance           Finance: Allow read and change\n" +
+          "Shared/Finance/Payroll   Interns: Deny all\n" +
+          "                         t.lindqvist (one person): Allow read and change\n" +
+          "\n" +
+          "Group membership\n" +
+          "Amara         payroll clerk                  Staff, Finance\n" +
+          "Bo            finance intern                 Staff, Finance, Interns\n" +
+          "Carmen        finance analyst since March,   Staff, Finance, Warehouse\n" +
+          "              warehouse lead before that\n" +
+          "Dev           warehouse picker               Staff, Warehouse\n" +
+          "T. Lindqvist  finance manager                Staff, Finance",
+      },
+    ],
+    parts: [
+      {
+        id: "effective",
+        kind: "form",
+        prompt: "Work out the access each person has today, as the server is configured.",
+        points: 6,
+        hint: "For each person, list their groups, then collect every entry for those groups on the folder and on each folder above it. Look for a Deny last.",
+        explanation:
+          "Entries flow down. The Staff read entry on Shared reaches Warehouse, Finance and Payroll, so every member of staff can read all of them. The Finance entry reaches Payroll, so the whole finance team can change payroll files, except the intern: the Deny set on Payroll wins over what Bo would inherit. Carmen is still in the Warehouse group from her old job, so she can still change warehouse files.",
+        fields: [
+          { id: "amara-payroll", label: "Amara in Shared/Finance/Payroll", type: "choice", options: LEVEL_OPTIONS, accept: ["write"], why: "Amara is in Finance, and the Finance entry set on Shared/Finance flows down into Payroll. No Deny applies to her." },
+          { id: "bo-payroll", label: "Bo in Shared/Finance/Payroll", type: "choice", options: LEVEL_OPTIONS, accept: ["none"], why: "Bo is in Interns, and the Deny set on Payroll wins over the read and change he would inherit through Finance." },
+          { id: "bo-finance", label: "Bo in Shared/Finance", type: "choice", options: LEVEL_OPTIONS, accept: ["write"], why: "The Deny is set on Payroll only. In Shared/Finance, Bo's Finance membership gives him read and change." },
+          { id: "dev-payroll", label: "Dev in Shared/Finance/Payroll", type: "choice", options: LEVEL_OPTIONS, accept: ["read"], why: "Dev is in Staff, and the Staff read entry set on Shared flows down through Finance into Payroll. Nothing denies it." },
+          { id: "carmen-warehouse", label: "Carmen in Shared/Warehouse", type: "choice", options: LEVEL_OPTIONS, accept: ["write"], why: "Carmen is still in the Warehouse group, so she keeps read and change there although she left that job." },
+          { id: "amara-warehouse", label: "Amara in Shared/Warehouse", type: "choice", options: LEVEL_OPTIONS, accept: ["read"], why: "Amara is not in Warehouse, but the Staff read entry set on Shared flows down into Warehouse." },
+        ],
+      },
+      {
+        id: "fix",
+        kind: "select",
+        display: "list",
+        pick: 3,
+        prompt: "Choose the three changes that bring the server into line with the owner's requirements without taking away anything a requirement allows.",
+        points: 3,
+        hint: "Test each change against all four requirements. A Deny on a group catches everyone in that group, and a change that fixes one folder can break another.",
+        explanation:
+          "Stopping the Shared entries from flowing into Finance leaves only the Finance team with access there, which meets requirement 2. Taking Carmen out of Warehouse ends her permission creep; she still reads Warehouse as a member of Staff. The entry for one named person is not needed, because the finance manager already has the access through the Finance group. A Deny for Staff would lock out the finance team too, since they are all in Staff.",
+        items: [
+          { id: "deny-staff", text: "Add 'Staff: Deny all' on Shared/Finance", correct: false, why: "Everyone in finance is also in Staff, and a Deny wins over any Allow, so this locks the finance team out of its own folder." },
+          { id: "break-finance", text: "Stop the entries set on Shared from flowing into Shared/Finance", correct: true, why: "With the Staff read entry no longer reaching Finance, only the Finance group's entry applies there and below, which is requirement 2." },
+          { id: "drop-deny", text: "Remove the Interns entry on Payroll, since Bo is already in Finance", correct: false, why: "Bo's Finance membership is exactly why the Deny is needed. Without it the intern could change payroll files." },
+          { id: "carmen", text: "Take Carmen out of the Warehouse group", correct: true, why: "Access from an old role that was never removed is permission creep. She can still read Warehouse through Staff, as requirement 1 allows." },
+          { id: "break-warehouse", text: "Stop the entries set on Shared from flowing into Shared/Warehouse", correct: false, why: "Requirement 1 says every member of staff may read Warehouse, and that read comes from the entry on Shared." },
+          { id: "person", text: "Delete the entry on Payroll for one named person", correct: true, why: "Access goes to groups, not individuals. The finance manager already has read and change through the Finance group." },
+          { id: "dev-intern", text: "Add Dev to the Interns group", correct: false, why: "It would block Payroll for him but leave him reading Finance, and the group would no longer match a job." },
+        ],
+      },
+      {
+        id: "proofing",
+        kind: "match",
+        prompt: "A new finance clerk starts next month. Match each thing HR and IT do to its name.",
+        points: 4,
+        hint: "Three of these happen before any account exists: single the person out, check the evidence, then check that the evidence belongs to the person in front of you.",
+        explanation:
+          "Identity proofing has three steps. Resolution collects enough attributes to single out one person. Validation checks that the evidence is genuine and accurate. Verification confirms that the person presenting the evidence is the person it belongs to. Provisioning then creates the account and gives it the standard access for the job.",
+        reuse: false,
+        options: [
+          { id: "verification", label: "Verification" },
+          { id: "deprov", label: "Deprovisioning" },
+          { id: "resolution", label: "Resolution" },
+          { id: "provisioning", label: "Provisioning" },
+          { id: "validation", label: "Validation" },
+        ],
+        slots: [
+          { id: "collect", label: "HR collects the starter's full name, date of birth and home address, enough to single out one person", accept: ["resolution"], why: "Resolution collects enough attributes to single out one person." },
+          { id: "genuine", label: "HR checks that the passport offered is genuine and that its details are accurate", accept: ["validation"], why: "Validation checks that the evidence is genuine and accurate." },
+          { id: "photo", label: "On a video call, HR compares the person with the photo in the passport", accept: ["verification"], why: "Verification confirms that the person presenting the evidence is the person it belongs to." },
+          { id: "account", label: "The new HR record triggers creation of the account, with the standard permissions for the job", accept: ["provisioning"], why: "Provisioning creates the account and gives it access, triggered by the HR record." },
+        ],
+      },
+      {
+        id: "leaver",
+        kind: "order",
+        prompt: "Another finance analyst leaves Lakeside on Friday. Put the four steps in the usual order.",
+        points: 4,
+        hint: "Close the door first and keep the evidence. The step that cannot be undone comes last.",
+        explanation:
+          "Disable the account and end its sessions at once, which closes the door while keeping the data and the evidence. Recovering the devices and transferring the files and mailbox come next, in either order. The account is deleted later, once the retention policy allows.",
+        items: [
+          { id: "transfer", text: "Transfer ownership of the analyst's files and mailbox", rank: 2, why: "The data stays available to the business while the account is disabled. This and recovering the devices can be done in either order." },
+          { id: "delete", text: "Delete the account once the retention policy allows", rank: 3, why: "Deleting is the step that cannot be undone, so it comes last." },
+          { id: "disable", text: "Disable the account and end its active sessions", rank: 1, why: "Disabling first closes the door while keeping the evidence and the data." },
+          { id: "recover", text: "Recover the laptop and the security token", rank: 2, why: "Devices and tokens are recovered once the account can no longer be used. This and the transfer can be done in either order." },
+        ],
+      },
+    ],
+    solution: [
+      "Work one person at a time. Collect the entries for each of their groups on the folder and on every folder above it, then check for a Deny.",
+      "The Staff read entry on Shared flows all the way down, so Dev can read Payroll and Amara can read Warehouse. The Finance entry flows into Payroll, so Amara can change payroll files. Bo is denied in Payroll but not in Finance. Carmen still changes Warehouse through her old group.",
+      "Fix the three faults: stop the Shared entries flowing into Finance, take Carmen out of Warehouse, and delete the entry for one named person on Payroll. A Deny for Staff would lock out finance as well.",
+      "Identity proofing is resolution, then validation, then verification. Provisioning creates the account from the HR record.",
+      "For a leaver: disable the account and end its sessions, then recover devices and transfer files in either order, and delete the account only when retention allows.",
+    ],
+    lessonIds: ["les-4-5-federation-sso"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-63a-4", "nist-sp800-53r5-ac-2-3"],
+    status: "authored",
+  },
+  {
+    id: "pbq-4-011",
+    examVersion: "SY0-801",
+    title: "Monitoring settings on a branch router at Copperline Freight",
+    format: "command",
+    objectiveIds: ["4.4"],
+    difficulty: "intermediate",
+    estimatedMinutes: 7,
+    scenario:
+      "Copperline Freight is connecting its depot routers to the central SIEM. An engineer runs a summary command on the router at one depot. The SIEM's log server is 10.40.0.20 and the network management system is 10.40.0.21.\n\n" +
+      "Read the output, decide which events the router reports, and correct its settings.",
+    exhibits: [
+      {
+        title: "Output of the summary command",
+        text:
+          "depot-rtr-07> show monitoring summary\n" +
+          "Clock           local clock, not synchronized\n" +
+          "Syslog          to 10.40.0.20, UDP port 514\n" +
+          "                sends severity 3 and anything more severe\n" +
+          "SNMP            version 2c, community \"public\", read-only\n" +
+          "Notifications   to 10.40.0.21, UDP port 162\n" +
+          "Flow export     off\n" +
+          "Mirror session  none",
+      },
+    ],
+    parts: [
+      {
+        id: "sent",
+        kind: "select",
+        display: "lines",
+        prompt: "These seven events happened on the router in the last hour. Each line starts with its syslog severity number. Select every event that the router sends to the log server.",
+        points: 3,
+        hint: "Syslog severities run from 0 to 7. Decide which end of that scale is the serious one before you compare each number with 3.",
+        explanation:
+          "In syslog, lower numbers are more severe: 0 is Emergency and 7 is Debug. A router that sends severity 3 and anything more severe sends severities 0 to 3. The events at 1 (Alert), 2 (Critical) and 3 (Error) are sent. The events at 4, 5, 6 and 7 are not.",
+        items: [
+          { id: "e6", text: "6  Interface ge-0/0/3 changed state to up", correct: false, why: "Severity 6 is Informational, which is less severe than 3." },
+          { id: "e4", text: "4  Fan 2 speed is below its threshold", correct: false, why: "Severity 4 is Warning, one step less severe than the threshold of 3." },
+          { id: "e2", text: "2  Power supply 1 has failed", correct: true, why: "Severity 2 is Critical, which is more severe than 3." },
+          { id: "e5", text: "5  Configuration saved by user admin", correct: false, why: "Severity 5 is Notice, which is less severe than 3." },
+          { id: "e3", text: "3  Sign-in failed for user svc-backup from 10.40.3.8", correct: true, why: "Severity 3 is Error, which is the threshold itself." },
+          { id: "e7", text: "7  Routing hello sent on ge-0/0/1", correct: false, why: "Severity 7 is Debug, the least severe level." },
+          { id: "e1", text: "1  Chassis temperature is above the shutdown limit", correct: true, why: "Severity 1 is Alert, which is more severe than 3." },
+        ],
+      },
+      {
+        id: "settings",
+        kind: "form",
+        prompt: "Choose the change that answers each concern.",
+        points: 4,
+        hint: "Two of the lines use a protocol version or transport that sends everything readable. One line explains why events cannot be put in order. One feature that is switched off records conversations without their contents.",
+        explanation:
+          "Classic syslog on UDP 514 has no acknowledgment and no encryption; syslog over TLS uses TCP port 6514. SNMP version 2c sends its community string in plain text, and SNMPv3 adds authentication and privacy. Events from different sources can only be put in order when every clock follows a common time source. Flow records say who talked to whom, when, on which ports and how much, and are cheap to keep for months.",
+        fields: [
+          {
+            id: "syslog",
+            label: "Event messages must not be readable on their way to the log server, or lost without anyone knowing. What should the Syslog line change to?",
+            type: "choice",
+            options: [
+              { id: "second", label: "A second log server, still on UDP port 514" },
+              { id: "tls", label: "Syslog over TLS on TCP port 6514" },
+              { id: "traps", label: "SNMP notifications in place of syslog" },
+              { id: "debug", label: "Severity 7 and anything more severe" },
+            ],
+            accept: ["tls"],
+            why: "UDP 514 has no acknowledgment, so messages can be lost, and no encryption. TLS transport for syslog is registered on TCP port 6514.",
+          },
+          {
+            id: "snmp",
+            label: "Anyone who captures traffic at the depot can read the SNMP community string. What should the SNMP line change to?",
+            type: "choice",
+            options: [
+              { id: "long", label: "Version 2c with a long random community string" },
+              { id: "v1", label: "Version 1 with a read-only community string" },
+              { id: "v3", label: "Version 3 with authentication and privacy" },
+            ],
+            accept: ["v3"],
+            why: "Versions 1 and 2c send the community string in plain text however long it is. SNMPv3 adds authentication and encryption.",
+          },
+          {
+            id: "clock",
+            label: "The SIEM cannot put this router's events in order with the firewall's. Which change fixes that?",
+            type: "choice",
+            options: [
+              { id: "sync", label: "Synchronize the router's clock to the common time source" },
+              { id: "mirror", label: "Create a mirror session on the uplink port" },
+              { id: "write", label: "Give the management system write access through SNMP" },
+              { id: "flow", label: "Turn on flow export" },
+            ],
+            accept: ["sync"],
+            why: "Every clock must follow a common time source, or events from different sources cannot be put in order.",
+          },
+          {
+            id: "record",
+            label: "Investigators want a record, kept for months, of which addresses the depot talked to, on which ports and how much, without storing what was said. Which change gives that?",
+            type: "choice",
+            options: [
+              { id: "capture", label: "Mirror the uplink port to a packet analyzer and keep every packet" },
+              { id: "all", label: "Send every syslog severity to the log server" },
+              { id: "poll", label: "Poll the interface counters with SNMP every minute" },
+              { id: "flow", label: "Turn on flow export to a collector" },
+            ],
+            accept: ["flow"],
+            why: "A flow record says who talked to whom, when, on which ports and how much, but not what was said, so it is cheap to keep for a long time.",
+          },
+        ],
+      },
+      {
+        id: "terms",
+        kind: "form",
+        prompt: "Answer three questions about the protocols in the output.",
+        points: 3,
+        hint: "In syslog, messages travel from the device that produced them to the server that stores them. In SNMP, queries and unprompted messages use neighbouring port numbers.",
+        explanation:
+          "In syslog terms the router is the originator and the log server is the collector. An SNMP agent answers the manager's queries on UDP 161 and sends unsolicited notifications, called traps, to UDP 162.",
+        fields: [
+          {
+            id: "role",
+            label: "In syslog terms, what is the server at 10.40.0.20?",
+            type: "choice",
+            options: [
+              { id: "originator", label: "The originator" },
+              { id: "relay", label: "A relay" },
+              { id: "collector", label: "The collector" },
+            ],
+            accept: ["collector"],
+            why: "Syslog messages go from an originator, through optional relays, to a collector. The router is the originator.",
+          },
+          {
+            id: "traps",
+            label: "What are the messages called that the router's SNMP agent sends without being asked?",
+            type: "choice",
+            options: [
+              { id: "binds", label: "Binds" },
+              { id: "traps", label: "Traps" },
+              { id: "polls", label: "Polls" },
+              { id: "flows", label: "Flows" },
+            ],
+            accept: ["traps"],
+            why: "Agents send unsolicited notifications called traps when something changes.",
+          },
+          {
+            id: "query",
+            label: "On which port does the router's SNMP agent receive the management system's queries?",
+            type: "choice",
+            options: [
+              { id: "u161", label: "UDP 161" },
+              { id: "u162", label: "UDP 162" },
+              { id: "u514", label: "UDP 514" },
+              { id: "t6514", label: "TCP 6514" },
+            ],
+            accept: ["u161"],
+            why: "SNMP queries use UDP 161. Traps go to UDP 162.",
+          },
+        ],
+      },
+    ],
+    solution: [
+      "Syslog severities run from 0 (Emergency) to 7 (Debug), and lower numbers are more severe. A threshold of 3 therefore sends severities 0 to 3: the temperature, power supply and failed sign-in events.",
+      "Replace syslog on UDP 514 with syslog over TLS on TCP 6514, and replace SNMP version 2c with version 3.",
+      "Synchronize the clock to the common time source so that the SIEM can order events, and turn on flow export for a long-lived record of conversations without their contents.",
+      "The log server is the syslog collector. Unprompted SNMP messages are traps, sent to UDP 162; queries arrive on UDP 161.",
+    ],
+    lessonIds: ["les-4-4-monitoring"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-92", "rfc-5424", "rfc-3410", "rfc-7011", "iana-ports"],
+    status: "authored",
+  },
+  {
+    id: "pbq-4-012",
+    examVersion: "SY0-801",
+    title: "A desired-state report at Pinecrest Timber",
+    format: "command",
+    objectiveIds: ["4.6"],
+    difficulty: "intermediate",
+    estimatedMinutes: 10,
+    scenario:
+      "Pinecrest Timber has written down how its 40 sawmill servers should be configured and given that definition to a desired-state tool. Last night the tool ran for the first time, in a mode that reports what it would change without changing anything.\n\n" +
+      "Read the report, put the steps for introducing a second definition in order, and name what went wrong in five other automation projects.",
+    exhibits: [
+      {
+        title: "Last night's report",
+        text:
+          "desired-state run   02:00   mode: report only   scope: 40 servers\n" +
+          "\n" +
+          "setting                       declared     found       servers that differ\n" +
+          "remote admin from internet    blocked      allowed     2\n" +
+          "audit logging                 on           off         1\n" +
+          "local administrator accounts  1            3           1\n" +
+          "time source                   10.70.0.5    10.70.0.5   0\n" +
+          "disk encryption               on           on          0\n" +
+          "guest account                 disabled     enabled     4\n" +
+          "\n" +
+          "changes this run would make: 8\n" +
+          "change limit: 10 per run\n" +
+          "protected list: db-ledger-01 (this tool never changes it)",
+      },
+    ],
+    parts: [
+      {
+        id: "read",
+        kind: "form",
+        prompt: "Answer six questions about the report and about what the tool does next.",
+        points: 6,
+        hint: "The tool compares what it finds with what was declared and corrects the difference. Think about what is left to correct on a second run, and about what each of the last three lines of the report is for.",
+        explanation:
+          "Four settings differ from the declared state. A definition that states the end result is declarative. A well-built desired-state tool is idempotent: a second run with nothing changed in between finds nothing to do. A setting changed by hand is drift, and the next run reverses it and records that it did. A change limit is a guardrail for the abnormal run: it halts and alerts a person. A protected list names what the automation must never touch.",
+        fields: [
+          { id: "drift", label: "How many of the six settings differ from the declared state on at least one server?", type: "number", answer: 4, tolerance: 0, unit: "settings", why: "Remote admin, audit logging, local administrator accounts and the guest account each differ on at least one server." },
+          {
+            id: "style",
+            label: "The definition says 'guest account: disabled'. It does not list commands to run. What is that style called?",
+            type: "choice",
+            options: [
+              { id: "imperative", label: "Imperative" },
+              { id: "declarative", label: "Declarative" },
+              { id: "agentless", label: "Agentless" },
+              { id: "interactive", label: "Interactive" },
+            ],
+            accept: ["declarative"],
+            why: "A declarative definition describes the end result. An imperative script lists the steps.",
+          },
+          { id: "second", label: "The tool is switched to enforce and run tonight, then run again five minutes later with nothing touched in between. How many changes does the second run make?", type: "number", answer: 0, tolerance: 0, unit: "changes", why: "The tool is idempotent: applying the same definition twice leaves the servers exactly as they were after the first time." },
+          {
+            id: "revert",
+            label: "Next week a technician enables the guest account by hand on one server. What happens at the next enforcing run?",
+            type: "choice",
+            options: [
+              { id: "keep", label: "Nothing, because a change made by hand overrides the definition" },
+              { id: "learn", label: "The tool rewrites the definition to match the server" },
+              { id: "reverse", label: "The tool disables the account again and records that it did" },
+              { id: "stop", label: "The tool stops running on all 40 servers" },
+            ],
+            accept: ["reverse"],
+            why: "A setting changed by hand is drift. The tool compares each server with the declaration and corrects the difference.",
+          },
+          {
+            id: "limit",
+            label: "One night a faulty definition would make 46 changes. What should the change limit do?",
+            type: "choice",
+            options: [
+              { id: "halt", label: "Halt the run and alert a person" },
+              { id: "partial", label: "Make 10 of the changes and drop the other 36 without a word" },
+              { id: "raise", label: "Raise itself so that the run can finish" },
+              { id: "each", label: "Ask a person to approve each of the 46 changes in turn" },
+            ],
+            accept: ["halt"],
+            why: "A ceiling on how much one run may change keeps a mistake small. Good guardrails let routine runs through and stop only the abnormal one.",
+          },
+          {
+            id: "protected",
+            label: "Next month someone switches off audit logging on db-ledger-01, against the definition. What does an enforcing run do about it?",
+            type: "choice",
+            options: [
+              { id: "fix", label: "Turns audit logging back on, as on any other server" },
+              { id: "unlist", label: "Takes the server off the protected list, then changes it" },
+              { id: "all", label: "Refuses to change any server until it is fixed" },
+              { id: "leave", label: "Leaves the server alone; a person has to make that change" },
+            ],
+            accept: ["leave"],
+            why: "A protected list is a guardrail: the things the automation must never touch. The report still shows the difference, so a person can act on it.",
+          },
+        ],
+      },
+      {
+        id: "rollout",
+        kind: "order",
+        prompt: "A second definition, for the mill's network switches, has just been written. Put the five steps for introducing it in order.",
+        points: 5,
+        hint: "Nothing touches production until the definition is controlled and tested. In production, look before you change, and change a few before you change all.",
+        explanation:
+          "Put the automation under version control and change management, test it away from production, run it first in a mode that reports what it would do, start with a small scope with a rollback plan, and only then widen it.",
+        items: [
+          { id: "small", text: "Enforce it on a small group of production switches, with a rollback plan ready", rank: 4, why: "Starting with a small scope keeps a mistake small, and the rollback plan undoes it." },
+          { id: "vc", text: "Put the definition under version control and have the change approved", rank: 1, why: "Automation goes under version control and change management before it is used." },
+          { id: "all", text: "Widen enforcement to every switch", rank: 5, why: "The full scope comes last, after the small group has shown that the definition behaves." },
+          { id: "report", text: "Run it against the production switches in report-only mode and read the report", rank: 3, why: "The first production run reports what it would do without doing it." },
+          { id: "test", text: "Apply it to test switches away from production", rank: 2, why: "It is tested away from production before it runs against anything that matters." },
+        ],
+      },
+      {
+        id: "considerations",
+        kind: "match",
+        prompt: "Pinecrest reviews five other automation projects. Match each account to the consideration it illustrates. Two considerations are not used.",
+        points: 5,
+        hint: "Ask what was missing: a tested decision rule, a cost comparison, someone who can support it, a cleaned-up process, or a design simple enough to troubleshoot.",
+        explanation:
+          "A rule that mishandles an unexpected input is a fault in the automation logic. A task too rare to repay the engineering time is a financial question. Depending on one author and losing the manual skill are process risks. Mapping and trimming the manual steps first is process engineering. A workflow spanning many tools, where a change in one quietly breaks another, shows complexity.",
+        reuse: false,
+        options: [
+          { id: "guardrails", label: "Guardrails" },
+          { id: "logic", label: "Automation logic" },
+          { id: "engineering", label: "Process engineering" },
+          { id: "complexity", label: "Complexity" },
+          { id: "financial", label: "Financial" },
+          { id: "risks", label: "Process risks" },
+          { id: "deployment", label: "Deployment" },
+        ],
+        slots: [
+          { id: "owner", label: "A rule read a missing 'owner' field as permission to delete the server. Nobody had tried it with incomplete records.", accept: ["logic"], why: "Automation logic is the rules and decision paths. It has to be tested with the inputs you don't expect, such as a missing field." },
+          { id: "rare", label: "The task comes up twice a year and takes an hour by hand. Automating it would take three weeks of engineering.", accept: ["financial"], why: "Automation costs money before it saves any. A task done twice a year may never repay the effort." },
+          { id: "author", label: "Only the engineer who built the workflow understands it. She is leaving, and nobody remembers how to do the job by hand.", accept: ["risks"], why: "Process risks are what the organization takes on by depending on automation: lost manual skill, and nobody able to support it after its author moves on." },
+          { id: "signoffs", label: "The manual procedure has two sign-offs that nobody can explain. The team maps it and removes them before writing any script.", accept: ["engineering"], why: "Process engineering is understanding and fixing the process before automating it." },
+          { id: "tools", label: "The workflow passes data through six tools. An update to one of them quietly broke the hand-off to the next.", accept: ["complexity"], why: "Workflows that span many tools are hard to troubleshoot, and a change in one tool can quietly break another." },
+        ],
+      },
+    ],
+    solution: [
+      "Compare the declared and found columns: four settings differ. A definition that states the end result is declarative.",
+      "A desired-state tool corrects differences and is idempotent, so a second run with nothing changed makes 0 changes, and a guest account enabled by hand is disabled again at the next run.",
+      "The change limit and the protected list are guardrails. A run that would exceed the limit halts and alerts a person, and a protected server is never changed by the tool.",
+      "Introduce a new definition in this order: version control and approval, test away from production, report-only run in production, a small group with a rollback plan, then every switch.",
+      "Match each account to what was missing: automation logic (the missing field), financial (the rare task), process risks (the departing author), process engineering (the unexplained sign-offs) and complexity (six tools).",
+    ],
+    lessonIds: ["les-4-6-automation"],
+    sourceIds: ["comptia-secplus-v8-objectives", "k8s-controllers"],
+    status: "authored",
+  },
+  {
+    id: "pbq-4-013",
+    examVersion: "SY0-801",
+    title: "Findings from a patient portal review at Harborview Dental",
+    format: "remediation",
+    objectiveIds: ["4.1"],
+    difficulty: "intermediate",
+    estimatedMinutes: 8,
+    scenario:
+      "Harborview Dental asked a reviewer to look at its patient portal, the code repository behind it, and how its clinics browse the web. The reviewer captured the portal's response to a successful sign-in and wrote four notes.\n\n" +
+      "Set the session cookie's attributes, choose the fix for each note, and answer three questions about protecting patient data.",
+    exhibits: [
+      {
+        title: "Portal response after a successful sign-in",
+        text:
+          "HTTP/1.1 200 OK\n" +
+          "Content-Type: text/html\n" +
+          "Set-Cookie: session=8f2c41d09a7e; Path=/",
+      },
+      {
+        title: "Reviewer's notes",
+        text:
+          "Note 1  The booking form checks the date of birth format in the browser only.\n" +
+          "        The server accepts whatever it is sent.\n" +
+          "Note 2  A commit made in March added the payment service's API key to\n" +
+          "        config/settings.txt. A later commit deleted that line.\n" +
+          "Note 3  The reminder tool for clinic PCs is emailed to clinics as an unsigned\n" +
+          "        installer.\n" +
+          "Note 4  Reception PCs browse through the head-office filtering proxy.\n" +
+          "        The dentists' laptops, used at home and at conferences, are not\n" +
+          "        filtered at all.",
+      },
+    ],
+    parts: [
+      {
+        id: "cookie",
+        kind: "match",
+        prompt: "The session cookie is set with no protective attributes. Match each requirement to the attribute that meets it.",
+        points: 3,
+        hint: "One attribute is about the connection, one is about scripts in the page, and one is about where a request comes from.",
+        explanation:
+          "Secure limits the cookie to encrypted (HTTPS) connections. HttpOnly hides it from page scripts, so cross-site scripting cannot read it. SameSite limits when the cookie is sent with requests coming from other sites, which helps against cross-site request forgery.",
+        reuse: false,
+        options: [
+          { id: "samesite", label: "SameSite" },
+          { id: "path", label: "Path" },
+          { id: "secure", label: "Secure" },
+          { id: "expires", label: "Expires" },
+          { id: "httponly", label: "HttpOnly" },
+        ],
+        slots: [
+          { id: "https", label: "The cookie must never be sent over an unencrypted connection", accept: ["secure"], why: "Secure limits the cookie to encrypted (HTTPS) connections." },
+          { id: "scripts", label: "Scripts running in the page must not be able to read the cookie", accept: ["httponly"], why: "HttpOnly hides the cookie from page scripts, so cross-site scripting cannot read it." },
+          { id: "othersites", label: "The cookie must not go out with requests that start on other sites", accept: ["samesite"], why: "SameSite limits when cookies are sent with requests coming from other sites, which helps against cross-site request forgery." },
+        ],
+      },
+      {
+        id: "fixes",
+        kind: "match",
+        prompt: "Choose the fix for each of the reviewer's notes. Three fixes are not used.",
+        points: 4,
+        hint: "Ask where the check or the control has to live for it to hold: on the server, in the key itself, in the file that is sent out, or on the device that travels.",
+        explanation:
+          "Input is validated on the server, because checks in the browser can be bypassed. A secret that has reached a repository must be rotated, not just deleted, and secrets scanning stops the next one before the commit is accepted. Code signing lets clinics confirm who published the installer and that it has not been altered. A filtering agent works wherever the device is, while a central proxy only covers traffic that passes through it.",
+        reuse: false,
+        options: [
+          { id: "browser", label: "Add a stricter format check to the form in the browser" },
+          { id: "agent", label: "Install a content filtering agent on each device" },
+          { id: "rotate", label: "Rotate the key, and scan for secrets before commits are accepted" },
+          { id: "purge", label: "Delete the settings file from the newest version of the code" },
+          { id: "server", label: "Validate the input on the server and reject anything unexpected" },
+          { id: "sign", label: "Sign the file with the publisher's private key" },
+          { id: "zip", label: "Send the file inside a password-protected archive" },
+        ],
+        slots: [
+          { id: "n1", label: "Note 1: the date of birth check", accept: ["server"], why: "Input validation belongs on the server. Checks in the browser are for convenience and can be bypassed." },
+          { id: "n2", label: "Note 2: the API key in the repository", accept: ["rotate"], why: "The key is still in the repository's history, so it must be rotated, not just deleted. Secrets scanning catches the next one before the commit is accepted." },
+          { id: "n3", label: "Note 3: the reminder tool's installer", accept: ["sign"], why: "Code signing lets users verify who published the software and that it has not been altered." },
+          { id: "n4", label: "Note 4: the dentists' laptops", accept: ["agent"], why: "Agent-based filtering enforces the policy on the device, so it works at home, in a hotel or in the office." },
+        ],
+      },
+      {
+        id: "data",
+        kind: "form",
+        prompt: "Answer three questions about protecting patient data.",
+        points: 3,
+        hint: "Data loss prevention watches three places and recognizes data in three ways. Code can be examined with or without running it.",
+        explanation:
+          "Copying to USB drives and printing happen on the endpoint, so that is where data loss prevention has to watch for them. Recognizing a file by its classification mark is recognition by label. Static code analysis examines source code without running it.",
+        fields: [
+          {
+            id: "where",
+            label: "Harborview wants to stop patient lists being copied to USB drives or printed. Where must data loss prevention watch?",
+            type: "choice",
+            options: [
+              { id: "endpoint", label: "On the endpoints" },
+              { id: "network", label: "On the network and in email" },
+              { id: "cloud", label: "In cloud storage" },
+            ],
+            accept: ["endpoint"],
+            why: "Copying to USB drives and printing are endpoint activity. Network and email DLP watches messages and uploads leaving the organization.",
+          },
+          {
+            id: "how",
+            label: "The DLP tool recognizes a patient list because the file carries Harborview's 'Restricted' classification mark. Which recognition method is that?",
+            type: "choice",
+            options: [
+              { id: "pattern", label: "By pattern" },
+              { id: "fingerprint", label: "By fingerprint" },
+              { id: "label", label: "By label" },
+            ],
+            accept: ["label"],
+            why: "DLP recognizes data by pattern, such as card numbers, by label, such as classification marks, or by fingerprinting specific documents.",
+          },
+          {
+            id: "sast",
+            label: "Which check examines the portal's source code for injection flaws and hardcoded credentials without running it?",
+            type: "choice",
+            options: [
+              { id: "dynamic", label: "Dynamic analysis" },
+              { id: "static", label: "Static code analysis" },
+              { id: "filter", label: "Content filtering" },
+              { id: "signing", label: "Code signing" },
+            ],
+            accept: ["static"],
+            why: "Static code analysis examines source code without running it. Dynamic analysis tests the running application.",
+          },
+        ],
+      },
+    ],
+    solution: [
+      "Give the session cookie all three attributes: Secure for encrypted connections only, HttpOnly to hide it from page scripts, and SameSite to limit requests that start on other sites.",
+      "Note 1: validate on the server, because a browser check can be bypassed. Note 2: rotate the key, because it is still in the repository's history, and add secrets scanning before commits.",
+      "Note 3: sign the installer so that clinics can verify its publisher and integrity. Note 4: put a filtering agent on the laptops, because the proxy only covers devices whose traffic passes through it.",
+      "USB copying and printing are watched on the endpoints. A classification mark is recognition by label. Static code analysis reads source code without running it.",
+    ],
+    lessonIds: ["les-4-1-app-email-security"],
+    sourceIds: ["comptia-secplus-v8-objectives", "rfc-6265"],
     status: "authored",
   },
 ];

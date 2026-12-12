@@ -1,6 +1,6 @@
 import type { Pbq } from "@/lib/pbq/schema";
 
-/** Domain 1 PBQs: certificates and cryptography (objective 1.3). All organizations are fictional. */
+/** Domain 1 PBQs: controls (1.1), change management (1.2), certificates and cryptography (1.3). All organizations are fictional. */
 export const PBQS_D1: Pbq[] = [
   {
     id: "pbq-1-001",
@@ -29,13 +29,15 @@ export const PBQS_D1: Pbq[] = [
           "           Valid      : 2026-02-10 to 2027-02-10\n" +
           "           Status     : OCSP good.  Chain sent: server + intermediate\n" +
           "\n" +
-          "Ticket 3   URL opened : https://xray.clinic.harborview.example   (imaging unit, reached only from practice PCs)\n" +
+          "Ticket 3   URL opened : https://xray.clinic.harborview.example\n" +
+          "           Note       : imaging unit, reached only from practice PCs\n" +
           "           SAN        : xray.clinic.harborview.example\n" +
           "           Issuer     : xray.clinic.harborview.example\n" +
           "           Valid      : 2026-06-01 to 2031-06-01\n" +
           "           Status     : no revocation information.  Chain sent: server only\n" +
           "\n" +
-          "Ticket 4   URL opened : https://forms.harborview.example   (fails on the new tablets only; office PCs are fine)\n" +
+          "Ticket 4   URL opened : https://forms.harborview.example\n" +
+          "           Note       : fails on the new tablets only; office PCs are fine\n" +
           "           SAN        : forms.harborview.example\n" +
           "           Issuer     : Northlight Issuing CA 2\n" +
           "           Valid      : 2026-11-20 to 2027-11-20\n" +
@@ -546,6 +548,324 @@ export const PBQS_D1: Pbq[] = [
     ],
     lessonIds: ["les-1-3-pki-certificates"],
     sourceIds: ["comptia-secplus-v8-objectives", "rfc-5280", "rfc-6960"],
+    status: "authored",
+  },
+  {
+    id: "pbq-1-005",
+    examVersion: "SY0-801",
+    title: "Classifying the controls at a new Copperline Freight depot",
+    format: "matching",
+    objectiveIds: ["1.1"],
+    difficulty: "foundational",
+    estimatedMinutes: 8,
+    scenario:
+      "Copperline Freight is opening a depot. The security lead has listed the controls planned for it and wants each one classified before the list goes to the auditors.\n\n" +
+      "Drivers will use tablets to open the dispatch system, and the company is moving that system to a Zero Trust design.",
+    parts: [
+      {
+        id: "types",
+        kind: "match",
+        prompt: "Give each control its type. A type can be used more than once.",
+        points: 8,
+        hint: "Ask when the control acts and what it does: stops the event, discourages the attempt, notices the event, repairs the damage, stands in for a control that is not feasible, or tells people what to do.",
+        explanation:
+          "Bollards and MFA stop the event, so they are preventive. Cameras fitted to be seen discourage an attempt without stopping it, which is deterring. Motion sensors and file integrity monitoring notice an event, so they are detective. Rebuilding infected PCs is corrective. A review that stands in for separation of duties is compensating, and a written procedure that tells drivers what to do is directive.",
+        reuse: true,
+        options: [
+          { id: "detective", label: "Detective" },
+          { id: "directive", label: "Directive" },
+          { id: "preventive", label: "Preventive" },
+          { id: "compensating", label: "Compensating" },
+          { id: "deterring", label: "Deterring" },
+          { id: "corrective", label: "Corrective" },
+        ],
+        slots: [
+          { id: "c1", label: "Bollards in front of the loading bay doors, so that no vehicle can be driven into the building", accept: ["preventive"], why: "A physical barrier stops the event from happening, which is what a preventive control does." },
+          { id: "c2", label: "Cameras at the gate, mounted where everyone can see them so that intruders think twice", accept: ["deterring"], why: "The stress is on being seen to discourage an attempt. Nothing is physically stopped, so the type is deterring." },
+          { id: "c3", label: "Motion sensors in the warehouse that raise an alarm at night", accept: ["detective"], why: "A motion sensor identifies an event while it is happening. It does not stop it." },
+          { id: "c4", label: "After a malware infection, the dispatch PCs are patched and rebuilt from a clean image", accept: ["corrective"], why: "Acting after an event to limit damage and restore normal operation is corrective." },
+          { id: "c5", label: "The depot has one finance clerk, so duties cannot be separated; the regional office reviews every payment instead", accept: ["compensating"], why: "The preferred control is not feasible, so an alternative gives similar protection. That is a compensating control." },
+          { id: "c6", label: "A written procedure tells drivers to lock the cab whenever they leave it", accept: ["directive"], why: "Policies, standards and procedures tell people what to do or not do. They are directive." },
+          { id: "c7", label: "Multifactor authentication on the dispatch system's sign-in", accept: ["preventive"], why: "MFA stops a sign-in with a stolen password before it succeeds, so it is preventive." },
+          { id: "c8", label: "File integrity monitoring reports any change to the dispatch server's system files", accept: ["detective"], why: "File integrity monitoring identifies a change after it has been made, which is detective." },
+        ],
+      },
+      {
+        id: "categories",
+        kind: "form",
+        prompt: "Now give four of the controls their category: who or what implements each one.",
+        points: 4,
+        hint: "If every person were removed, would the control still work? Then it is technical or physical. A decision or document is managerial. Something a person has to do again and again is operational.",
+        explanation:
+          "Bollards are a tangible protection, so they are physical. MFA is enforced by software, so it is technical. A risk assessment is a decision and a document that governs security, which is managerial. A review that people carry out every week is operational.",
+        fields: [
+          {
+            id: "bollards",
+            label: "The bollards at the loading bay",
+            type: "choice",
+            options: [
+              { id: "technical", label: "Technical" },
+              { id: "managerial", label: "Managerial" },
+              { id: "operational", label: "Operational" },
+              { id: "physical", label: "Physical" },
+            ],
+            accept: ["physical"],
+            why: "Locks, fences, bollards and lighting are tangible protections: the physical category.",
+          },
+          {
+            id: "mfa",
+            label: "Multifactor authentication on the dispatch system",
+            type: "choice",
+            options: [
+              { id: "technical", label: "Technical" },
+              { id: "managerial", label: "Managerial" },
+              { id: "operational", label: "Operational" },
+              { id: "physical", label: "Physical" },
+            ],
+            accept: ["technical"],
+            why: "It is enforced by software and would keep working with no person involved, so it is technical.",
+          },
+          {
+            id: "assessment",
+            label: "The risk assessment for the depot that management approved",
+            type: "choice",
+            options: [
+              { id: "technical", label: "Technical" },
+              { id: "managerial", label: "Managerial" },
+              { id: "operational", label: "Operational" },
+              { id: "physical", label: "Physical" },
+            ],
+            accept: ["managerial"],
+            why: "Risk assessments, policies and security plans are decisions and documents that govern security: managerial.",
+          },
+          {
+            id: "review",
+            label: "The weekly payment review that staff at the regional office carry out",
+            type: "choice",
+            options: [
+              { id: "technical", label: "Technical" },
+              { id: "managerial", label: "Managerial" },
+              { id: "operational", label: "Operational" },
+              { id: "physical", label: "Physical" },
+            ],
+            accept: ["operational"],
+            why: "A procedure that people perform again and again, such as a regular review, is operational.",
+          },
+        ],
+      },
+      {
+        id: "zt",
+        kind: "match",
+        prompt: "Match each job in the Zero Trust design to the component that does it.",
+        points: 3,
+        hint: "One component makes the decision, one carries it out, and one sits in front of the resource.",
+        explanation:
+          "The policy engine makes the decision and the policy administrator carries it out. Together they are the policy decision point. The policy enforcement point sits in front of the resource and opens or closes the connection.",
+        reuse: false,
+        options: [
+          { id: "pep", label: "Policy enforcement point" },
+          { id: "perimeter", label: "Perimeter firewall" },
+          { id: "pe", label: "Policy engine" },
+          { id: "vpn", label: "VPN concentrator" },
+          { id: "pa", label: "Policy administrator" },
+        ],
+        slots: [
+          { id: "decide", label: "Decides whether this driver's tablet may open the dispatch system for this session", accept: ["pe"], why: "The policy engine makes the access decision." },
+          { id: "carry", label: "Carries out that decision", accept: ["pa"], why: "The policy administrator carries out the policy engine's decision." },
+          { id: "front", label: "Sits in front of the dispatch system and opens or closes the connection", accept: ["pep"], why: "The policy enforcement point sits in front of the resource and opens or closes the connection." },
+        ],
+      },
+      {
+        id: "principles",
+        kind: "form",
+        prompt: "Answer two questions about the principles behind the list.",
+        points: 2,
+        hint: "Zero Trust removes one kind of trust in particular. Layering exists because any single control can fail.",
+        explanation:
+          "Zero Trust gives no implicit trust based on network location: access is decided per session from identity, device health and other attributes. Defense in depth layers independent controls so that one failure does not lead to compromise.",
+        fields: [
+          {
+            id: "location",
+            label: "A driver's tablet is connected to the depot's internal Wi-Fi. Under Zero Trust, what does that grant?",
+            type: "choice",
+            options: [
+              { id: "full", label: "Access to every internal system, as on any trusted network" },
+              { id: "dispatch", label: "Access to the dispatch system only, with no further checks" },
+              { id: "nothing", label: "Nothing by itself: each session is decided on identity and device" },
+              { id: "day", label: "Access for the rest of the day once the tablet has joined" },
+            ],
+            accept: ["nothing"],
+            why: "There is no implicit trust based on network location. Access is granted per session by dynamic policy.",
+          },
+          {
+            id: "layers",
+            label: "The mail filter missed a phishing email, but allow-listing stopped the attachment running. Which principle is that?",
+            type: "choice",
+            options: [
+              { id: "did", label: "Defense in depth" },
+              { id: "lp", label: "Least privilege" },
+              { id: "nr", label: "Non-repudiation" },
+              { id: "zt", label: "Zero Trust" },
+            ],
+            accept: ["did"],
+            why: "Independent layers mean that a single control failing does not lead to compromise.",
+          },
+        ],
+      },
+    ],
+    solution: [
+      "For the type, ask what each control does. Bollards and MFA stop the event (preventive). Cameras placed to be seen discourage it (deterring). Motion sensors and file integrity monitoring notice it (detective).",
+      "Rebuilding the infected PCs repairs the damage (corrective). The payment review stands in for separation of duties, which the depot cannot have (compensating). The cab-locking procedure tells people what to do (directive).",
+      "For the category, ask who or what implements it: bollards are physical, MFA is technical, the approved risk assessment is managerial and the weekly review done by people is operational.",
+      "In the Zero Trust design the policy engine decides, the policy administrator carries the decision out and the policy enforcement point sits in front of the dispatch system.",
+      "Being on the internal Wi-Fi grants nothing by itself, and a second control catching what the first one missed is defense in depth.",
+    ],
+    lessonIds: ["les-1-1-controls"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-53r5", "nist-sp800-207"],
+    status: "authored",
+  },
+  {
+    id: "pbq-1-006",
+    examVersion: "SY0-801",
+    title: "A database upgrade at Harborview Dental",
+    format: "matching",
+    objectiveIds: ["1.2"],
+    difficulty: "intermediate",
+    estimatedMinutes: 8,
+    scenario:
+      "Harborview Dental will upgrade its patient records database to a new major version on Saturday night. The practice systems manager has written a change record and asks you to check it before it goes for approval.\n\n" +
+      "Once the clinics reopen on Monday and staff enter new records, those records exist only in the new version's format.",
+    parts: [
+      {
+        id: "record",
+        kind: "match",
+        prompt: "Match each line of the change record to the part of change management it provides. Each one is used at most once.",
+        points: 6,
+        hint: "Look for who is accountable, who is affected, what could break, the evidence that it works, the way back and the agreed time.",
+        explanation:
+          "Ownership is the named accountable person. Stakeholders are everyone affected who must be consulted or informed. The impact analysis says what the change touches and how it alters the security posture. Test results are evidence from a non-production copy. The backout plan gives the steps, time limit and trigger for going back, and the maintenance window is the agreed time when disruption is acceptable.",
+        reuse: false,
+        options: [
+          { id: "window", label: "Maintenance window" },
+          { id: "tests", label: "Test results" },
+          { id: "sop", label: "Standard operating procedure" },
+          { id: "owner", label: "Ownership" },
+          { id: "impact", label: "Impact analysis" },
+          { id: "version", label: "Version control" },
+          { id: "backout", label: "Backout plan" },
+          { id: "stake", label: "Stakeholders" },
+        ],
+        slots: [
+          { id: "l1", label: "\"The practice systems manager is accountable for the upgrade and its outcome.\"", accept: ["owner"], why: "One named person or team accountable for the change and its outcome is ownership." },
+          { id: "l2", label: "\"Reception leads, dentists, the billing team and the X-ray supplier have been told and asked for concerns.\"", accept: ["stake"], why: "Stakeholders are everyone affected by the change, who must be consulted or informed." },
+          { id: "l3", label: "\"The upgrade touches the records server and the reporting tool, takes about three hours and adds one service account.\"", accept: ["impact"], why: "What the change touches, how long it takes and how it changes the security posture, such as new accounts, is the impact analysis." },
+          { id: "l4", label: "\"Last week's data was upgraded on a spare server, and every clinic screen was tried against it.\"", accept: ["tests"], why: "Evidence from a non-production environment that the change works is the test results." },
+          { id: "l5", label: "\"If any check fails before 01:00, restore the snapshot taken at 20:00. This takes 45 minutes.\"", accept: ["backout"], why: "The exact steps, time limit and trigger for returning to the last known good state make up the backout plan." },
+          { id: "l6", label: "\"Saturday 20:00 to Sunday 04:00, agreed with every clinic.\"", accept: ["window"], why: "An agreed time when disruption is acceptable is the maintenance window." },
+        ],
+      },
+      {
+        id: "implications",
+        kind: "match",
+        prompt: "The record also lists four technical points. Match each one to the technical implication it describes.",
+        points: 4,
+        hint: "One is about something that must change at the same time, one about old software, one about a list that must name the new service, and one about what nobody else may do during the work.",
+        explanation:
+          "A component that must change because another one changed is a dependency. Old software that cannot support the new version is a legacy application. A service that will not start until it is named on the application control list is an allow list matter. A ban on other changes to the same system during the window is a restricted activity.",
+        reuse: false,
+        options: [
+          { id: "restricted", label: "Restricted activity" },
+          { id: "legacy", label: "Legacy application" },
+          { id: "downtime", label: "Downtime" },
+          { id: "allow", label: "Allow list" },
+          { id: "restart", label: "Service restart" },
+          { id: "dependency", label: "Dependency" },
+        ],
+        slots: [
+          { id: "t1", label: "The reporting tool's database library must be updated at the same time, or its reports stop working", accept: ["dependency"], why: "Changing one component forces a change in another. Missing a dependency is a classic cause of failed changes." },
+          { id: "t2", label: "The 12-year-old X-ray viewer cannot be updated and may not work with the new version", accept: ["legacy"], why: "Old software that may not support new protocols or patches is a legacy application. It needs extra testing and perhaps a compensating control." },
+          { id: "t3", label: "The new database service must be added to the server's application control list before it will run", accept: ["allow"], why: "A new service may need to be added to an allow list. Forgetting breaks the change, and adding too broadly weakens the control." },
+          { id: "t4", label: "Nobody may make any other change to the records server during the work", accept: ["restricted"], why: "Limiting what may be done during a change, such as no other changes to the same system, is a restricted activity." },
+        ],
+      },
+      {
+        id: "after",
+        kind: "select",
+        display: "list",
+        pick: 3,
+        prompt: "The upgrade is finished and working. Choose the three things that still have to be done.",
+        points: 3,
+        hint: "Documents must match reality after a change, and there must be a reliable record of who changed what.",
+        explanation:
+          "After a change, the diagrams and the policies and procedures are updated so that they match reality, and the new configuration goes into version control, which records who changed what and gives a known good version to return to. Out-of-date documents mislead incident responders and auditors.",
+        items: [
+          { id: "wait", text: "Leave the network diagrams as they are until the next audit asks for them", correct: false, why: "Out-of-date diagrams mislead incident responders and auditors. They are updated as part of the change." },
+          { id: "diagrams", text: "Update the network and data flow diagrams to show the new version and its service account", correct: true, why: "Diagrams are updated after a change so that they match reality." },
+          { id: "laptop", text: "Keep the only copy of the new configuration files on the manager's laptop", correct: false, why: "A single private copy gives no history and no reliable way back. Configuration belongs in version control." },
+          { id: "procedures", text: "Update the procedures that clinic staff and support follow", correct: true, why: "Policies and procedures are updated so that they describe the system as it now is." },
+          { id: "delete", text: "Delete the change record, because the change succeeded", correct: false, why: "The record is the history of what was done, by whom and why. It is kept." },
+          { id: "commit", text: "Put the new configuration files into version control", correct: true, why: "Version control records who changed what and when, and gives a known good version to roll back to." },
+        ],
+      },
+      {
+        id: "cases",
+        kind: "form",
+        prompt: "Decide what change management calls for in three later situations.",
+        points: 3,
+        hint: "Going back is not always possible. Urgent changes are lighter on meetings, not on records. Routine low-risk changes need not be reviewed from scratch each time.",
+        explanation:
+          "When reverting is impossible or riskier than going on, the team fails forward and fixes the problem with a further change. An emergency change may skip the normal board meeting, but it still needs an owner, a record and a review afterwards. A low-risk, repeatable change can be pre-approved as a standard change and carried out by its standard operating procedure.",
+        fields: [
+          {
+            id: "forward",
+            label: "On Monday afternoon a fault appears in the new version. Restoring Saturday's snapshot would lose the day's new records. Which approach fits?",
+            type: "choice",
+            options: [
+              { id: "restore", label: "Back out to the snapshot, as the plan first said" },
+              { id: "forward", label: "Fail forward: fix the fault with a further change" },
+              { id: "leave", label: "Leave the fault in place until the next window" },
+              { id: "cancel", label: "Cancel the change record and begin a new upgrade" },
+            ],
+            accept: ["forward"],
+            why: "When reverting is impossible or riskier than pushing ahead, the team fixes the problem with a further change. It should be a planned decision.",
+          },
+          {
+            id: "emergency",
+            label: "A flaw in the database is being actively exploited and must be patched today. What may this emergency change skip?",
+            type: "choice",
+            options: [
+              { id: "nothing", label: "Nothing: it waits for the next advisory board meeting" },
+              { id: "all", label: "Everything: an emergency change needs no owner and no record at all" },
+              { id: "meeting", label: "The normal advisory board meeting, but not the owner, record or later review" },
+              { id: "review", label: "The record and the later review, but not the advisory board meeting" },
+            ],
+            accept: ["meeting"],
+            why: "Emergency changes may skip the normal change advisory board meeting, but they still need an owner, a record and a retrospective review.",
+          },
+          {
+            id: "standard",
+            label: "Adding a printer at a clinic is low risk and is done the same way every month. How can it be handled?",
+            type: "choice",
+            options: [
+              { id: "std", label: "As a pre-approved standard change that follows its SOP" },
+              { id: "emerg", label: "As an emergency change, to avoid waiting for approval" },
+              { id: "full", label: "With a full advisory board review on every occasion" },
+              { id: "none", label: "With no record, because nothing important can break" },
+            ],
+            accept: ["std"],
+            why: "Low-risk, repeatable changes may be pre-approved as standard changes, and a standard operating procedure makes them consistent.",
+          },
+        ],
+      },
+    ],
+    solution: [
+      "Read each line of the record for what it supplies: an accountable person (ownership), the people affected (stakeholders), what is touched and how the security posture changes (impact analysis), evidence from a test copy (test results), the way back with its trigger and time limit (backout plan) and the agreed time (maintenance window).",
+      "Sort the technical points: the reporting tool's library is a dependency, the old X-ray viewer is a legacy application, the application control entry is an allow list matter and the ban on other work is a restricted activity.",
+      "A change is not finished when it works. Update the diagrams and the procedures, and put the configuration into version control.",
+      "Once new records exist only in the new format, going back costs more than going on, so the team fails forward. An emergency change skips the normal board meeting only, and a routine low-risk change can be a pre-approved standard change.",
+    ],
+    lessonIds: ["les-1-2-change-management"],
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-53r5"],
     status: "authored",
   },
 ];

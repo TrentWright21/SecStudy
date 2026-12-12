@@ -44,6 +44,9 @@ Required sections: overview, foundation (for beginners), technical sections (opt
 - Accept every valid end state: list each acceptable option in `accept`, give steps that may come in either order the same rank, and grade a firewall by its requirements, never by one rule table.
 - Vary where the right option sits in a list of choices (a unit test fails if it is first in 40% or more of choice fields), and keep the options about the same length.
 - Log lines: no line numbers in the text (the screen adds them) and at most about 84 characters, so they do not wrap.
+- Exhibit lines: at most 84 characters as well, so the exhibit needs no sideways scrolling on a laptop.
+- Most lessons already have a matching or sorting exercise on the same terms (see the lesson's visual in `components/diagrams/`). Read its data first, and give the PBQ a different activity: an exhibit to read, figures to work out, a configuration to evaluate, or a decision between the terms, not the same statements matched again.
+- When two options could both be defended for a slot (an agent and a credentialed scan both read the real patch list), add the detail to the slot that rules one out, or accept both.
 - `estimatedMinutes` should be honest; the validator warns when a set runs well over its block.
 - Run `npm run validate:content` and `npx vitest run tests/unit/pbq-content.test.ts`. The tests enter each answer key and require full marks, and require an untouched attempt to score zero.
 

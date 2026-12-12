@@ -4,7 +4,7 @@ A personal study app for the CompTIA Security+ **SY0-801 (V8)** exam: a 60-day p
 
 It runs on your own computer. Your progress is stored in your browser (IndexedDB), and nothing is sent anywhere unless you turn on the optional AI tutor.
 
-> **Status:** in progress. Lessons with interactive exercises exist for every exam objective (Days 4-50), along with a 50-question diagnostic, 516 practice questions, 645 flashcards, three full-length mock exams of 90 reserved questions each, and 19 performance-based questions (simulations such as firewall rules, log analysis and incident response sequencing) with guided and exam modes. Mock exams 4 and 5, the separate labs and the rest of the 40 planned performance-based questions are not written yet, and the app says so where they would appear. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exactly what works and what was tested.
+> **Status:** in progress. Lessons with interactive exercises exist for every exam objective (Days 4-50), along with a 50-question diagnostic, 516 practice questions, 645 flashcards, three full-length mock exams of 90 reserved questions each, and 42 performance-based questions (simulations such as firewall rules, log analysis and incident response sequencing, at least one for every exam objective) with guided and exam modes. Mock exams 4 and 5 and the separate labs are not written yet, and the app says so where they would appear. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for exactly what works and what was tested.
 
 ## Requirements
 
