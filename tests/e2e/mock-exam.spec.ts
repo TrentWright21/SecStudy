@@ -38,8 +38,8 @@ test("a full mock exam: start, answer, flag, navigate, submit and review the res
   await expect(page.getByTestId("exam-form-mock-2").getByText("Ready", { exact: true })).toBeVisible();
   await expect(page.getByTestId("exam-form-mock-3").getByText("Ready", { exact: true })).toBeVisible();
   await expect(page.getByTestId("exam-form-mock-4").getByText("Ready", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("exam-form-mock-5").getByText("Not written yet", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("exam-form-mock-5").getByRole("button")).toHaveCount(0);
+  await expect(page.getByTestId("exam-form-mock-5").getByText("Ready", { exact: true })).toBeVisible();
+  await expect(page.getByText("Not written yet", { exact: true })).toHaveCount(0);
   await expect(page.getByTestId("exam-benchmark")).toContainText("You have not completed a full mock exam yet.");
 
   await page.getByTestId("exam-form-mock-1").getByRole("button", { name: "Open" }).click();
@@ -277,5 +277,5 @@ test("Day 58 runs mock exam 3, a third set of 90 questions", async ({ page }) =>
 
   await page.goto("/exams");
   await expect(page.getByTestId("exam-form-mock-3")).toContainText("1 of 90 fully correct (1%)");
-  await expect(page.getByTestId("exam-form-mock-5").getByText("Not written yet", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("exam-form-mock-5").getByText("Ready", { exact: true })).toBeVisible();
 });

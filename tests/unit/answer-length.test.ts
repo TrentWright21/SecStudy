@@ -78,7 +78,7 @@ describe("answer length on the written mock exams", () => {
 
   it("every written mock exam stays under the warning threshold", () => {
     const ready = report.examForms.filter((f) => f.ready);
-    expect(ready.map((f) => f.formId)).toEqual(expect.arrayContaining(["mock-1", "mock-2", "mock-3", "mock-4"]));
+    expect(ready.map((f) => f.formId)).toEqual(["mock-1", "mock-2", "mock-3", "mock-4", "mock-5"]);
     for (const f of ready) {
       expect(f.answerLength.pct, f.formId).toBeLessThan(ANSWER_LENGTH_WARN_PCT);
       expect(report.warnings.some((w) => w.startsWith(`exam form ${f.formId}:`) && w.includes("longest")), f.formId).toBe(false);
@@ -128,8 +128,24 @@ describe("answer length on the written mock exams", () => {
     expect(r.warnings.some((w) => w.startsWith("practice questions:") && w.includes("longest"))).toBe(false);
   });
 
-  it("does not warn about a form that is not written yet", () => {
-    expect(report.examForms.find((f) => f.formId === "mock-5")!.ready).toBe(false);
-    expect(report.warnings.some((w) => w.startsWith("exam form mock-5:") && w.includes("longest"))).toBe(false);
+  it("does not warn about a form that is only partly written", () => {
+    // Every form is written now, so cut mock exam 5 back to its first 40 questions
+    // and make every correct choice on it the longest one.
+    const whole = bundle.examForms!.find((f) => f.id === "mock-5")!;
+    const kept = new Set(whole.questionIds.slice(0, 40));
+    const dropped = new Set(whole.questionIds.slice(40));
+    const forms = bundle.examForms!.map((f) => (f.id === "mock-5" ? { ...f, questionIds: [...kept] } : f));
+    const questions = bundle.questions
+      .filter((question) => !dropped.has(question.id))
+      .map((question) => {
+        if (!kept.has(question.id) || question.type !== "single") return question;
+        const longest = Math.max(...question.choices.map((c) => c.text.length));
+        return { ...question, choices: question.choices.map((c) => (c.id === question.correct[0] ? { ...c, text: c.text.padEnd(longest + 5, ".") } : c)) };
+      });
+    const r = validateContent({ ...bundle, questions, examForms: forms });
+    const partial = r.examForms.find((f) => f.formId === "mock-5")!;
+    expect(partial.ready).toBe(false);
+    expect(partial.answerLength.pct).toBe(100);
+    expect(r.warnings.some((w) => w.startsWith("exam form mock-5:") && w.includes("longest"))).toBe(false);
   });
 });

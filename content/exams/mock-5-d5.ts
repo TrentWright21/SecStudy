@@ -1,0 +1,301 @@
+import type { Question } from "@/lib/content/schemas";
+
+/**
+ * Mock exam 5, domain 5 (Governance, Risk and Compliance): 13 reserved
+ * questions. Original questions written for this form only. They are used in
+ * no lesson, quiz, practice set or other mock exam. Organizations, people and
+ * figures are fictional.
+ */
+const base = {
+  examVersion: "SY0-801" as const,
+  domain: "5" as const,
+  pool: "mock" as const,
+  status: "authored" as const,
+};
+
+export const MOCK_5_D5: Question[] = [
+  // ------------------------------------------------------------------ 5.1
+  {
+    ...base,
+    id: "q-5-1-501",
+    objectiveId: "5.1",
+    subtopicId: "5.1.b",
+    lessonId: "les-5-1-governance",
+    topic: "A recovery plan that is never tested",
+    difficulty: "exam",
+    type: "single",
+    stem: "Copperline Freight wrote and approved a disaster recovery plan three years ago. It has never been exercised, and the contract for the alternate site that it names ended last year. Nobody noticed until an outage. Which practice, taken from the sample policy in NIST SP 800-34, would have caught this?",
+    choices: [
+      { id: "a", text: "Having the plan approved by a more senior manager", rationale: "Approval gives the plan authority. It does not show that the plan still works." },
+      { id: "b", text: "Rewriting the plan as a runbook for each system", rationale: "A runbook gives the steps for one system. It would name the same lapsed site unless someone tested or reviewed it." },
+      { id: "c", text: "Testing the recovery and reviewing the plan each year", rationale: "Correct. SP 800-34's sample policy has the recovery capability tested and the plan reviewed every year. Either would have found the lapsed contract." },
+      { id: "d", text: "Storing a copy of the plan at the alternate site", rationale: "A copy held elsewhere helps when the main site is lost. It does not keep the content current." },
+    ],
+    correct: ["c"],
+    explanation: "Continuity and recovery plans are documents: written, approved, tested and kept current. SP 800-34's sample policy has the recovery capability tested and the plan reviewed every year.",
+    sourceIds: ["nist-sp800-34r1"],
+  },
+  {
+    ...base,
+    id: "q-5-1-502",
+    objectiveId: "5.1",
+    subtopicId: "5.1.c",
+    lessonId: "les-5-1-governance",
+    topic: "Incident response policy",
+    difficulty: "intermediate",
+    type: "single",
+    stem: "Staff at Willowcreek Analytics disagree about whether a lost laptop counts as an incident, who may order a server taken offline, and whether reporting a suspicion is optional. Which document should settle all three questions?",
+    choices: [
+      { id: "a", text: "The incident response policy", rationale: "Correct. The incident response policy establishes the response capability: what counts as an incident, who has authority, and the duty to report." },
+      { id: "b", text: "The ransomware response playbook", rationale: "A playbook gives the steps for one type of incident. It sits under the policy and takes its definitions and authority from it." },
+      { id: "c", text: "The acceptable use policy", rationale: "The acceptable use policy covers what people may do with the organization's systems. It does not set response authority." },
+      { id: "d", text: "The disaster recovery plan", rationale: "The disaster recovery plan restores information systems after a major disruption. It does not define an incident or the duty to report one." },
+    ],
+    correct: ["a"],
+    explanation: "Among the policies the objective names, the incident response policy establishes the capability: what counts as an incident, who has authority, and the duty to report. The response plan and the playbooks sit under it.",
+    sourceIds: ["comptia-secplus-v8-objectives"],
+  },
+
+  // ------------------------------------------------------------------ 5.2
+  {
+    ...base,
+    id: "q-5-2-501",
+    objectiveId: "5.2",
+    subtopicId: "5.2.a",
+    lessonId: "les-5-2-risk-management",
+    topic: "Current mitigations in an assessment",
+    difficulty: "exam",
+    type: "single",
+    stem: "A risk assessor at Harborview Dental scores the likelihood of a staff mailbox being taken over as 5 out of 5, 'because passwords can be phished'. Multifactor authentication has been required on every mailbox for a year, and the assessment does not mention it. Which part of the assessment is missing?",
+    choices: [
+      { id: "a", text: "The category of the risk, so that related entries can be grouped", rationale: "A category groups entries for reporting. It would not change how likely a takeover is." },
+      { id: "b", text: "The identification of the asset that the risk could affect", rationale: "The asset is named: staff mailboxes. What is missing is the control that already protects them." },
+      { id: "c", text: "The risk appetite, which sets how much risk is tolerable", rationale: "Appetite is set by senior leadership and is what the result is measured against. It is not an input to the likelihood." },
+      { id: "d", text: "The current mitigations, which the likelihood must allow for", rationale: "Correct. Likelihood and impact are judged with existing controls taken into account, so the controls already in place have to be written down." },
+    ],
+    correct: ["d"],
+    explanation: "An assessment records the current mitigations: what is already in place. Likelihood and impact are judged with existing controls taken into account, so leaving out a control overstates the risk.",
+    sourceIds: ["comptia-secplus-v8-objectives"],
+  },
+  {
+    ...base,
+    id: "q-5-2-502",
+    objectiveId: "5.2",
+    subtopicId: "5.2.c",
+    lessonId: "les-5-2-risk-management",
+    topic: "Management oversight of the register",
+    difficulty: "exam",
+    type: "multiple",
+    stem: "The risk register at Pinecrest Timber is kept up to date by the security team, but no senior manager has looked at it for two years. Which TWO activities are part of the management oversight that is missing? (Choose TWO.)",
+    choices: [
+      { id: "a", text: "Approving risk acceptances above an agreed level", rationale: "Correct. Senior management sets the appetite, reviews the register and approves acceptances above an agreed level." },
+      { id: "b", text: "Writing each risk as a scenario with a consequence", rationale: "Writing the entries is the assessors' work with the risk owners. Oversight reviews what they produce." },
+      { id: "c", text: "Estimating the exposure factor for each asset", rationale: "That is part of quantitative analysis, done by the assessors with the owners of the assets." },
+      { id: "d", text: "Checking that the agreed responses are carried out", rationale: "Correct. Oversight includes checking that responses are carried out. Without it a register is a list." },
+      { id: "e", text: "Configuring the controls chosen to mitigate a risk", rationale: "Configuring controls is operational work. Oversight checks that it was done." },
+    ],
+    correct: ["a", "d"],
+    explanation: "Management oversight means that senior management sets the appetite, reviews the register, approves acceptances above an agreed level and checks that responses are carried out. Without oversight a register is a list.",
+    sourceIds: ["comptia-secplus-v8-objectives"],
+  },
+  {
+    ...base,
+    id: "q-5-2-503",
+    objectiveId: "5.2",
+    subtopicId: "5.2.c",
+    lessonId: "les-5-2-risk-management",
+    topic: "Working back to the rate of occurrence",
+    difficulty: "exam",
+    type: "single",
+    stem: "A reviewer at Lakeside Outfitters checks the quantitative entry shown, in which the rate of occurrence has been left out. How often does the entry assume that the flood will happen?",
+    exhibit:
+      "Risk R-14: flood in the despatch office\n" +
+      "Asset value                   $150,000\n" +
+      "Exposure factor               40%\n" +
+      "Annualized loss expectancy    $12,000",
+    choices: [
+      { id: "a", text: "Once every two years", rationale: "That is an ARO of 0.5, which would give an ALE of $30,000." },
+      { id: "b", text: "Once every five years", rationale: "Correct. SLE is $150,000 × 0.4 = $60,000. ALE ÷ SLE = $12,000 ÷ $60,000 = 0.2, which is once every five years." },
+      { id: "c", text: "Once every 12.5 years", rationale: "That divides the asset value by the ALE and ignores the exposure factor." },
+      { id: "d", text: "Five times every year", rationale: "That inverts the rate. An ARO of 5 would give an ALE of $300,000." },
+    ],
+    correct: ["b"],
+    explanation: "ALE = SLE × ARO, so ARO = ALE ÷ SLE. SLE = asset value × exposure factor = $150,000 × 0.4 = $60,000. ARO = $12,000 ÷ $60,000 = 0.2, and an ARO of 0.2 is once every five years.",
+    sourceIds: ["boisestate-crq-terminology", "wikipedia-ale"],
+  },
+
+  // ------------------------------------------------------------------ 5.3
+  {
+    ...base,
+    id: "q-5-3-501",
+    objectiveId: "5.3",
+    subtopicId: "5.3.b",
+    lessonId: "les-5-3-third-party",
+    topic: "Memorandum of agreement",
+    difficulty: "intermediate",
+    type: "single",
+    stem: "Harborview Dental and a clinic in the next town agree that each will house the other's backup server. The document they sign sets out the support that each side will deliver and how the power and cooling costs are to be shared. In the terms that NIST's definitions use, which document is this?",
+    choices: [
+      { id: "a", text: "A memorandum of understanding", rationale: "An MOU records an intention to work together and contains no expectation of payment. This document commits both sides to deliver support and to share costs." },
+      { id: "b", text: "A non-disclosure agreement", rationale: "An NDA sets out information that the signatories agree not to release. It does not arrange support or costs." },
+      { id: "c", text: "A memorandum of agreement", rationale: "Correct. An MOA documents an agreement under which the parties deliver support to each other, and is most often used to set out financial responsibilities and obligations." },
+      { id: "d", text: "A service-level objective", rationale: "An SLO is a target value for a measured level of service, such as monthly availability." },
+    ],
+    correct: ["c"],
+    explanation: "An MOU documents a mutual understanding that does not contain an expectation of payment. An MOA goes further: the parties actually deliver support to each other, and it is most often used to set out financial responsibilities and obligations.",
+    sourceIds: ["nist-glossary-mou-moa"],
+  },
+  {
+    ...base,
+    id: "q-5-3-502",
+    objectiveId: "5.3",
+    subtopicId: "5.3.c",
+    lessonId: "les-5-3-third-party",
+    topic: "SOC 2 Type 1 and Type 2",
+    difficulty: "exam",
+    type: "single",
+    stem: "Two vendors bidding to host Copperline Freight's customer records each supply a SOC 2 report that covers the service on offer. Vendor A's is a Type 1 report and Vendor B's is a Type 2 report. Which report gives more assurance, and why?",
+    choices: [
+      { id: "a", text: "Type 1, because it tests every control and not only a sample", rationale: "Neither type is defined by sampling. A Type 1 report covers the design of controls at a point in time." },
+      { id: "b", text: "Type 2, because it also covers how controls operated over a period", rationale: "Correct. A Type 1 report covers whether controls were suitably designed at a point in time. A Type 2 report also covers whether they operated effectively over a period." },
+      { id: "c", text: "Type 1, because it is issued by a regulator and not by an auditor", rationale: "Both types are reports by an independent auditor. Neither is issued by a regulator." },
+      { id: "d", text: "Type 2, because it covers twice as many kinds of control as Type 1", rationale: "The number refers to what is tested about the controls, design alone or design and operation, not to how many there are." },
+    ],
+    correct: ["b"],
+    explanation: "A SOC 2 report is a compliance attestation: independent evidence that a vendor meets a standard. A Type 1 report covers whether controls were suitably designed at a point in time. A Type 2 report also covers whether they operated effectively over a period, so it gives more assurance. Check the scope and period of either.",
+    sourceIds: ["csa-what-is-soc2"],
+  },
+
+  // ------------------------------------------------------------------ 5.4
+  {
+    ...base,
+    id: "q-5-4-501",
+    objectiveId: "5.4",
+    subtopicId: "5.4.b",
+    lessonId: "les-5-4-compliance-privacy",
+    topic: "The upper tier of GDPR fines",
+    difficulty: "exam",
+    type: "single",
+    stem: "A regulator finds that an online retailer infringed its customers' rights under the GDPR, which falls in the upper tier of fines. The retailer's total worldwide annual turnover is 900 million euros. What is the maximum fine in that tier?",
+    choices: [
+      { id: "a", text: "10 million euros", rationale: "That is the fixed amount in the lower tier." },
+      { id: "b", text: "18 million euros", rationale: "That is 2% of turnover, the percentage in the lower tier." },
+      { id: "c", text: "20 million euros", rationale: "The upper tier is 20 million euros or 4% of turnover, whichever is higher. Here 4% is the higher figure." },
+      { id: "d", text: "36 million euros", rationale: "Correct. The upper tier reaches 20 million euros or 4% of total worldwide annual turnover, whichever is higher. 4% of 900 million is 36 million." },
+    ],
+    correct: ["d"],
+    explanation: "Under the GDPR the upper tier of fines reaches 20 million euros or 4% of total worldwide annual turnover, whichever is higher, and infringing people's rights falls in that tier. The lower tier is 10 million euros or 2%.",
+    sourceIds: ["gdpr-art-83"],
+  },
+  {
+    ...base,
+    id: "q-5-4-502",
+    objectiveId: "5.4",
+    subtopicId: "5.4.d",
+    lessonId: "les-5-4-compliance-privacy",
+    topic: "A legal hold and a request to erase",
+    difficulty: "exam",
+    type: "single",
+    stem: "A former technician is suing Northgate Robotics over her dismissal, and legal counsel has placed a legal hold on her personnel file and her email. She now writes to demand that the company erase all the personal data it holds about her. What should the company do with the records under the hold?",
+    choices: [
+      { id: "a", text: "Keep them, because the hold overrides a request for deletion", rationale: "Correct. A legal hold overrides the retention schedule and any deletion request. The right to erasure also does not apply where data is needed to establish, exercise or defend legal claims." },
+      { id: "b", text: "Erase them, because the right to erasure outranks a hold", rationale: "The order of precedence runs the other way. The hold stands until legal counsel releases it." },
+      { id: "c", text: "Erase them, but only once the retention schedule allows it", rationale: "The hold overrides the schedule as well. Nothing within the hold is deleted until counsel releases it." },
+      { id: "d", text: "Keep them, but only if she agrees to withdraw her request", rationale: "The hold does not depend on her agreement. The duty to preserve comes from the litigation." },
+    ],
+    correct: ["a"],
+    explanation: "When holds, retention and requests pull in different directions there is an order of precedence. A legal hold overrides the retention schedule and any deletion request. A legal requirement to keep a record overrides a request to erase it. Only when neither applies does the schedule, or the request, decide.",
+    sourceIds: ["ndsu-litigation-hold", "gdpr-art-16-19"],
+  },
+
+  // ------------------------------------------------------------------ 5.5
+  {
+    ...base,
+    id: "q-5-5-501",
+    objectiveId: "5.5",
+    subtopicId: "5.5.a",
+    lessonId: "les-5-5-audits-pentests",
+    topic: "Which evidence is more reliable",
+    difficulty: "exam",
+    type: "single",
+    stem: "An auditor at Pinecrest Timber is testing the assertion that backups complete every night. Four pieces of evidence are offered, as shown. Which is the MOST reliable?",
+    exhibit:
+      "Evidence offered for 'backups complete every night'\n" +
+      "A  The IT manager's statement, given in an interview\n" +
+      "B  A photocopy of last month's job summary, handed over by the IT team\n" +
+      "C  The backup provider's original job records, sent straight to the auditor\n" +
+      "D  A self-assessment questionnaire completed by the IT team",
+    choices: [
+      { id: "a", text: "Item A, the manager's interview statement", rationale: "Inquiry of personnel does not, by itself, provide sufficient audit evidence. The statement is an assertion to be tested." },
+      { id: "b", text: "Item B, the photocopied job summary", rationale: "It comes from the team being audited, and it is a copy. Both make it less reliable." },
+      { id: "c", text: "Item C, the provider's original records", rationale: "Correct. Evidence from a source independent of the organization is more reliable than evidence the organization produced itself, and an original record is more reliable than a copy." },
+      { id: "d", text: "Item D, the completed self-assessment", rationale: "Questionnaire answers are self-reported. They are a starting point and not proof." },
+    ],
+    correct: ["c"],
+    explanation: "Some evidence is worth more than other evidence. Evidence from a source independent of the organization is more reliable than evidence the organization produced itself, and an original record is more reliable than a copy. Interviews and questionnaires are self-reported and need to be checked against records or tests.",
+    sourceIds: ["pcaob-as1105"],
+  },
+  {
+    ...base,
+    id: "q-5-5-502",
+    objectiveId: "5.5",
+    subtopicId: "5.5.a",
+    lessonId: "les-5-5-audits-pentests",
+    topic: "A change that triggers an assessment",
+    difficulty: "exam",
+    type: "single",
+    stem: "Riverbend Water assesses its billing system every January, which is the minimum its regulator sets. In June the system is moved to a new cloud platform and given a new sign-in service. The system owner says the next assessment is due in January. Which response is BEST?",
+    choices: [
+      { id: "a", text: "Agree, because the regulator's yearly minimum has been met", rationale: "A minimum is a floor. Risk decides the frequency, and a major change calls for a new assessment." },
+      { id: "b", text: "Agree, because a cloud provider carries the risk from now on", rationale: "Moving to a provider does not move accountability. The utility still has to know that its system is secure." },
+      { id: "c", text: "Assess it now, because billing systems must be assessed twice a year", rationale: "No such rule is given. The trigger is the change, not a second fixed date." },
+      { id: "d", text: "Assess it now, because a major change calls for a new assessment", rationale: "Correct. A major change triggers a new assessment whatever the calendar says." },
+    ],
+    correct: ["d"],
+    explanation: "How often to audit or test depends on risk, and often on a law, regulator or contract that sets a minimum. High-risk systems are assessed more often, and a major change triggers a new assessment whatever the calendar says.",
+    sourceIds: ["comptia-secplus-v8-objectives", "nist-sp800-115"],
+  },
+
+  // ------------------------------------------------------------------ 5.6
+  {
+    ...base,
+    id: "q-5-6-501",
+    objectiveId: "5.6",
+    subtopicId: "5.6.a",
+    lessonId: "les-5-6-awareness",
+    topic: "Ongoing training",
+    difficulty: "intermediate",
+    type: "single",
+    stem: "Every January all staff at Lakeside Outfitters take a one-hour awareness course and score well. Simulated phishing in October shows that most of the lessons have been forgotten. Which change addresses this?",
+    choices: [
+      { id: "a", text: "Lengthen the January course from one hour to three", rationale: "A longer yearly course is still a single yearly course, and is as easy to forget." },
+      { id: "b", text: "Add refreshers and reminders throughout the year", rationale: "Correct. Ongoing training means regular refreshers with reminders in between: short modules, newsletters, simulated phishing. A single yearly course on its own is easy to forget." },
+      { id: "c", text: "Give corrective training to everyone who clicked", rationale: "Corrective training is for an individual after a pattern of mistakes. Here the whole workforce has forgotten, which is a gap in the program." },
+      { id: "d", text: "Move the yearly course from January to October", rationale: "Moving the date moves the forgetting. The course is still given once a year." },
+    ],
+    correct: ["b"],
+    explanation: "Ongoing training is regular refreshers for everyone, plus reminders in between: short modules, newsletters and simulated phishing. NIST's guidance calls for regular refresher training. A single yearly course on its own is easy to forget.",
+    sourceIds: ["nist-sp800-50r1"],
+  },
+  {
+    ...base,
+    id: "q-5-6-502",
+    objectiveId: "5.6",
+    subtopicId: "5.6.b",
+    lessonId: "les-5-6-awareness",
+    topic: "Using behavior risk scores",
+    difficulty: "exam",
+    type: "multiple",
+    stem: "Northgate Robotics plans to combine each person's simulation results, overdue training and policy violations into a behavior risk score. Which TWO conditions should govern how the scores are used? (Choose TWO.)",
+    choices: [
+      { id: "a", text: "Scores are posted on the notice board of each team", rationale: "A score is data about an individual. Publishing it breaks the privacy safeguards the practice needs." },
+      { id: "b", text: "Scores direct support and coaching, not punishment", rationale: "Correct. The score shows where help is needed most, so that targeted and corrective training reach the right people. It should guide support, not punishment." },
+      { id: "c", text: "Scores rest on the result of one phishing simulation", rationale: "A score combines several signals, including how exposed the role is. One simulation says little, since emails vary in difficulty." },
+      { id: "d", text: "Scores decide the yearly pay award of each person", rationale: "Tying the score to pay turns it into punishment. People who fear punishment stop reporting their own mistakes." },
+      { id: "e", text: "Scores get the privacy safeguards of personal data", rationale: "Correct. Because it is data about individuals, the score needs privacy safeguards." },
+    ],
+    correct: ["b", "e"],
+    explanation: "Personnel behavior risk scoring combines signals about each person: simulation results, overdue training, policy violations and how exposed the role is. It shows where help is needed most. Because it is data about individuals, it needs privacy safeguards, and it should guide support, not punishment.",
+    sourceIds: ["comptia-secplus-v8-objectives"],
+  },
+];

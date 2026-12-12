@@ -36,8 +36,8 @@ function answerAll(s: AppState, right: (i: number) => boolean, now: Date): AppSt
   return s;
 }
 
-/** The forms whose 90 reserved questions are written. The others stay empty until they are authored. */
-const WRITTEN_FORMS = ["mock-1", "mock-2", "mock-3", "mock-4"];
+/** The forms whose 90 reserved questions are written. All five are, since mock exam 5 was completed. */
+const WRITTEN_FORMS = ["mock-1", "mock-2", "mock-3", "mock-4", "mock-5"];
 
 describe("written mock exams (reserved forms)", () => {
   it.each(WRITTEN_FORMS)("%s matches the blueprint exactly: 90 questions, 14/22/17/24/13 by domain", (formId) => {
@@ -102,13 +102,15 @@ describe("written mock exams (reserved forms)", () => {
     expect(mock1.questionIds.some((id) => planned.includes(`"${id}"`))).toBe(false);
   });
 
-  it("the forms that are not written yet are not ready and cannot be started", () => {
-    const unwritten = EXAM_FORMS.filter((f) => !WRITTEN_FORMS.includes(f.id));
-    expect(unwritten.map((f) => f.id)).toEqual(["mock-5"]);
-    for (const form of unwritten) {
-      expect(formStatus(form, QUESTION_BY_ID, EXAM_SPEC).ready).toBe(false);
-      expect(startExam(initialState(t0), { formId: form.id, mode: "realistic" }, t0).exams).toHaveLength(0);
-    }
+  it("every form is written, and a form that is short of the blueprint is still not ready", () => {
+    expect(EXAM_FORMS.map((f) => f.id)).toEqual(WRITTEN_FORMS);
+    // A form is never topped up: one question short is not ready, however many it has.
+    const short = { ...mock1, id: "mock-short", questionIds: mock1.questionIds.slice(1) };
+    const status = formStatus(short, QUESTION_BY_ID, EXAM_SPEC);
+    expect(status.have).toBe(89);
+    expect(status.ready).toBe(false);
+    // A form that does not exist cannot be started.
+    expect(startExam(initialState(t0), { formId: "mock-6", mode: "realistic" }, t0).exams).toHaveLength(0);
   });
 });
 
