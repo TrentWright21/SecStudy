@@ -278,3 +278,34 @@ test("Day 38 federation explorer: flows switch by tab, and the account review fi
   await expect(page.getByText("Holder has left, account still enabled")).toBeVisible();
   await expect(page.getByText("Contract ended, access still open; Inactive beyond the 90-day limit")).toBeVisible();
 });
+
+test("Day 39 access control lab: role permissions drive the access tests, cover creates a conflict, and the policy report has seven legacy settings", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-4-5-access-control");
+  const score = page.getByTestId("rbac-score");
+  await expect(score).toHaveText("Access tests passed: 4 of 8. Separation of duties conflicts: 3. Permissions beyond the job: 7. Permissions missing: 1.");
+  const box = (name: string) => page.getByRole("checkbox", { name });
+  await box("Accounts payable clerk: Approve payments").uncheck();
+  await box("Accounts payable manager: Create invoices").uncheck();
+  await box("Accounts payable manager: View audit log").uncheck();
+  await box("Auditor: View audit log").check();
+  for (const p of ["View invoices", "Create invoices", "Approve payments", "View audit log"]) await box(`IT administrator: ${p}`).uncheck();
+  await expect(score).toHaveText("Access tests passed: 8 of 8. Separation of duties conflicts: 0. Permissions beyond the job: 0. Permissions missing: 0.");
+  await expect(page.getByText(/Configured: every job can be done/)).toBeVisible();
+
+  // Two clean roles held by one person add up to a conflict.
+  await page.getByRole("checkbox", { name: /Holiday cover/ }).check();
+  await expect(score).toHaveText("Access tests passed: 7 of 8. Separation of duties conflicts: 1. Permissions beyond the job: 0. Permissions missing: 0.");
+  await expect(page.getByText(/s\.lindqvist can both create an invoice and approve a payment/)).toBeVisible();
+
+  // Part 3: two secrets are one factor.
+  await page.getByRole("radiogroup", { name: "Is this sign-in multifactor?" }).getByRole("radio", { name: "Single factor" }).click();
+  await expect(page.getByText("Multifactor.", { exact: true })).toBeVisible();
+
+  // Part 4: the audit function flags seven settings in the legacy policy.
+  const keys = ["minimum_length", "maximum_length", "require_upper_lower_digit_symbol", "maximum_password_age_days", "check_new_password_against_blocklist", "allow_password_manager_autofill_paste", "show_hint_on_sign_in_page"];
+  for (const key of keys) await page.getByRole("button", { name: new RegExp(key) }).click();
+  await page.getByRole("button", { name: "Check my review" }).click();
+  await expect(page.getByText("7 of 7 found.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Routine expiration", { exact: true })).toBeVisible();
+});

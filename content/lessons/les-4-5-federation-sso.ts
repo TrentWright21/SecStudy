@@ -44,7 +44,7 @@ export const LES_4_5_FEDERATION_SSO: Lesson = {
         "- **Assign to groups, not to individuals.** Put the permission on a group that matches a job (Accounts Payable), then put people in the group. Access then follows the job, a new starter gets the right set on day one, and a review can read a short list of groups in place of thousands of individual grants.\n" +
         "- **Least privilege** (Day 5): grant only what the task needs. A permission that isn't needed is only ever useful to an attacker.\n" +
         "- **Inheritance**: permissions set on a folder or a group usually flow down to everything inside it. One grant at the top can expose far more than was intended, so check what a group or folder contains before granting.\n" +
-        "- **Permission creep** (also called privilege creep): people who change roles collect new access and keep the old. After several moves, one account can both raise a payment and approve it, which breaks separation of duties.\n" +
+        "- **Permission creep** (also called privilege creep, which you met on Day 27): people who change roles collect new access and keep the old. After several moves, one account can both raise a payment and approve it, which breaks separation of duties.\n" +
         "- **Explicit deny** normally wins over allow. If a user is in one group that allows access and another that denies it, the result on most systems is deny.\n\n" +
         "The implication to carry into scenario questions: every permission widens what a stolen account can do. When an account is compromised, the attacker inherits everything it was ever given and never lost.",
     },
