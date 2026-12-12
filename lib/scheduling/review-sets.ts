@@ -86,6 +86,25 @@ export function cumulativeQuizIds(
   return out;
 }
 
+export interface QuizScope {
+  objectiveIds: string[];
+  total: number;
+}
+
+/**
+ * What a day's cumulative quiz covers, and how long it is.
+ * A review day teaches no lesson and uses its review objectives. A day that teaches a lesson and then
+ * closes a domain with a cumulative quiz covers every objective the day lists, the new lesson's included,
+ * and is longer so that each objective still gets a fair share.
+ */
+export function cumulativeScope(day: { objectiveIds: string[]; reviewObjectiveIds: string[]; lessonIds: string[] }): QuizScope {
+  if (day.lessonIds.length > 0 && day.objectiveIds.length > 1) {
+    const objectiveIds = [...day.objectiveIds].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return { objectiveIds, total: 3 * objectiveIds.length };
+  }
+  return { objectiveIds: day.reviewObjectiveIds.length ? day.reviewObjectiveIds : day.objectiveIds, total: 12 };
+}
+
 export interface RemediationPlan {
   objectiveId: string;
   reason: string;

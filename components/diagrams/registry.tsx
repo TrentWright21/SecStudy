@@ -37,6 +37,7 @@ import { RiskTreatmentLab } from "./risk-treatment-lab";
 import { ThirdPartyRiskLab } from "./third-party-risk-lab";
 import { PrivacyRequestTriage } from "./privacy-request-triage";
 import { IntrusionModelsLab } from "./intrusion-models-lab";
+import { AwarenessProgramLab } from "./awareness-program-lab";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -86,6 +87,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   ThirdPartyRiskLab,
   PrivacyRequestTriage,
   IntrusionModelsLab,
+  AwarenessProgramLab,
 };
 
 export function Diagram({ name }: { name: string }) {

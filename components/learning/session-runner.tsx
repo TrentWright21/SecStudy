@@ -23,7 +23,7 @@ import {
   upsertNote,
 } from "@/lib/state/actions";
 import { dueCardIds, masteryAll, scheduleFor } from "@/lib/state/derived";
-import { cumulativeQuizIds, remediationPlan } from "@/lib/scheduling/review-sets";
+import { cumulativeQuizIds, cumulativeScope, remediationPlan } from "@/lib/scheduling/review-sets";
 import { dayMinutes } from "@/lib/scheduling/schedule";
 import { LessonView } from "./lesson-view";
 import { QuestionSet } from "./question-set";
@@ -248,7 +248,10 @@ function BlockView({
   });
   // Review-day question sets, frozen when the block opens so answering does not reshuffle them.
   const reviewObjectives = day.reviewObjectiveIds.length ? day.reviewObjectiveIds : day.objectiveIds;
-  const [quizIds] = useState(() => cumulativeQuizIds(QUESTIONS, useStore.getState().state.attempts, reviewObjectives, 12));
+  const [quizIds] = useState(() => {
+    const scope = cumulativeScope(day);
+    return cumulativeQuizIds(QUESTIONS, useStore.getState().state.attempts, scope.objectiveIds, scope.total);
+  });
   const [remediation] = useState(() => {
     const st = useStore.getState().state;
     return remediationPlan(QUESTIONS, st.attempts, masteryAll(st, new Date()), reviewObjectives, 8);
@@ -319,7 +322,8 @@ function BlockView({
         const cards = FLASHCARDS.filter((f) => f.lessonId === lesson.id).map((f) => f.id);
         return (
           <div>
-            <LessonView lesson={lesson} visualsInline={false} />
+            {/* The exercise normally has its own practice block. On a day without one (Day 50), show it inside the lesson. */}
+            <LessonView lesson={lesson} visualsInline={!day.blocks.some((b) => b.kind === "practice")} />
             <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-6">
               {doneButton({ label: "I've finished the lesson", before: () => apply((s, t) => introduceCards(s, cards, t)) })}
               <span className="text-xs text-muted">
@@ -354,7 +358,10 @@ function BlockView({
       );
     }
     case "check": {
-      const ids = lesson ? lesson.checks.map((c) => c.questionId) : quizIds;
+      // A check block that names a lesson is that lesson's knowledge check. One that names none is a cumulative quiz,
+      // even on a day that also teaches a lesson (Day 50 teaches 5.6 and then closes Domain 5).
+      const checked = block.ref ? LESSON_BY_ID.get(block.ref) : undefined;
+      const ids = checked ? checked.checks.map((c) => c.questionId) : quizIds;
       return (
         <div>
           {header}

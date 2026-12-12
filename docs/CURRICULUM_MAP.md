@@ -69,7 +69,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 | 47 | Third-party risk | 5.3.a, 5.3.b, 5.3.c, 5.3.d | 2.3, 5.2 | 60 | les-5-3-third-party (authored) |
 | 48 | Compliance and privacy | 5.4.a, 5.4.b, 5.4.c, 5.4.d | 3.3, 5.1 | 60 | les-5-4-compliance-privacy (authored) |
 | 49 | Audits, assessments and penetration testing | 5.5.a, 5.5.b, 5.5.c, 5.5.d | 5.3, 4.3 | 60 | les-5-5-audits-pentests (authored) |
-| 50 | Security awareness and domain 5 review | 5.6.a, 5.6.b, 5.6.c | 5.1, 5.2, 5.3, 5.4, 5.5, 2.5 | 60 | les-5-6-awareness (planned) |
+| 50 | Security awareness and domain 5 review | 5.6.a, 5.6.b, 5.6.c | 5.1, 5.2, 5.3, 5.4, 5.5, 2.5 | 60 | les-5-6-awareness (authored) |
 | 51 | PBQ workshop | - | 1.3, 3.2, 4.1, 4.7, 2.5 | 60 | - |
 | 52 | Mock exam 1 (full length, uninterrupted) **(extended)** | - | - | 110 | - |
 | 53 | Remediation from mock exam 1 | - | - | 60 | - |

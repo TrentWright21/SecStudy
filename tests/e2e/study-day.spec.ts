@@ -624,3 +624,54 @@ test("Day 49 audit exercise: an intrusion is mapped to three models, a pivot fin
   await part5.getByRole("radiogroup", { name: "What does the sample show?" }).getByRole("radio", { name: "Supports relying on the control" }).click();
   await expect(part5.getByText(/3 of 20 is 15%, above the tolerable 5%\. A sample of 20 could contain at most 1\./)).toBeVisible();
 });
+
+test("Day 50 awareness exercise: delivery methods, simulation results, behavior risk scores and topics", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-5-6-awareness");
+  // Part 1: assigning a tracked module with reminders is what an LMS does.
+  const part1 = page.getByRole("region", { name: "Choose how to deliver the training", exact: true });
+  await part1.getByRole("radiogroup", { name: "Which delivery method is this?" }).getByRole("radio", { name: "Self-service portal" }).click();
+  await expect(part1.getByRole("status")).toContainText("LMS.");
+
+  // Part 2: the rates are computed from the campaign data, and the harder September email is not comparable with June.
+  const part2 = page.getByRole("region", { name: "Read the phishing simulation results", exact: true });
+  await expect(part2.getByTestId("campaign-q1")).toContainText("All staff: clicked 19%, reported 14%");
+  await expect(part2.getByTestId("campaign-q3")).toContainText("Finance: clicked 35%, reported 50%");
+  await expect(part2.getByTestId("campaign-q3")).toContainText("All staff: clicked 20%, reported 40%");
+  const claims = part2.getByRole("radiogroup", { name: "Do the results support this statement?" });
+  await claims.getByRole("radio", { name: "Supported", exact: true }).click();
+  await expect(part2.getByRole("status")).toContainText("Clicks fell from 19% to 13%, and reports rose from 14% to 30%.");
+  await part2.getByRole("button", { name: "Next" }).click();
+  await claims.getByRole("radio", { name: "Supported", exact: true }).click();
+  await expect(part2.getByRole("status")).toContainText("Not supported.");
+  await expect(part2.getByRole("status")).toContainText("from 13% to 20%");
+
+  // Part 3: three clicks out of four scores 11 (high) and calls for corrective training, not targeted.
+  const part3 = page.getByRole("region", { name: "Score behavior risk and choose the training", exact: true });
+  await expect(part3.getByText("11 (high)", { exact: true })).toBeVisible();
+  await part3.getByRole("radiogroup", { name: "Which training does this person need next?" }).getByRole("radio", { name: "Targeted" }).click();
+  await expect(part3.getByRole("status")).toContainText("Corrective.");
+
+  // Part 4: a supplier's changed bank details is business email compromise.
+  const part4 = page.getByRole("region", { name: "Match the situation to the training topic", exact: true });
+  await part4.getByRole("radiogroup", { name: "Which training topic covers this?" }).getByRole("radio", { name: "Social engineering" }).click();
+  await expect(part4.getByRole("status")).toContainText("Business email compromise.");
+});
+
+test("Day 50 session: after the awareness lesson, the check block is an 18-question Domain 5 cumulative quiz", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/today?day=50");
+  await page.getByTestId("start-session").click();
+  // Block 1: review (nothing due yet for a new learner).
+  await expect(page.getByText(/No flashcards are due/)).toBeVisible();
+  await page.getByTestId("complete-block").click();
+  // Block 2: the lesson.
+  await expect(page.getByRole("heading", { name: /Security awareness/ }).first()).toBeVisible();
+  // Day 50 has no separate practice block, so the exercise is shown inside the lesson.
+  await expect(page.getByRole("region", { name: "Choose how to deliver the training", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "I've finished the lesson" }).click();
+  // Block 3: three questions from each of the six Domain 5 objectives, not only the lesson's six checks.
+  await expect(page.getByRole("heading", { name: "Domain 5 cumulative quiz" })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Question progress" })).toHaveAttribute("aria-valuemax", "18");
+  await expect(page.getByTestId("question")).toBeVisible();
+});

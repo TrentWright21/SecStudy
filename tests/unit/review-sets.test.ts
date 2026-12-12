@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QUESTIONS } from "@/lib/content";
-import { cumulativeQuizIds, remediationPlan } from "@/lib/scheduling/review-sets";
+import { cumulativeQuizIds, cumulativeScope, remediationPlan } from "@/lib/scheduling/review-sets";
 import type { MasteryResult } from "@/lib/mastery/mastery";
 import type { QuestionAttempt } from "@/lib/state/types";
 
@@ -76,5 +76,28 @@ describe("remediation plan", () => {
 
   it("returns null when no practice questions exist", () => {
     expect(remediationPlan(QUESTIONS, [], [], ["9.9"])).toBeNull();
+  });
+});
+
+describe("cumulativeScope", () => {
+  it("uses the review objectives and twelve questions on a review day", () => {
+    expect(cumulativeScope({ objectiveIds: ["4.1", "4.2"], reviewObjectiveIds: ["4.1", "4.2", "4.3"], lessonIds: [] })).toEqual({ objectiveIds: ["4.1", "4.2", "4.3"], total: 12 });
+  });
+
+  it("falls back to the day's objectives when a review day lists no review objectives", () => {
+    expect(cumulativeScope({ objectiveIds: ["1.1", "1.2"], reviewObjectiveIds: [], lessonIds: [] })).toEqual({ objectiveIds: ["1.1", "1.2"], total: 12 });
+  });
+
+  it("covers every objective of a day that teaches a lesson and closes a domain, three questions each", () => {
+    const scope = cumulativeScope({ objectiveIds: ["5.6", "5.1", "5.2", "5.3", "5.4", "5.5"], reviewObjectiveIds: ["5.1", "5.2", "5.3", "5.4", "5.5", "2.5"], lessonIds: ["les-5-6-awareness"] });
+    expect(scope.objectiveIds).toEqual(["5.1", "5.2", "5.3", "5.4", "5.5", "5.6"]);
+    expect(scope.total).toBe(18);
+  });
+
+  it("gives the Day 50 quiz three questions from each Domain 5 objective", () => {
+    const scope = cumulativeScope({ objectiveIds: ["5.6", "5.1", "5.2", "5.3", "5.4", "5.5"], reviewObjectiveIds: [], lessonIds: ["les-5-6-awareness"] });
+    const ids = cumulativeQuizIds(QUESTIONS, [], scope.objectiveIds, scope.total);
+    expect(ids).toHaveLength(18);
+    for (const o of scope.objectiveIds) expect(ids.filter((id) => QUESTIONS.find((q) => q.id === id)?.objectiveId === o)).toHaveLength(3);
   });
 });
