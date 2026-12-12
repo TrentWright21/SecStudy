@@ -578,3 +578,49 @@ test("Day 48 privacy exercise: requests are triaged by identity, role and what m
   await part3.getByRole("radiogroup", { name: "Which compliance term is this?" }).getByRole("radio", { name: "Attestation" }).click();
   await expect(part3.getByRole("status")).toContainText("Acknowledgement.");
 });
+
+test("Day 49 audit exercise: an intrusion is mapped to three models, a pivot finds a second victim, and a sampled control fails", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-5-5-audits-pentests");
+  // Part 1: the upload that raised the alert is the last Kill Chain step, and the beacon is command and control.
+  const part1 = page.getByRole("region", { name: "Map the intrusion to the Kill Chain", exact: true });
+  const steps = part1.getByRole("radiogroup", { name: "Which Kill Chain step is this?" });
+  await expect(steps.getByRole("radio")).toHaveCount(7);
+  await steps.getByRole("radio", { name: "Delivery" }).click();
+  await expect(part1.getByRole("status")).toContainText("Actions on Objectives.");
+  await part1.getByRole("button", { name: "Next" }).click();
+  await steps.getByRole("radio", { name: "Command and Control" }).click();
+  await expect(part1.getByRole("status")).toContainText("defender's last best chance");
+
+  // Part 2: the scheduled task is Persistence in ATT&CK; the timeline summary is computed from the events.
+  const part2 = page.getByRole("region", { name: "Name the ATT&CK tactic", exact: true });
+  await expect(part2.getByText("Installation", { exact: true })).toBeVisible();
+  await part2.getByRole("radiogroup", { name: "Which ATT&CK tactic is this?" }).getByRole("radio", { name: "Persistence" }).click();
+  await expect(part2.getByRole("status")).toContainText("Persistence.");
+  await part2.getByText("Show the reconstructed timeline (open after Parts 1 and 2)").click();
+  await expect(part2.getByTestId("detection-summary")).toHaveText(
+    "First noticed at step 7 of 7 (Actions on Objectives). 6 earlier steps and 9 events went unseen. The same events use 7 Kill Chain steps and 10 ATT&CK tactics.",
+  );
+
+  // Part 3: the macro spreadsheet is a capability, and pivoting on the server finds a laptop nobody had reported.
+  const part3 = page.getByRole("region", { name: "Sort the facts onto the Diamond Model", exact: true });
+  await part3.getByRole("radiogroup", { name: "Which corner of the diamond is this?" }).getByRole("radio", { name: "Infrastructure" }).click();
+  await expect(part3.getByRole("status")).toContainText("Capability.");
+  const pivots = page.getByRole("region", { name: "Pivot from a known element", exact: true });
+  await pivots.getByRole("button", { name: "Search the proxy logs for the server 203.0.113.45" }).click();
+  await expect(pivots.getByRole("status")).toContainText("3 records share this infrastructure.");
+  await expect(pivots.getByRole("status")).toContainText("Operations laptop OPS-LT-03");
+
+  // Part 4: full information up front is a known environment test.
+  const part4 = page.getByRole("region", { name: "Classify the test", exact: true });
+  await part4.getByRole("radiogroup", { name: "Which term describes this?" }).getByRole("radio", { name: "Known environment", exact: true }).click();
+  await expect(part4.getByRole("status")).toContainText("Known environment.");
+
+  // Part 5: three of the twenty sampled leavers deviate, which is 15% against a tolerable 5%.
+  const part5 = page.getByRole("region", { name: "Test a control by sampling", exact: true });
+  for (const name of [/L-053\s+21 Mar\s+30 Mar\s+9/, /L-125.*still active/, /L-197/]) await part5.getByRole("button", { name }).click();
+  await part5.getByRole("button", { name: "Check my review" }).click();
+  await expect(part5.getByText("3 of 3 found.", { exact: true })).toBeVisible();
+  await part5.getByRole("radiogroup", { name: "What does the sample show?" }).getByRole("radio", { name: "Supports relying on the control" }).click();
+  await expect(part5.getByText(/3 of 20 is 15%, above the tolerable 5%\. A sample of 20 could contain at most 1\./)).toBeVisible();
+});
