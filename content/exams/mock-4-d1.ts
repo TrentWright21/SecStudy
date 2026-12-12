@@ -184,7 +184,7 @@ export const MOCK_4_D1: Question[] = [
     type: "single",
     stem: "Northgate Robotics is choosing the symmetric cipher for an encrypted tunnel between its warehouse scanners and a gateway. The scanners use a low-cost processor with no hardware support for AES, and the tunnel must still encrypt a steady flow of data quickly. Which cipher is the BEST fit?",
     choices: [
-      { id: "a", text: "ChaCha20, a stream cipher that is fast without AES hardware", rationale: "Correct. ChaCha20 is a modern stream cipher used in TLS and many VPNs, especially on devices that lack AES hardware support." },
+      { id: "a", text: "ChaCha20, a stream cipher that is fast even without AES hardware", rationale: "Correct. ChaCha20 is a modern stream cipher used in TLS and many VPNs, especially on devices that lack AES hardware support." },
       { id: "b", text: "3DES, a block cipher that applies its algorithm three times", rationale: "3DES is deprecated, and running an old cipher three times makes it slow as well." },
       { id: "c", text: "RSA-2048, a public-key cipher that needs no shared secret", rationale: "RSA is asymmetric. It is far too slow for a flow of data and can only encrypt very small inputs." },
       { id: "d", text: "RC4, a stream cipher that many older devices still support", rationale: "RC4 is a weak, deprecated cipher and should not be chosen for a new design." },

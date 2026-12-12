@@ -262,7 +262,7 @@ export const MOCK_4_D2: Question[] = [
     type: "single",
     stem: "The build pipeline at Willowcreek Analytics downloads the newest version of every open-source library each night. An attacker takes over a library maintainer's account and publishes a new version that contains a backdoor, and the next nightly build ships it to customers. Which practice would MOST directly have prevented this?",
     choices: [
-      { id: "a", text: "Pinning each dependency to a reviewed version and verifying its integrity", rationale: "Correct. A pinned build keeps using the version that was reviewed, so a newly published malicious version is not pulled in automatically." },
+      { id: "a", text: "Pinning each dependency to a reviewed version and then verifying its integrity", rationale: "Correct. A pinned build keeps using the version that was reviewed, so a newly published malicious version is not pulled in automatically." },
       { id: "b", text: "Scanning the company's own source code for hardcoded passwords and keys", rationale: "Secret scanning finds credentials in the company's code. The backdoor arrived in someone else's library." },
       { id: "c", text: "Showing generic error messages to users and logging details on the server", rationale: "That addresses error messages that reveal too much, which is a different weakness." },
       { id: "d", text: "Closing every listening port that the build servers do not need to expose", rationale: "The build servers fetched the library themselves over an outbound connection. No inbound port was involved." },

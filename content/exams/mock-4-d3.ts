@@ -372,7 +372,7 @@ export const MOCK_4_D3: Question[] = [
     type: "single",
     stem: "A failover test at Copperline Freight is cancelled because the only engineer who knows how to bring up the recovery site is on leave. The recovery site itself has enough servers, storage, space and power to carry the full load. Which part of capacity planning was missed?",
     choices: [
-      { id: "a", text: "People: enough trained staff, even when some are unavailable", rationale: "Correct. Capacity planning covers people as well as equipment, including the case where a key person is away." },
+      { id: "a", text: "People: enough trained staff, even when some of them are unavailable", rationale: "Correct. Capacity planning covers people as well as equipment, including the case where a key person is away." },
       { id: "b", text: "Technology: enough compute and storage at the recovery site", rationale: "The scenario says the site has the servers and storage to carry the full load." },
       { id: "c", text: "Infrastructure: enough space, power and cooling at the site", rationale: "The scenario says the site has the space and power that it needs." },
       { id: "d", text: "Demand: enough headroom for growth in the customers' traffic", rationale: "Nothing in the scenario is about demand growing. The test could not even begin." },
