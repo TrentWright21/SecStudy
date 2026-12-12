@@ -9,6 +9,8 @@ import { MOCK_2_D2 } from "./mock-2-d2";
 import { MOCK_2_D3 } from "./mock-2-d3";
 import { MOCK_2_D4 } from "./mock-2-d4";
 import { MOCK_2_D5 } from "./mock-2-d5";
+import { MOCK_3_D1 } from "./mock-3-d1";
+import { MOCK_3_D2 } from "./mock-3-d2";
 
 /** Mock exam 1: 90 reserved questions, 14/22/17/24/13 across the five domains. */
 const MOCK_1: Question[] = [...MOCK_1_D1, ...MOCK_1_D2, ...MOCK_1_D3, ...MOCK_1_D4, ...MOCK_1_D5];
@@ -16,8 +18,11 @@ const MOCK_1: Question[] = [...MOCK_1_D1, ...MOCK_1_D2, ...MOCK_1_D3, ...MOCK_1_
 /** Mock exam 2: 90 more reserved questions with the same split. None repeats a question from mock exam 1. */
 const MOCK_2: Question[] = [...MOCK_2_D1, ...MOCK_2_D2, ...MOCK_2_D3, ...MOCK_2_D4, ...MOCK_2_D5];
 
+/** Mock exam 3: being written, one domain at a time. It cannot be started until all 90 questions exist. */
+const MOCK_3: Question[] = [...MOCK_3_D1, ...MOCK_3_D2];
+
 /** Every reserved mock exam question. Added to the question index so answers can be scored and reviewed. */
-export const MOCK_QUESTIONS: Question[] = [...MOCK_1, ...MOCK_2];
+export const MOCK_QUESTIONS: Question[] = [...MOCK_1, ...MOCK_2, ...MOCK_3];
 
 /**
  * The mock exam forms. Each form lists reserved questions (pool "mock") that
@@ -27,7 +32,7 @@ export const MOCK_QUESTIONS: Question[] = [...MOCK_1, ...MOCK_2];
 export const EXAM_FORMS: ExamForm[] = [
   { id: "mock-1", title: "Mock exam 1", questionIds: MOCK_1.map((q) => q.id) },
   { id: "mock-2", title: "Mock exam 2", questionIds: MOCK_2.map((q) => q.id) },
-  { id: "mock-3", title: "Mock exam 3", questionIds: [] },
+  { id: "mock-3", title: "Mock exam 3", questionIds: MOCK_3.map((q) => q.id) },
   { id: "mock-4", title: "Mock exam 4", questionIds: [] },
   { id: "mock-5", title: "Mock exam 5", questionIds: [] },
 ];

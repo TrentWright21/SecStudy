@@ -250,7 +250,7 @@ test("Day 58 says plainly that mock exam 3 is not written and lets the day conti
   await page.getByTestId("start-session").click();
   const notReady = page.getByTestId("exam-not-ready");
   await expect(notReady).toContainText("Mock exam 3 is not written yet");
-  await expect(notReady).toContainText("0 of 90 of its questions are written.");
+  await expect(notReady).toContainText(/\d+ of 90 of its questions are written\./);
   await expect(page.getByTestId("begin-exam")).toHaveCount(0);
   await page.getByRole("button", { name: "Mark block done" }).click();
   await expect(page.getByRole("heading", { name: "Review results", exact: true })).toBeVisible();
