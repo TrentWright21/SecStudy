@@ -14,6 +14,8 @@ export interface SorterItem {
   /** Index into buckets. */
   answer: number;
   why: string;
+  /** Optional labelled facts shown under the text, for items that read like a case file. */
+  facts?: [label: string, value: string][];
 }
 
 /** Assign each item to one bucket, with feedback after every choice. */
@@ -41,7 +43,21 @@ export function Sorter({ buckets, items, prompt, target = 80 }: { buckets: strin
     <div className="space-y-4">
       <Progress i={i} n={items.length} score={score} />
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{prompt}</p>
-      <p className="rounded-lg bg-surface-2 p-4 text-sm font-medium">{item.text}</p>
+      {item.facts ? (
+        <div className="space-y-3 rounded-lg bg-surface-2 p-4 text-sm">
+          <p className="font-medium">{item.text}</p>
+          <dl className="grid gap-x-3 gap-y-1 text-xs sm:grid-cols-[9rem_1fr]">
+            {item.facts.map(([label, value]) => (
+              <div key={label} className="contents">
+                <dt className="text-muted">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : (
+        <p className="rounded-lg bg-surface-2 p-4 text-sm font-medium">{item.text}</p>
+      )}
       <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={prompt}>
         {buckets.map((b, k) => {
           const state = pick === null ? null : k === item.answer ? true : pick === k ? false : null;

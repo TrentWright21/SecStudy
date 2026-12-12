@@ -545,3 +545,36 @@ test("Day 47 third-party exercise: requests and agreements are matched, and the 
   await expect(part4.getByText("No independent attestation; No right-to-audit clause", { exact: true })).toBeVisible();
   await expect(part4.getByText("Service level missed repeatedly", { exact: true })).toBeVisible();
 });
+
+test("Day 48 privacy exercise: requests are triaged by identity, role and what must be kept, and consequences and terms are sorted", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-5-4-compliance-privacy");
+  // Part 1: an erasure request from an unknown address is not acted on until identity is confirmed.
+  const part1 = page.getByRole("region", { name: "Triage the privacy requests", exact: true });
+  const actions = part1.getByRole("radiogroup", { name: "What should the privacy team do?" });
+  await expect(part1.getByText("Reply due by 2027-01-01.")).toBeVisible();
+  await actions.getByRole("radio", { name: "Erase and tell recipients" }).click();
+  await expect(part1.getByRole("status")).toContainText("Confirm identity first.");
+  await part1.getByRole("button", { name: "Next" }).click();
+  // An objection to direct marketing stops that use; the invoices stay.
+  await actions.getByRole("radio", { name: "Stop the processing" }).click();
+  await expect(part1.getByRole("status")).toContainText("An objection to direct marketing is absolute.");
+  await part1.getByRole("button", { name: "Next" }).click();
+  // Erasure meets a legal duty to keep invoices: keep those, erase the rest, explain.
+  await expect(part1.getByText("Invoices, for seven years under tax law")).toBeVisible();
+  await actions.getByRole("radio", { name: "Keep what must be kept, and explain" }).click();
+  await expect(part1.getByRole("status")).toContainText("comply with a legal obligation");
+  await part1.getByRole("button", { name: "Next" }).click();
+  // Lakeside is only the processor for the partner's loyalty scheme.
+  await actions.getByRole("radio", { name: "Pass to the controller" }).click();
+  await expect(part1.getByRole("status")).toContainText("Here Lakeside is a processor.");
+
+  // Part 2: a fine is a financial consequence.
+  const part2 = page.getByRole("region", { name: "Name the consequence", exact: true });
+  await part2.getByRole("radiogroup", { name: "Which consequence of non-compliance is this?" }).getByRole("radio", { name: "Financial" }).click();
+  await expect(part2.getByRole("status")).toContainText("Financial.");
+  // Part 3: signing that you have read a policy is an acknowledgement, not an attestation.
+  const part3 = page.getByRole("region", { name: "Name the compliance term", exact: true });
+  await part3.getByRole("radiogroup", { name: "Which compliance term is this?" }).getByRole("radio", { name: "Attestation" }).click();
+  await expect(part3.getByRole("status")).toContainText("Acknowledgement.");
+});
