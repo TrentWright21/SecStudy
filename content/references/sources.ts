@@ -1102,6 +1102,38 @@ export const SOURCES: SourceRef[] = [
     verified: true,
     accessed: "2026-12-12",
   },
+  {
+    id: "nist-sp800-12r1",
+    title: "NIST SP 800-12 Rev. 1, An Introduction to Information Security (June 2017)",
+    url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-12r1.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "rfc-1796",
+    title: "RFC 1796, Not All RFCs are Standards (April 1995)",
+    url: "https://www.rfc-editor.org/rfc/rfc1796.txt",
+    publisher: "IETF",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "nist-sp800-70r5",
+    title: "NIST SP 800-70 Rev. 5, National Checklist Program for IT Products: Guidelines for Checklist Users and Developers (May 2026)",
+    url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-70r5.pdf",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
+  {
+    id: "nist-glossary-baseline",
+    title: "NIST CSRC Glossary, baseline",
+    url: "https://csrc.nist.gov/glossary/term/baseline",
+    publisher: "NIST",
+    verified: true,
+    accessed: "2026-12-12",
+  },
 ];
 
 export const SOURCE_BY_ID = new Map(SOURCES.map((s) => [s.id, s]));

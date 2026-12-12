@@ -442,3 +442,28 @@ test("Day 43 investigation lab: converting to UTC repairs the timeline, four ent
   await page.getByRole("radiogroup", { name: "Which stakeholder does the investigator need?" }).getByRole("radio", { name: "Legal" }).click();
   await expect(page.getByText("Human Resources (HR).", { exact: true })).toBeVisible();
 });
+
+test("Day 45 governance exercise: wording identifies the document level, and the register review finds seven document-control problems", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-5-1-governance");
+  // Part 1: numbered steps are a procedure, whatever the reader picks.
+  const part1 = page.getByRole("region", { name: "Sort statements into the governance hierarchy" });
+  await part1.getByRole("radiogroup", { name: "Which kind of document does this sentence come from?" }).getByRole("radio", { name: "Policy" }).click();
+  await expect(part1.getByText("Procedure.", { exact: true })).toBeVisible();
+  // Part 2: an outside researcher's question is answered by the vulnerability disclosure policy.
+  const part2 = page.getByRole("region", { name: "Match situations to policies" });
+  await part2.getByRole("radiogroup", { name: "Which policy answers this question?" }).getByRole("radio", { name: "Vulnerability disclosure" }).click();
+  await expect(part2.getByText("Vulnerability disclosure.", { exact: true })).toBeVisible();
+  // Part 3: a protocol specification is an RFC, not an advisory.
+  const part3 = page.getByRole("region", { name: "Match needs to guidance documents and plans" });
+  await part3.getByRole("radiogroup", { name: "Which document fits?" }).getByRole("radio", { name: "Advisory" }).click();
+  await expect(part3.getByText("RFC.", { exact: true })).toBeVisible();
+
+  // Part 4: seven of the twelve registered documents have a document-control problem.
+  for (const name of [/POL-03\s+policy/, /STD-01\s+standard/, /STD-02\s+standard/, /STD-03\s+standard/, /PRO-02\s+procedure/, /GDL-02\s+guideline/, /PRO-03\s+procedure/])
+    await page.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Check my review" }).click();
+  await expect(page.getByText("7 of 7 found.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Policy approved at too low a level", { exact: true })).toBeVisible();
+  await expect(page.getByText("Rests on the wrong level", { exact: true })).toBeVisible();
+});

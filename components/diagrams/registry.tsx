@@ -32,6 +32,7 @@ import { AutomationGuardrailsLab } from "./automation-guardrails-lab";
 import { IncidentLifecycleWalkthrough } from "./incident-lifecycle-walkthrough";
 import { RansomwareDecisionLab } from "./ransomware-decision-lab";
 import { InvestigationTimelineLab } from "./investigation-timeline-lab";
+import { GovernanceHierarchySorter } from "./governance-hierarchy-sorter";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -76,6 +77,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   IncidentLifecycleWalkthrough,
   RansomwareDecisionLab,
   InvestigationTimelineLab,
+  GovernanceHierarchySorter,
 };
 
 export function Diagram({ name }: { name: string }) {

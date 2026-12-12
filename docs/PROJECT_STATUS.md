@@ -4,7 +4,7 @@ _Last updated: 2026-12-11._ Keep this file current: it is how work resumes in a 
 
 ## Summary
 
-Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete**: Days 4-10 have full lessons with interactive exercises, and objectives 1.1, 1.2 and 1.3 are all "authored". Day 11 (Domain 1 review) works: a balanced cumulative quiz and a remediation set aimed at the weakest objective. **Domain 2 is complete**: Days 12-21 are written and all six objectives (2.1-2.6) are authored; Day 22 is the Domain 2 review day. **Domain 3 is complete**: Days 23-30 are written and all four objectives (3.1-3.4) are authored; Day 31 is the Domain 3 review day. That is 13 of 27 objectives, covering 59% of the exam by domain weight (16 + 24 + 19). The 50-question diagnostic (days 1-2) works. **Domain 4 is complete**: Days 32-43 are written and all eight objectives (4.1-4.8) are authored; Day 44 is the Domain 4 review day. That is 21 of 27 objectives, covering 86% of the exam by domain weight (16 + 24 + 19 + 27). Day 3 and Days 45-50 (Domain 5, six lessons) have their plans, timing and objectives, but no lessons yet; the app says so instead of showing filler. Next: Day 45 (`les-5-1-governance`).
+Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete**: Days 4-10 have full lessons with interactive exercises, and objectives 1.1, 1.2 and 1.3 are all "authored". Day 11 (Domain 1 review) works: a balanced cumulative quiz and a remediation set aimed at the weakest objective. **Domain 2 is complete**: Days 12-21 are written and all six objectives (2.1-2.6) are authored; Day 22 is the Domain 2 review day. **Domain 3 is complete**: Days 23-30 are written and all four objectives (3.1-3.4) are authored; Day 31 is the Domain 3 review day. That is 13 of 27 objectives, covering 59% of the exam by domain weight (16 + 24 + 19). The 50-question diagnostic (days 1-2) works. **Domain 4 is complete**: Days 32-43 are written and all eight objectives (4.1-4.8) are authored; Day 44 is the Domain 4 review day. That is 21 of 27 objectives, covering 86% of the exam by domain weight (16 + 24 + 19 + 27). **Domain 5 is in progress**: Day 45 (5.1, governance documents) is written, which makes 22 of 27 objectives. Day 3 and Days 46-50 (five more Domain 5 lessons) have their plans, timing and objectives, but no lessons yet; the app says so instead of showing filler. Next: Day 46 (`les-5-2-risk-management`).
 
 ## Verified checks (run 2026-12-11, Linux, Node 22)
 
@@ -12,10 +12,10 @@ Phases 1-3 are done and Phase 4 (lessons) is in progress. **Domain 1 is complete
 |---|---|
 | `npm run lint` | Clean, 0 problems |
 | `npm run typecheck` | Clean |
-| `npm test` | 22 files, 155 tests passed (after Day 43) |
-| `npm run build` | Succeeded (Next.js 16.5.1, Turbopack), rerun after Day 43 |
-| `npm run test:e2e` | 14 tests, all passed in a full run after Day 43 (Domain 4: Day 35 scan review lab with shuffled answer choices, Day 36 priority lab, Day 37 SIEM rule tuning, Day 38 federation flow explorer and account review, Day 39 role permissions lab and password policy report, Day 40 automation guardrails and release workflow review, Day 41 incident life cycle walkthrough and custody log, Day 42 ransomware decision lab and post-incident report review, Day 43 five-log investigation timeline; earlier: Day 4 session, export, Day 5 control grid, Day 19 log hunt and Day 13 CVSS builder, Day 29 DR budget lab, Day 30 metrics calculator and Day 28 data transformer), using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
-| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 37 lessons, 494 questions (444 practice/lesson-check, 50 diagnostic), 555 flashcards (after Day 43). Warnings list the lessons not written yet |
+| `npm test` | 23 files, 165 tests passed (after Day 45) |
+| `npm run build` | Succeeded (Next.js 16.5.1, Turbopack), rerun after Day 45 |
+| `npm run test:e2e` | 15 tests. 14 passed in a full run after Day 43; the Day 45 test (governance sorters and document register review) was added since and passed when run on its own, and the full suite has not been rerun since Day 43 (Domain 4: Day 35 scan review lab with shuffled answer choices, Day 36 priority lab, Day 37 SIEM rule tuning, Day 38 federation flow explorer and account review, Day 39 role permissions lab and password policy report, Day 40 automation guardrails and release workflow review, Day 41 incident life cycle walkthrough and custody log, Day 42 ransomware decision lab and post-incident report review, Day 43 five-log investigation timeline; earlier: Day 4 session, export, Day 5 control grid, Day 19 log hunt and Day 13 CVSS builder, Day 29 DR budget lab, Day 30 metrics calculator and Day 28 data transformer), using the system Chrome via `PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome` (Playwright's own browser download was blocked by this environment's network) |
+| `npm run validate:content` | 0 errors; 27 objectives, 118 sub-topic groups, 60 days, 38 lessons, 506 questions (456 practice/lesson-check, 50 diagnostic), 570 flashcards (after Day 45). Warnings list the lessons not written yet |
 
 Not yet run on Windows. The commands are cross-platform (no shell-specific scripts).
 
@@ -74,13 +74,14 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - **Day 41** incident response preparation, identification and investigation (4.7.a-b); a walkthrough of one incident mapped to both the classic phases and the CSF 2.0 functions, a preparation-activity sorter, an order of volatility sequencer, and a chain of custody log whose broken entries are found by `lib/ir/custody.ts` (unit-tested).
 - **Day 42** incident response containment, negotiation, eradication, recovery, notification and post-incident activity (4.7.c-d); a ransomware decision lab in which six decisions (first move, evidence, the ransom demand, recovery, notification, review) are played out by `lib/ir/ransomware-response.ts` (unit-tested, all 324 combinations checked), a response-stage sorter, a notification-audience sorter, and a draft post-incident report with seven weak lines to find.
 - **Day 43** investigation data, artifacts and sources (4.8, all four parts); a question-to-source sorter, an investigation in which five log excerpts in different formats and time zones are parsed, normalized, merged and correlated by `lib/investigation/timeline.ts` (unit-tested), showing that the timeline is wrong and a correlation rule misfires until every source is converted to UTC, then a flagging exercise and a conclusion to choose; an evidence-technique sorter (hashing, memory dump, bit-level copy, snapshot) and a stakeholder sorter (HR, accounts, legal).
+- **Day 45** governance documents (5.1, all three parts); a sorter for policy, standard, procedure and guideline wording, a sorter matching eight situations to the named policies, a sorter for benchmarks, advisories, implementation guides, reference architectures, RFCs, runbooks and the continuity and recovery plans, and a document register review in which `lib/governance/library.ts` (unit-tested) finds seven document-control problems among twelve documents: a policy approved too low, an overdue review, a standard worded as optional, a standard supporting no policy, a document with no owner, a guideline worded as mandatory and a compulsory procedure resting on a guideline.
 - Each of Days 32-37 has 12 questions and 15 flashcards, with sources and what was read of each in SOURCES.md.
 - **Saving**: the IndexedDB adapter issues its writes in one tick and commits at once, so a study day finished just before the tab reloads or closes is kept. The Day 4 end-to-end test reloads immediately after finishing and checks this.
 - **Review days** (11, and later domain reviews): the check block is a 12-question cumulative quiz split evenly across the review objectives, missed questions first; the remediation block serves 8 questions from the objective with the lowest mastery score (no evidence counts as weakest). Selection is frozen when the block opens.
 
 ## Not built yet (shown honestly in the app)
 
-- Lessons for Domain 5 (Days 45-50, six lessons) and Day 3, with their questions/flashcards. The flashcard target (300-400) is passed at 555; practice questions stand at 444 of the 500+ target, which the six Domain 5 lessons will pass.
+- Lessons for the rest of Domain 5 (Days 46-50, five lessons) and Day 3, with their questions/flashcards. The flashcard target (300-400) is passed at 570; practice questions stand at 456 of the 500+ target, which the remaining Domain 5 lessons will pass.
 - Labs (30+), PBQs (40+), mock exams (5+ from a reserved pool). Session blocks of these kinds show "not built yet" with a manual "Mark block done".
 - Supabase cloud sync and auth; persistent rate limiting; AI usage dashboard.
 - Custom flashcards and cards from missed questions.
@@ -103,12 +104,13 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - Day 43: the objective lists the stakeholder 'Accounts' without defining it; the lesson reads it as the accounts (finance) department, says so, and gives the alternative reading. Trace data, the device, endpoint, network and communication log types, surveillance footage, automated reports, security tool consoles and what a snapshot captures on different platforms are explained as general knowledge. No source was read for memory dumps beyond RFC 3227's order of volatility, because section 5 of SP 800-86 could not be retrieved (the stored text ends in section 4.2.1). The lab's log formats, field names and thresholds are invented, and its correlation rules are a teaching model, not a detection product.
 - The AI tutor is given answer choices by text, not letter, because choices are shuffled on screen. This has not been tested against a live provider.
 - In-memory AI rate limiting is only correct for a single local dev server.
+- Day 45: SP 800-12 Rev. 1 chapter 5 was read as summaries of the web page, so the quoted sentences on standards, guidelines and procedures are as returned by the reader. Reference architecture, the runbook and playbook distinction, SOPs, physical security standards, the clean desk policy, what a privacy or BYOD policy contains, and the document-control rules used in the register exercise (a named owner, executive approval for policy, review within twelve months, each standard and procedure supporting a policy) are general practice, not taken from a cited source. The register rule that a compulsory procedure may not rest on a guideline is a teaching simplification; SP 800-12 says procedures implement policies, standards and guidelines.
 
 ## Next steps (in order)
 
 1. Code is on GitHub at TrentWright21/SecStudy (`main`).
 2. Run the app on Windows and confirm `npm install`, `npm run dev` and `npm test`.
-3. Phase 4: write lessons in curriculum order, continuing with Domain 5 (Day 45, `les-5-1-governance`, through Day 50). Day 3 (networking refresher) needs a schema change first: lessons and questions currently require an exam objective, and the refresher maps to none, each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
+3. Phase 4: write lessons in curriculum order, continuing with Domain 5 (Day 46, `les-5-2-risk-management`, through Day 50). Day 3 (networking refresher) needs a schema change first: lessons and questions currently require an exam objective, and the refresher maps to none, each with 10+ questions and 10+ flashcards, validated by `npm run validate:content`.
 4. Phase 5: mock exam engine and reserved pool, then PBQ engine.
 5. Phase 6/7: Supabase auth and sync before any deployment with AI.
 
@@ -137,4 +139,5 @@ Not yet run on Windows. The commands are cross-platform (no shell-specific scrip
 - `1f1574a` Day 40
 - `8926a40` Day 41
 - `7953d9b` Day 42
-- Day 43, Domain 4 complete (see `git log` for the hash)
+- `140c4f1` Day 43, Domain 4 complete
+- Day 45 (see `git log` for the hash)
