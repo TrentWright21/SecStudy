@@ -26,6 +26,7 @@ import { EmailAuthTracer } from "./email-auth-tracer";
 import { ScanReviewLab } from "./scan-review-lab";
 import { PriorityLab } from "./priority-lab";
 import { SiemAlertLab } from "./siem-alert-lab";
+import { FederationFlowExplorer } from "./federation-flow-explorer";
 import { EncryptionDemo } from "./encryption-demo";
 import { HashSignatureDemo } from "./hash-signature-demo";
 import { CertChain } from "./cert-chain";
@@ -64,6 +65,7 @@ export const DIAGRAMS: Record<DiagramName, ComponentType> = {
   ScanReviewLab,
   PriorityLab,
   SiemAlertLab,
+  FederationFlowExplorer,
 };
 
 export function Diagram({ name }: { name: string }) {

@@ -71,7 +71,7 @@ export default function OnboardingPage() {
           <div className="space-y-4">
             <h1 className="text-2xl font-semibold tracking-tight">Let&apos;s set up your 60-day plan</h1>
             <p className="text-sm text-muted">
-              This app prepares you for <strong className="text-text">CompTIA {BLUEPRINT.name} ({BLUEPRINT.examVersion})</strong>, the current version,
+              This app prepares you for <strong className="text-text">{BLUEPRINT.name} ({BLUEPRINT.examVersion})</strong>, the current version,
               launched {BLUEPRINT.launchDate}. It runs entirely in your browser: progress is saved locally and nothing is sent anywhere unless you
               later turn on optional features.
             </p>

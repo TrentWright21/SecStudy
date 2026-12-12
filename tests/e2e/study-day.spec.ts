@@ -248,3 +248,33 @@ test("Day 37 SIEM lab: threshold and exclusion change true positives, false posi
   await page.getByRole("radiogroup", { name: "Alert to investigate first" }).getByRole("radio", { name: /198\.51\.100\.23/ }).click();
   await expect(page.getByText("The spray that ended in a success.", { exact: true })).toBeVisible();
 });
+
+test("Day 38 federation explorer: flows switch by tab, and the account review finds the five accounts", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/modules/les-4-5-federation-sso");
+  const result = page.getByTestId("flow-result");
+  await expect(result).toContainText("signed XML assertion");
+  await expect(page.getByText("Service provider (SP)", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "OAuth 2.0" }).click();
+  await expect(result).toContainText("An access token");
+  await expect(page.getByText("Resource owner", { exact: true })).toBeVisible();
+  // A new protocol starts again at its first step.
+  await expect(page.getByRole("button", { name: "1. Ask for authorization" })).toHaveAttribute("aria-current", "step");
+  await page.getByRole("tab", { name: "OpenID Connect" }).click();
+  await expect(result).toContainText("An ID token");
+
+  // Part 2: LDAP is the answer for a directory lookup, and the wrong pick is explained.
+  const protocol = page.getByRole("radiogroup", { name: "Which protocol or service fits best?" });
+  await protocol.getByRole("radio", { name: "SAML" }).click();
+  await expect(page.getByText("OAuth.", { exact: true })).toBeVisible();
+
+  // Part 4: the review rules flag a leaver, an idle account, an ownerless service account, an ended contract and a used break-glass account.
+  const check = page.getByRole("button", { name: "Check my review" });
+  for (const name of ["j.rivera", "p.novak", "svc-legacy-ftp", "hvac-vendor", "breakglass-01"]) {
+    await page.getByRole("button", { name: new RegExp(name.replace(".", "\\.")) }).click();
+  }
+  await check.click();
+  await expect(page.getByText("5 of 5 found.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Holder has left, account still enabled")).toBeVisible();
+  await expect(page.getByText("Contract ended, access still open; Inactive beyond the 90-day limit")).toBeVisible();
+});
