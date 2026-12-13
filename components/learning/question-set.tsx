@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button, ProgressBar } from "@/components/ui";
-import { QUESTION_BY_ID, DOMAIN_BY_ID, OBJECTIVE_BY_ID } from "@/lib/content";
+import { QUESTION_BY_ID, DOMAIN_BY_ID, isPrerequisite, topicColor, topicLabel, topicTitle } from "@/lib/content";
 import { QuestionCard, type QuestionResult } from "./question-card";
 import { useStore } from "@/lib/state/store";
 import { recordAttempt } from "@/lib/state/actions";
@@ -105,10 +105,10 @@ export function QuestionSet({
             {objectives.map(([o, v]) => (
               <div key={o}>
                 <div className="mb-1 flex justify-between gap-3 text-sm">
-                  <span>{o} {OBJECTIVE_BY_ID.get(o)?.title}</span>
+                  <span>{isPrerequisite(o) ? `Prerequisite: ${topicTitle(o)}` : `${o} ${topicTitle(o)}`}</span>
                   <span className="shrink-0 text-muted">{v.correct} of {v.n} fully correct</span>
                 </div>
-                <ProgressBar value={(v.score / v.n) * 100} color={DOMAIN_BY_ID.get(o[0] as "1")?.color} label={`Objective ${o}`} />
+                <ProgressBar value={(v.score / v.n) * 100} color={topicColor(o)} label={topicLabel(o, "Objective ")} />
               </div>
             ))}
           </div>
@@ -117,7 +117,7 @@ export function QuestionSet({
             {[...byDomain.entries()].sort().map(([d, v]) => (
               <div key={d}>
                 <div className="mb-1 flex justify-between text-sm">
-                  <span>{d}.0 {DOMAIN_BY_ID.get(d as "1")?.name}</span>
+                  <span>{DOMAIN_BY_ID.get(d as "1") ? `${d}.0 ${DOMAIN_BY_ID.get(d as "1")?.name}` : "Prerequisites (not on the exam)"}</span>
                   <span className="text-muted">{Math.round((v.score / v.n) * 100)}% ({v.n} q)</span>
                 </div>
                 <ProgressBar value={(v.score / v.n) * 100} color={DOMAIN_BY_ID.get(d as "1")?.color} label={`Domain ${d}`} />

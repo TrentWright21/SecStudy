@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui";
 import type { Question } from "@/lib/content/schemas";
 import { orderChoices } from "@/lib/scoring/choice-order";
-import { DOMAIN_BY_ID } from "@/lib/content";
+import { topicColor, topicLabel } from "@/lib/content";
 import { ChoiceList } from "@/components/learning/question-card";
 
 /**
@@ -41,7 +41,7 @@ export function ExamQuestion({
     <div className="space-y-4" data-testid="exam-question" data-question-id={q.id}>
       {(review || q.type === "multiple") && (
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-          {review && <Badge color={DOMAIN_BY_ID.get(q.domain)?.color}>Obj. {q.objectiveId}</Badge>}
+          {review && <Badge color={topicColor(q.objectiveId)}>{topicLabel(q.objectiveId, "Obj. ")}</Badge>}
           {review && <Badge>{q.topic}</Badge>}
           {q.type === "multiple" && <Badge color="#a78bfa">Choose {need}</Badge>}
         </div>

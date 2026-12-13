@@ -12,6 +12,7 @@ import {
   ExamFormSchema,
   FlashcardSchema,
   LessonSchema,
+  PrerequisiteTopicSchema,
   QuestionSchema,
   SourceRefSchema,
   type CurriculumDay,
@@ -19,6 +20,7 @@ import {
   type ExamForm,
   type Flashcard,
   type Lesson,
+  type PrerequisiteTopic,
   type Question,
   type SourceRef,
 } from "@/lib/content/schemas";
@@ -47,6 +49,17 @@ export interface ContentBundle {
   pbqSets?: PbqSet[];
   /** Labs. Optional so older bundles (and small test bundles) still validate. */
   labs?: Lab[];
+  /** Prerequisite topics: taught, but not exam objectives. Optional; a bundle without them may hold no prerequisite content. */
+  prerequisites?: PrerequisiteTopic[];
+}
+
+/** Content filed under prerequisite topics. It is counted here and nowhere in objective coverage. */
+export interface PrerequisiteReport {
+  topics: number;
+  lessons: number;
+  /** Practice and lesson-check questions. A prerequisite question can be in no other pool. */
+  questions: number;
+  flashcards: number;
 }
 
 export interface LabReport {
@@ -108,7 +121,9 @@ export interface ValidationReport {
   errors: string[];
   warnings: string[];
   coverage: ObjectiveCoverage[];
+  /** Lessons, questions and flashcards on the exam objectives. Prerequisite content is counted in `prerequisite`, not here. */
   counts: { lessons: number; questions: number; mockQuestions: number; flashcards: number; objectives: number; subtopics: number; days: number };
+  prerequisite: PrerequisiteReport;
   examForms: ExamFormReport[];
   /** The same answer-length measurement for each pool the learner practises from (practice, lesson-check, diagnostic). */
   answerLengthByPool: { pool: string; stat: AnswerLengthStat }[];
@@ -150,6 +165,8 @@ export function validateContent(b: ContentBundle): ValidationReport {
   check(LessonSchema, b.lessons, "lesson", errors);
   check(QuestionSchema, b.questions, "question", errors);
   check(FlashcardSchema, b.flashcards, "flashcard", errors);
+  const prerequisites = b.prerequisites ?? [];
+  check(PrerequisiteTopicSchema, prerequisites, "prerequisite topic", errors);
 
   const weightSum = b.blueprint.domains.reduce((s, d) => s + d.weight, 0);
   if (weightSum !== 100) errors.push(`blueprint: domain weights sum to ${weightSum}, expected 100`);
@@ -162,6 +179,8 @@ export function validateContent(b: ContentBundle): ValidationReport {
     ["source", b.sources.map((x) => x.id)],
     ["objective", b.blueprint.objectives.map((x) => x.id)],
     ["subtopic", b.blueprint.objectives.flatMap((o) => o.subtopics.map((s) => s.id))],
+    ["prerequisite topic", prerequisites.map((x) => x.id)],
+    ["prerequisite subtopic", prerequisites.flatMap((t) => t.subtopics.map((s) => s.id))],
   ] as const) {
     for (const d of dupes([...ids])) errors.push(`duplicate ${label} id ${d}`);
   }
@@ -175,6 +194,12 @@ export function validateContent(b: ContentBundle): ValidationReport {
   // --- References ------------------------------------------------------------
   const objIds = new Set(b.blueprint.objectives.map((o) => o.id));
   const subIds = new Set(b.blueprint.objectives.flatMap((o) => o.subtopics.map((s) => s.id)));
+  // Prerequisite topics are valid for lessons, questions and flashcards only. Days, PBQs, labs and exam forms are checked
+  // against the exam objectives alone, which is what keeps prerequisite content out of everything exam-shaped.
+  const preIds = new Set(prerequisites.map((t) => t.id));
+  const preSubIds = new Set(prerequisites.flatMap((t) => t.subtopics.map((s) => s.id)));
+  for (const t of prerequisites) for (const s of t.subtopics) if (!s.id.startsWith(t.id + ".")) errors.push(`prerequisite topic ${t.id}: subtopic ${s.id} is not numbered under it`);
+  const preLessonIds = new Set(b.lessons.filter((l) => l.objectiveIds.some((o) => preIds.has(o))).map((l) => l.id));
   const lessonIds = new Set(b.lessons.map((l) => l.id));
   const questionIds = new Set(b.questions.map((q) => q.id));
   const sourceById = new Map(b.sources.map((s) => [s.id, s]));
@@ -192,8 +217,13 @@ export function validateContent(b: ContentBundle): ValidationReport {
 
   for (const l of b.lessons) {
     if (l.examVersion !== examVersion) errors.push(`lesson ${l.id}: exam version ${l.examVersion} != ${examVersion}`);
-    for (const o of l.objectiveIds) if (!objIds.has(o)) errors.push(`lesson ${l.id}: unknown objective ${o}`);
-    for (const s of l.subtopicIds) if (!subIds.has(s)) errors.push(`lesson ${l.id}: unknown subtopic ${s}`);
+    for (const o of l.objectiveIds) if (!objIds.has(o) && !preIds.has(o)) errors.push(`lesson ${l.id}: unknown objective ${o}`);
+    for (const s of l.subtopicIds) if (!subIds.has(s) && !preSubIds.has(s)) errors.push(`lesson ${l.id}: unknown subtopic ${s}`);
+    if (preLessonIds.has(l.id)) {
+      // A prerequisite lesson teaches prerequisite topics only, so no part of it can be mistaken for exam coverage.
+      if (l.objectiveIds.some((o) => !preIds.has(o))) errors.push(`lesson ${l.id}: mixes prerequisite topics with exam objectives`);
+      for (const s of l.subtopicIds) if (!l.objectiveIds.some((o) => s.startsWith(o + "."))) errors.push(`lesson ${l.id}: subtopic ${s} is not under one of its topics`);
+    }
     for (const c of l.checks) {
       if (!questionIds.has(c.questionId)) errors.push(`lesson ${l.id}: knowledge check references missing question ${c.questionId}`);
     }
@@ -203,8 +233,13 @@ export function validateContent(b: ContentBundle): ValidationReport {
 
   for (const q of b.questions) {
     if (q.examVersion !== examVersion) errors.push(`question ${q.id}: exam version ${q.examVersion} != ${examVersion}`);
-    if (!objIds.has(q.objectiveId)) errors.push(`question ${q.id}: unknown objective ${q.objectiveId}`);
-    if (!subIds.has(q.subtopicId)) errors.push(`question ${q.id}: unknown subtopic ${q.subtopicId}`);
+    if (!objIds.has(q.objectiveId) && !preIds.has(q.objectiveId)) errors.push(`question ${q.id}: unknown objective ${q.objectiveId}`);
+    if (!subIds.has(q.subtopicId) && !preSubIds.has(q.subtopicId)) errors.push(`question ${q.id}: unknown subtopic ${q.subtopicId}`);
+    if (preIds.has(q.objectiveId)) {
+      // The diagnostic and the mock exams measure the exam objectives. A prerequisite question in either would count toward a result it has no place in.
+      if (q.pool === "mock" || q.pool === "diagnostic") errors.push(`question ${q.id}: a prerequisite question cannot be in the ${q.pool} pool`);
+      if (lessonIds.has(q.lessonId) && !preLessonIds.has(q.lessonId)) errors.push(`question ${q.id}: prerequisite question links to ${q.lessonId}, which is not a prerequisite lesson`);
+    } else if (preLessonIds.has(q.lessonId)) errors.push(`question ${q.id}: links to prerequisite lesson ${q.lessonId} but is filed under exam objective ${q.objectiveId}`);
     if (!lessonIds.has(q.lessonId)) {
       if (plannedLessonIds.has(q.lessonId)) warnings.push(`question ${q.id}: links to planned lesson ${q.lessonId} (not yet authored)`);
       else errors.push(`question ${q.id}: unknown lesson ${q.lessonId}`);
@@ -215,8 +250,10 @@ export function validateContent(b: ContentBundle): ValidationReport {
 
   for (const f of b.flashcards) {
     if (f.examVersion !== examVersion) errors.push(`flashcard ${f.id}: exam version ${f.examVersion} != ${examVersion}`);
-    if (!objIds.has(f.objectiveId)) errors.push(`flashcard ${f.id}: unknown objective ${f.objectiveId}`);
-    if (!subIds.has(f.subtopicId)) errors.push(`flashcard ${f.id}: unknown subtopic ${f.subtopicId}`);
+    if (!objIds.has(f.objectiveId) && !preIds.has(f.objectiveId)) errors.push(`flashcard ${f.id}: unknown objective ${f.objectiveId}`);
+    if (!subIds.has(f.subtopicId) && !preSubIds.has(f.subtopicId)) errors.push(`flashcard ${f.id}: unknown subtopic ${f.subtopicId}`);
+    if (!f.subtopicId.startsWith(f.objectiveId + ".")) errors.push(`flashcard ${f.id}: subtopic ${f.subtopicId} not under objective ${f.objectiveId}`);
+    if (preIds.has(f.objectiveId) !== preLessonIds.has(f.lessonId) && lessonIds.has(f.lessonId)) errors.push(`flashcard ${f.id}: a prerequisite card belongs to a prerequisite lesson, and no other card does`);
     if (!lessonIds.has(f.lessonId)) errors.push(`flashcard ${f.id}: unknown lesson ${f.lessonId}`);
   }
 
@@ -486,19 +523,24 @@ export function validateContent(b: ContentBundle): ValidationReport {
     if (c.questions === 0) warnings.push(`objective ${c.objectiveId}: no practice questions yet`);
   }
 
+  const preQuestions = b.questions.filter((q) => preIds.has(q.objectiveId)).length;
+  const preCards = b.flashcards.filter((f) => preIds.has(f.objectiveId)).length;
+  for (const t of prerequisites) if (!b.lessons.some((l) => l.objectiveIds.includes(t.id))) warnings.push(`prerequisite topic ${t.id}: no lesson yet`);
+
   return {
     errors,
     warnings,
     coverage,
     counts: {
-      lessons: b.lessons.length,
-      questions: b.questions.length - mockIds.size,
+      lessons: b.lessons.length - preLessonIds.size,
+      questions: b.questions.length - mockIds.size - preQuestions,
       mockQuestions: mockIds.size,
-      flashcards: b.flashcards.length,
+      flashcards: b.flashcards.length - preCards,
       objectives: b.blueprint.objectives.length,
       subtopics: subIds.size,
       days: b.curriculum.length,
     },
+    prerequisite: { topics: prerequisites.length, lessons: preLessonIds.size, questions: preQuestions, flashcards: preCards },
     examForms,
     answerLengthByPool,
     pbq: pbqReport,

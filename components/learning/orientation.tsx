@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Card, CardBody, CardHeader, ProgressBar } from "@/components/ui";
-import { BLUEPRINT, CURRICULUM, LESSON_BY_ID } from "@/lib/content";
+import { BLUEPRINT, CURRICULUM, LESSON_BY_ID, prerequisiteOf } from "@/lib/content";
 import { SOURCE_BY_ID } from "@/content/references/sources";
 import { diagnosticQuestionIds } from "@/lib/state/derived";
 
@@ -47,7 +47,8 @@ export function Orientation() {
   const examDays = CURRICULUM.filter((d) => d.blocks.some((x) => x.kind === "exam")).map((d) => d.day);
   const firstPbqDay = CURRICULUM.find((d) => d.blocks.some((x) => x.kind === "pbq"))?.day;
   const unwritten = CURRICULUM.filter((d) => d.lessonIds.some((id) => !LESSON_BY_ID.has(id))).map((d) => d.day);
-  const firstLessonDay = CURRICULUM.find((d) => d.lessonIds.some((id) => LESSON_BY_ID.has(id)));
+  const firstLessonDay = CURRICULUM.find((d) => d.objectiveIds.length > 0 && d.lessonIds.some((id) => LESSON_BY_ID.has(id)));
+  const refreshers = CURRICULUM.flatMap((d) => d.lessonIds.map((id) => ({ day: d.day, topic: prerequisiteOf(LESSON_BY_ID.get(id)) })).filter((x) => x.topic));
   const diagnostic = diagnosticQuestionIds(1).length + diagnosticQuestionIds(2).length;
   const page = SOURCE_BY_ID.get("comptia-secplus-v8");
 
@@ -172,6 +173,12 @@ export function Orientation() {
             Today and tomorrow are the diagnostic: {diagnostic} questions across every objective, with no feedback until each half is finished. It shows where
             you start. Guess when you do not know; these answers count only lightly toward your mastery figures.
           </p>
+          {refreshers.map(({ day, topic }) => (
+            <p key={day} data-testid="refresher-note">
+              Day {day} is a refresher on {topic!.title.toLowerCase()}. It is not an exam objective, so its questions count toward no mastery figure and no
+              readiness benchmark; the exam objectives that follow assume it.
+            </p>
+          ))}
           {examDays.length > 0 && (
             <p>
               Days {list(examDays)} are full mock exams of {b.maxQuestions} questions in {b.durationMinutes} minutes, written for this course and used nowhere

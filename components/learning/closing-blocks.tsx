@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Badge, Button, Card, CardBody, CardHeader, ProgressBar } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, EXAM_FORM_BY_ID, LESSONS, OBJECTIVE_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, EXAM_FORM_BY_ID, LESSONS, OBJECTIVE_BY_ID, PBQ_BY_ID, QUESTION_BY_ID, topicLabel } from "@/lib/content";
 import { pct, scoreExam, scoreExamPbqs, sittingToRemediate } from "@/lib/exams/results";
 import { formatPoints } from "@/lib/pbq/score";
 import { remediationCount } from "@/lib/scheduling/review-sets";
@@ -45,7 +45,7 @@ function AnswerList({ answers, empty }: { answers: QuestionAttempt[]; empty: str
               <div className="min-w-0 flex-1">
                 <p className="truncate">{q.stem}</p>
                 <p className="text-xs text-muted">
-                  Objective {q.objectiveId} · {a.correct ? "correct" : a.score > 0 ? `partly correct (${Math.round(a.score * 100)}% credit)` : "missed"}
+                  {topicLabel(q.objectiveId, "Objective ")} · {a.correct ? "correct" : a.score > 0 ? `partly correct (${Math.round(a.score * 100)}% credit)` : "missed"}
                   {a.confidence ? ` · confidence marked ${a.confidence}` : ""}
                 </p>
               </div>

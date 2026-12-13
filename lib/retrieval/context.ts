@@ -3,7 +3,7 @@
  * scoring over verified lesson content. No embeddings, no vector database.
  * Returned text is reference material and is marked untrusted in the prompt.
  */
-import { BLUEPRINT, LESSONS, LESSON_BY_ID, OBJECTIVE_BY_ID, QUESTION_BY_ID, SOURCES } from "@/lib/content";
+import { BLUEPRINT, LESSONS, LESSON_BY_ID, OBJECTIVE_BY_ID, PREREQUISITE_BY_ID, QUESTION_BY_ID, SOURCES } from "@/lib/content";
 
 export interface RetrievedContext {
   text: string;
@@ -25,6 +25,12 @@ export function retrieve(args: { message: string; lessonId?: string; objectiveId
   if (obj) {
     parts.push(`[Objective ${obj.id}] ${obj.title}\n` + obj.subtopics.map((s) => `- ${s.heading}: ${s.terms.join("; ")}`).join("\n"));
     citations.add(`objective ${obj.id}`);
+  }
+  // A prerequisite topic is taught but is not an exam objective, and the tutor is told so.
+  const pre = objectiveId ? PREREQUISITE_BY_ID.get(objectiveId) : undefined;
+  if (pre) {
+    parts.push(`[Prerequisite topic] ${pre.title}. ${pre.why}\n` + pre.subtopics.map((s) => `- ${s.heading}: ${s.terms.join("; ")}`).join("\n"));
+    citations.add(`prerequisite topic ${pre.title}`);
   }
   if (q) {
     // The app shows choices in a shuffled order, so the tutor gets their text, never their letters.

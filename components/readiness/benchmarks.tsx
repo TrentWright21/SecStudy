@@ -3,7 +3,7 @@ import { CheckCircle2, CircleDashed, XCircle } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { masteryAll, masteryByDomain, mockExamBenchmark, pbqReadiness } from "@/lib/state/derived";
+import { firstAttemptSuccess, masteryAll, masteryByDomain, mockExamBenchmark, pbqReadiness } from "@/lib/state/derived";
 
 type Verdict = "met" | "not-met" | "no-data";
 
@@ -50,9 +50,9 @@ export function ReadinessBenchmarks() {
   const recent = state.reviewLog.filter((r) => r.retrievability !== null && now.getTime() - new Date(r.at).getTime() < MONTH);
   const recall = recent.length ? recent.filter((r) => r.rating > 1).length / recent.length : null;
 
-  // Unseen-question success: first attempts only, outside the diagnostic.
-  const first = state.attempts.filter((a) => a.firstAttempt && a.context !== "diagnostic");
-  const firstAcc = first.length ? first.reduce((s, a) => s + a.score, 0) / first.length : null;
+  // Unseen-question success: first attempts at exam-objective questions only, outside the diagnostic.
+  const first = firstAttemptSuccess(state);
+  const firstAcc = first.accuracy;
 
   return (
     <Card data-testid="readiness-benchmarks">
@@ -101,9 +101,9 @@ export function ReadinessBenchmarks() {
           detail={recall === null ? "No flashcard reviews in the last 30 days." : `${Math.round(recall * 100)}% of ${recent.length} reviews were recalled (rated Hard, Good or Easy).`}
         />
         <Row
-          verdict={firstAcc === null ? "no-data" : first.length >= 100 && firstAcc >= 0.85 ? "met" : "not-met"}
+          verdict={firstAcc === null ? "no-data" : first.n >= 100 && firstAcc >= 0.85 ? "met" : "not-met"}
           title="Success on unseen questions (85%+ over 100+ first attempts)"
-          detail={firstAcc === null ? "No first attempts outside the diagnostic yet." : `${Math.round(firstAcc * 100)}% across ${first.length} first attempt(s).`}
+          detail={firstAcc === null ? "No first attempts outside the diagnostic yet." : `${Math.round(firstAcc * 100)}% across ${first.n} first attempt(s).`}
         />
       </ul>
     </Card>

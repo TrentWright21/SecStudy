@@ -176,8 +176,7 @@ describe("what each study-day block serves", () => {
         } else expect(served).toBeNull();
       });
     }
-    // Day 3's knowledge check belongs to the networking refresher, which has no lesson yet (see PROJECT_STATUS).
-    expect(empty).toEqual(["day 3 check"]);
+    expect(empty).toEqual([]);
   });
 
   it("serves a 20-question mixed quiz on Day 60 and the two halves of the diagnostic on Days 1 and 2", () => {
@@ -244,14 +243,14 @@ describe("blocks that are built from the learner's own results", () => {
     expect(refOf(60, "reflect")).toBe(READINESS_REF);
   });
 
-  it("leaves no learn block without a lesson or the orientation, except Day 3's unwritten refresher", () => {
+  it("leaves no learn block without a lesson or the orientation", () => {
     const empty = CURRICULUM.flatMap((d) =>
       d.blocks
         .filter((b) => b.kind === "learn")
         .filter((b) => !SPECIAL_REFS.learn.includes(b.ref ?? "") && !LESSON_BY_ID.has(b.ref ?? d.lessonIds[0] ?? ""))
         .map(() => d.day),
     );
-    expect(empty).toEqual([3]);
+    expect(empty).toEqual([]);
   });
 
   it("cites only verified sources in the orientation", () => {

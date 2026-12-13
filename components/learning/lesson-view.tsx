@@ -6,7 +6,7 @@ import { Badge, Card, CardBody } from "@/components/ui";
 import { RichText } from "./rich-text";
 import { LabVisual } from "@/components/labs/lab-visual";
 import { SOURCE_BY_ID } from "@/content/references/sources";
-import { DOMAIN_BY_ID } from "@/lib/content";
+import { prerequisiteOf, topicColor, topicLabel } from "@/lib/content";
 import { useStore } from "@/lib/state/store";
 import { touchLesson } from "@/lib/state/actions";
 import { AskTutor } from "@/components/ai/ask-tutor";
@@ -30,18 +30,26 @@ export function LessonView({ lesson, visualsInline = true }: { lesson: Lesson; v
     apply((s, now) => touchLesson(s, lesson.id, "overview", now));
   }, [lesson.id, apply]);
 
+  const prerequisite = prerequisiteOf(lesson);
+
   return (
     <article className="space-y-8" aria-label={lesson.title}>
       <header>
         <div className="flex flex-wrap items-center gap-2">
           {lesson.objectiveIds.map((o) => (
-            <Badge key={o} color={DOMAIN_BY_ID.get(o[0] as "1")?.color}>Objective {o}</Badge>
+            <Badge key={o} color={topicColor(o)}>{topicLabel(o, "Objective ")}</Badge>
           ))}
           <Badge>{lesson.estimatedMinutes} min</Badge>
           <Badge color={lesson.status === "validated" ? "#34d399" : "#fbbf24"}>{lesson.status === "validated" ? "Validated" : "Authored, pending review"}</Badge>
         </div>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight">{lesson.title}</h1>
         <RichText text={lesson.overview} className="prose-lesson mt-2 text-[15px] text-muted" />
+        {prerequisite && (
+          <p className="mt-3 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-muted" data-testid="prerequisite-note">
+            <span className="font-medium text-text">Prerequisite lesson.</span> {prerequisite.why} Its questions are saved like any others but count toward no
+            objective&apos;s mastery and no readiness benchmark. Its flashcards join your deck as usual.
+          </p>
+        )}
         <div className="mt-3">
           <AskTutor mode="explain-this" lessonId={lesson.id} label="Explain this lesson differently" />
         </div>

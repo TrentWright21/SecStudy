@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLUEPRINT, EXAM_FORM_BY_ID, EXAM_FORM_OF_PBQ, EXAM_FORMS, PBQ_BY_ID, PBQ_SETS, PBQS, QUESTION_BY_ID, QUESTIONS } from "@/lib/content";
+import { BLUEPRINT, EXAM_FORM_BY_ID, EXAM_FORM_OF_PBQ, EXAM_FORMS, PBQ_BY_ID, PBQ_SETS, PBQS, QUESTION_BY_ID, QUESTIONS, isPrerequisite } from "@/lib/content";
 import { formStatus, MOCK_EXAM_PBQS } from "@/lib/exams/blueprint";
 import { examPbqAttemptId, formatClock } from "@/lib/exams/attempt";
 import { scoreExamPbqs } from "@/lib/exams/results";
@@ -107,10 +107,13 @@ describe("written mock exams (reserved forms)", () => {
 
   it("keeps reserved questions out of quizzes and remediation sets", () => {
     const all = BLUEPRINT.objectives.map((o) => o.id);
-    const reviewable = QUESTIONS.filter((q) => q.pool === "practice" || q.pool === "lesson-check").length;
+    // A quiz over every exam objective reaches every practice and lesson-check question on one, and nothing else:
+    // no reserved question and no prerequisite question (Day 3), which is on no objective.
+    const reviewable = QUESTIONS.filter((q) => (q.pool === "practice" || q.pool === "lesson-check") && !isPrerequisite(q.objectiveId)).length;
     const quiz = cumulativeQuizIds(QUESTIONS, [], all, QUESTIONS.length);
     expect(quiz).toHaveLength(reviewable);
     expect(quiz.some((id) => QUESTION_BY_ID.get(id)!.pool === "mock")).toBe(false);
+    expect(quiz.some((id) => isPrerequisite(QUESTION_BY_ID.get(id)!.objectiveId))).toBe(false);
 
     // Even after the exam has been sat and every answer was wrong, remediation draws from practice questions.
     let s = startExam(initialState(t0), { formId: "mock-1", mode: "realistic", id: "x1" }, t0);

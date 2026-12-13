@@ -28,8 +28,12 @@ function wiredTasks(file: string): string[] {
   return [...source.matchAll(/\btask="([a-z0-9-]+)"/g), ...source.matchAll(/\buse(?:LabTask|FirstTries|FirstResults)\(\s*"([a-z0-9-]+)"/g)].map((m) => m[1]);
 }
 
-/** Simulations that only demonstrate something and have nothing to grade. */
-const DEMOS = ["AaaFlow", "EncryptionDemo", "HashSignatureDemo"];
+/**
+ * Simulations with no lab. The first three only demonstrate something and have nothing to grade. PacketJourney is the
+ * exercise of the prerequisite lesson (Day 3): it scores itself on screen, but a lab belongs to an exam objective and
+ * a prerequisite lesson has none.
+ */
+const DEMOS = ["AaaFlow", "EncryptionDemo", "HashSignatureDemo", "PacketJourney"];
 
 describe("lab content", () => {
   it("meets the target of at least 30 labs, across every domain", () => {

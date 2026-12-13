@@ -1,6 +1,6 @@
 /** Read-only views computed from AppState. No stored or invented numbers. */
 import type { AppState, ExamAttempt, PbqAttempt, QuestionAttempt } from "./types";
-import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARDS, LESSONS, LESSON_BY_ID, PBQ_BY_ID, QUESTIONS, QUESTION_BY_ID } from "@/lib/content";
+import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARDS, LESSONS, LESSON_BY_ID, PBQ_BY_ID, QUESTIONS, QUESTION_BY_ID, isPrerequisite } from "@/lib/content";
 import { pbqBenchmark, pbqOutcomes, type PbqBenchmark, type PbqOutcome } from "@/lib/pbq/stats";
 import { isBeingSat } from "@/lib/exams/attempt";
 import { mockBenchmark, pacing, pct, scoreExam, scoreExamPbqs, sittingToRemediate, weakestObjectives, type MockBenchmark, type SittingSummary } from "@/lib/exams/results";
@@ -110,13 +110,25 @@ export function minutesByDay(s: AppState, now: Date, n = 7): { date: string; min
   return out;
 }
 
+/**
+ * Success on unseen questions: the average credit over first attempts at
+ * questions on the exam objectives, outside the diagnostic. Answers to
+ * prerequisite questions (Day 3) are on no exam objective, so they are left
+ * out, as they are from mastery.
+ */
+export function firstAttemptSuccess(s: AppState): { n: number; accuracy: number | null } {
+  const first = s.attempts.filter((a) => a.firstAttempt && a.context !== "diagnostic" && !isPrerequisite(a.objectiveId));
+  return { n: first.length, accuracy: first.length ? first.reduce((sum, a) => sum + a.score, 0) / first.length : null };
+}
+
 export function daysUntilExam(s: AppState, now: Date): number {
   return daysBetween(toISODate(now), s.settings.examDate);
 }
 
 /** Objectives with at least one authored lesson, out of all objectives. */
 export function curriculumCoverage() {
-  const covered = new Set(LESSONS.flatMap((l) => l.subtopicIds));
+  // Prerequisite lessons teach no blueprint sub-topic, so they are not counted on either side.
+  const covered = new Set(LESSONS.flatMap((l) => l.subtopicIds).filter((id) => !isPrerequisite(id)));
   const total = BLUEPRINT.objectives.reduce((n, o) => n + o.subtopics.length, 0);
   return { covered: covered.size, total };
 }

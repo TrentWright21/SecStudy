@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { BLUEPRINT, FLASHCARDS, LESSONS } from "@/lib/content";
+import { BLUEPRINT, FLASHCARDS, LESSONS, topicLabel } from "@/lib/content";
 import { NAV } from "./nav";
 import { cn } from "@/components/ui";
 
@@ -26,7 +26,7 @@ function buildIndex(): Hit[] {
     });
   }
   for (const l of LESSONS) {
-    hits.push({ kind: "Lesson", title: l.title, detail: l.objectiveIds.join(", "), href: `/modules/${l.id}`, text: [l.title, l.overview].join(" ") });
+    hits.push({ kind: "Lesson", title: l.title, detail: l.objectiveIds.map((o) => topicLabel(o)).join(", "), href: `/modules/${l.id}`, text: [l.title, l.overview].join(" ") });
     for (const t of l.terminology) hits.push({ kind: "Term", title: t.term, detail: t.definition, href: `/modules/${l.id}#terms`, text: t.term + " " + t.definition });
   }
   for (const f of FLASHCARDS) hits.push({ kind: "Flashcard", title: f.front, detail: f.back, href: `/flashcards?card=${f.id}`, text: f.front + " " + f.back });

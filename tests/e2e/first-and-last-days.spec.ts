@@ -30,7 +30,8 @@ test("Day 1: the orientation states the verified exam facts, the diagnostic ends
   await expect(intro).toContainText("4.0 Security Operations");
   await expect(intro).toContainText("it never shows a chance of passing");
   await expect(intro).toContainText("Days 52, 55 and 58 are full mock exams");
-  await expect(intro).toContainText("Not written yet: the lesson for Day 3.");
+  await expect(intro).toContainText("Day 3 is a refresher on networking foundations. It is not an exam objective");
+  await expect(intro).not.toContainText("Not written yet");
   await expect(intro.getByRole("link", { name: "What Is a Performance-Based Question?" })).toHaveAttribute("href", /comptia\.org/);
   await expect(page.getByText("This lesson has not been written yet")).toHaveCount(0);
   await page.getByRole("button", { name: "Start the diagnostic" }).click();

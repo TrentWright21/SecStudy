@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import { Badge, Card, CardBody, CardHeader, PageHeader } from "@/components/ui";
-import { BLUEPRINT, DOMAIN_BY_ID, LESSONS, SOURCES } from "@/lib/content";
+import { BLUEPRINT, DOMAIN_BY_ID, LESSONS, SOURCES, topicLabel } from "@/lib/content";
 
 const GLOSSARY = LESSONS.flatMap((l) => l.terminology.map((t) => ({ ...t, lesson: l.title, objective: l.objectiveIds[0] }))).sort((a, b) =>
   a.term.localeCompare(b.term),
@@ -48,7 +48,7 @@ export default function ReferencePage() {
           <dl className="divide-y divide-border text-sm">
             {terms.map((t) => (
               <div key={t.term + t.lesson} className="py-2">
-                <dt className="font-medium">{t.term} <Badge className="ml-1">{t.objective}</Badge></dt>
+                <dt className="font-medium">{t.term} <Badge className="ml-1">{topicLabel(t.objective)}</Badge></dt>
                 <dd className="text-muted">{t.definition}</dd>
               </div>
             ))}

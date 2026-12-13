@@ -5,7 +5,7 @@ import { Badge, Button, cn } from "@/components/ui";
 import type { Question } from "@/lib/content/schemas";
 import { scoreAnswer } from "@/lib/scoring/scoring";
 import { orderChoices } from "@/lib/scoring/choice-order";
-import { DOMAIN_BY_ID } from "@/lib/content";
+import { topicColor, topicLabel } from "@/lib/content";
 import { AskTutor } from "@/components/ai/ask-tutor";
 
 export interface QuestionResult {
@@ -61,13 +61,12 @@ export function QuestionCard({
   };
 
   const result = submitted ? scoreAnswer(q, selected) : null;
-  const domain = DOMAIN_BY_ID.get(q.domain);
 
   return (
     <div className="space-y-4" data-testid="question" data-question-id={q.id}>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
         {index !== undefined && total !== undefined && <span>Question {index + 1} of {total}</span>}
-        <Badge color={domain?.color}>Obj. {q.objectiveId}</Badge>
+        <Badge color={topicColor(q.objectiveId)}>{topicLabel(q.objectiveId, "Obj. ")}</Badge>
         <Badge>{q.difficulty}</Badge>
         {q.type === "multiple" && <Badge color="#a78bfa">Choose {need}</Badge>}
       </div>

@@ -15,6 +15,15 @@ All content is typed data in `content/`, validated by Zod schemas in `lib/conten
 
 Required sections: overview, foundation (for beginners), technical sections (optional deep dives), at least one interactive visual that teaches something specific, a real-world scenario, exam focus, common confusions, terminology, memory aids (must be accurate), knowledge checks (lesson-check questions), summary (3+ points), source ids. Aim for 20-25 minutes of reading and interaction.
 
+### Prerequisite lessons (`content/objectives/prerequisites.ts`)
+
+A lesson on something the exam assumes but does not list (Day 3, networking foundations) is filed under a prerequisite topic, not an exam objective. The topic has an id under `0.` (`0.1`), a title, a `why` that names the exam objectives relying on it, and sub-topics (`0.1.a` ...). Rules, all enforced by the validator:
+
+- A lesson is under prerequisite topics or exam objectives, never both. Its questions (`domain: "0"`, `objectiveId: "0.1"`) and flashcards use the same topic id and link to that lesson; pools `practice` and `lesson-check` only, never `diagnostic` or `mock`.
+- A curriculum day, PBQ, lab or exam form cannot name a prerequisite topic. The day that teaches the lesson lists it in `lessonIds` and keeps `objectiveIds` empty.
+- Say on the page what the exam objectives that depend on it are (the topic's `why` is shown on the lesson), and do not call the topic an objective or give it an objective number in any text.
+- Everything else is as for any lesson: same sections, 12 questions, about 15 flashcards, sources actually read. This is still Security+ preparation: teach only what the Security+ objectives rely on, not a Network+ syllabus.
+
 ## Questions (`content/questions/q-D-N.ts`)
 
 - id `q-D-N-NNN`; pool `practice`, `lesson-check`, `diagnostic` or `mock`. Mock-pool questions are never used in lessons or the practice bank.
@@ -79,7 +88,7 @@ id `fc-D-N-NNN`; kinds term, acronym, concept, scenario, comparison, process, po
 
 ## Interactive visuals
 
-Add a component in `components/diagrams/`, register it in `registry.tsx` and its name in `names.ts`. It must be keyboard-accessible and teach the thing named in its `teaches` field. If it grades anything, give each graded part a task id and write its lab (see Labs above); a lesson's exercise and its lab are the same simulation.
+Add a component in `components/diagrams/`, register it in `registry.tsx` and its name in `names.ts`. It must be keyboard-accessible and teach the thing named in its `teaches` field. If it grades anything, give each graded part a task id and write its lab (see Labs above); a lesson's exercise and its lab are the same simulation. A prerequisite lesson's exercise has no lab, because a lab must name an exam objective: keep it ungraded and add its name to `DEMOS` in `tests/unit/lab-content.test.ts`.
 
 ## Review workflow
 

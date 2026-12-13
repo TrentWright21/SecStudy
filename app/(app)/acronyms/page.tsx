@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
-import { BLUEPRINT, FLASHCARDS } from "@/lib/content";
+import { BLUEPRINT, FLASHCARDS, topicLabel } from "@/lib/content";
 
 const ACRONYMS = FLASHCARDS.filter((f) => f.kind === "acronym").sort((a, b) => a.front.localeCompare(b.front));
 
@@ -29,7 +29,7 @@ export default function AcronymsPage() {
               <div key={a.id} className="grid grid-cols-[8rem_1fr] gap-3 px-5 py-3 text-sm">
                 <dt className="font-mono font-semibold">{a.front}</dt>
                 <dd>
-                  {a.back} <Badge className="ml-1">{a.objectiveId}</Badge>
+                  {a.back} <Badge className="ml-1">{topicLabel(a.objectiveId)}</Badge>
                   {a.note && <p className="mt-1 text-xs text-muted">{a.note}</p>}
                 </dd>
               </div>

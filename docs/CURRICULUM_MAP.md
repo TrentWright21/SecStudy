@@ -22,7 +22,7 @@ Total planned time: 3750 minutes (62.5 hours). Days marked **extended** exceed t
 |---|---|---|---|---|---|
 | 1 | Orientation and diagnostic, part 1 | - | - | 60 | - |
 | 2 | Diagnostic, part 2 and your personal plan | - | - | 60 | - |
-| 3 | Networking foundations for Security+ | - | - | 60 | les-0-1-networking-foundations (planned) |
+| 3 | Networking foundations for Security+ | - | - | 60 | les-0-1-networking-foundations (authored) |
 | 4 | Security goals: CIA, AAA and non-repudiation | 1.1.a | - | 60 | les-1-1-cia-aaa (authored) |
 | 5 | Security controls, defense in depth and Zero Trust principles | 1.1.a, 1.1.b, 1.1.c | 1.1 | 60 | les-1-1-controls (authored) |
 | 6 | Change management and its security impact | 1.2.a, 1.2.b, 1.2.c, 1.2.d | 1.1 | 60 | les-1-2-change-management (authored) |

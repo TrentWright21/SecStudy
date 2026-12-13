@@ -6,7 +6,7 @@ import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
 import { masteryAll } from "@/lib/state/derived";
 import { MASTERY_LABEL } from "@/lib/mastery/mastery";
-import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, LESSONS, OBJECTIVE_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, LESSONS, OBJECTIVE_BY_ID, QUESTION_BY_ID, topicLabel } from "@/lib/content";
 
 const WEAK = new Set(["learning", "developing", "review-needed"]);
 
@@ -99,7 +99,7 @@ export default function WeakAreasPage() {
                   <li key={a.id} className="flex gap-2">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
                     <span>
-                      <Badge>{a.objectiveId}</Badge> <span className="text-muted">{q?.stem.slice(0, 140) ?? a.questionId}</span>
+                      <Badge>{topicLabel(a.objectiveId)}</Badge> <span className="text-muted">{q?.stem.slice(0, 140) ?? a.questionId}</span>
                     </span>
                   </li>
                 );

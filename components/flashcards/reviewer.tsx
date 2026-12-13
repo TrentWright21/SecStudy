@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bookmark, BookmarkCheck, RotateCcw } from "lucide-react";
 import { Badge, Button, Kbd, cn } from "@/components/ui";
-import { FLASHCARD_BY_ID, DOMAIN_BY_ID } from "@/lib/content";
+import { FLASHCARD_BY_ID, topicColor, topicLabel } from "@/lib/content";
 import { useStore } from "@/lib/state/store";
 import { reviewCard, toggleCardBookmark } from "@/lib/state/actions";
 import { newCardState, previewIntervals, type RatingName } from "@/lib/srs/fsrs";
@@ -69,7 +69,6 @@ export function FlashcardReviewer({ cardIds, onDone }: { cardIds: string[]; onDo
     );
   }
 
-  const domain = DOMAIN_BY_ID.get(card.objectiveId[0] as "1");
   return (
     <div className="space-y-4" data-testid="flashcard" data-card-id={card.id}>
       <div className="flex items-center justify-between text-xs text-muted">
@@ -84,7 +83,7 @@ export function FlashcardReviewer({ cardIds, onDone }: { cardIds: string[]; onDo
         aria-label={flipped ? "Card answer. Click to show question." : "Card question. Click to reveal answer."}
       >
         <div className="absolute left-4 top-3 flex gap-1.5">
-          <Badge color={domain?.color}>{card.objectiveId}</Badge>
+          <Badge color={topicColor(card.objectiveId)}>{topicLabel(card.objectiveId)}</Badge>
           <Badge>{card.kind}</Badge>
         </div>
         <p className="text-lg font-medium">{card.front}</p>

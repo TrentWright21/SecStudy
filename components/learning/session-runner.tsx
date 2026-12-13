@@ -18,6 +18,9 @@ import {
   PBQ_BY_ID,
   PBQ_SET_BY_ID,
   QUESTION_BY_ID,
+  isPrerequisite,
+  prerequisiteOf,
+  topicLabel,
 } from "@/lib/content";
 import type { CurriculumDay, SessionBlockKind } from "@/lib/content/schemas";
 import {
@@ -134,6 +137,7 @@ function DayHeader({ day }: { day: CurriculumDay }) {
         {day.objectiveIds.map((o) => (
           <Badge key={o} color={DOMAIN_BY_ID.get(o[0] as "1")?.color}>{o}</Badge>
         ))}
+        {day.lessonIds.some((id) => prerequisiteOf(LESSON_BY_ID.get(id))) && <Badge>Prerequisite</Badge>}
       </div>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight">{day.title}</h1>
       <p className="mt-1 text-sm text-muted">{day.learningObjective}</p>
@@ -613,13 +617,20 @@ function BlockView({
           <PbqSessionResults since={sessionStart} />
           {!ownReview && (
             <Card>
-              <CardHeader title="Missed today" description="These objectives get extra review automatically." />
+              <CardHeader
+                title="Missed today"
+                description={
+                  missed.length > 0 && missed.every((a) => isPrerequisite(a.objectiveId))
+                    ? "These are prerequisite questions, on no exam objective, so no later quiz brings them back. Practise them again from the Question Bank under Prerequisites."
+                    : "These objectives get extra review automatically."
+                }
+              />
               <CardBody className="text-sm">
                 {missed.length ? (
                   <ul className="space-y-1">
                     {missed.map((a) => (
                       <li key={a.id} className="truncate" title={QUESTION_BY_ID.get(a.questionId)?.stem}>
-                        Objective {a.objectiveId} · {QUESTION_BY_ID.get(a.questionId)?.stem ?? a.questionId}
+                        {topicLabel(a.objectiveId, "Objective ")} · {QUESTION_BY_ID.get(a.questionId)?.stem ?? a.questionId}
                       </li>
                     ))}
                   </ul>

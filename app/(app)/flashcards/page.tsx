@@ -6,7 +6,7 @@ import { FlashcardReviewer } from "@/components/flashcards/reviewer";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
 import { dueCardIds } from "@/lib/state/derived";
-import { BLUEPRINT, FLASHCARDS, FLASHCARD_BY_ID } from "@/lib/content";
+import { BLUEPRINT, FLASHCARDS, FLASHCARD_BY_ID, isPrerequisite, topicLabel } from "@/lib/content";
 import { introduceCards } from "@/lib/state/actions";
 import { currentRetrievability } from "@/lib/srs/fsrs";
 import { formatDate } from "@/lib/scheduling/dates";
@@ -52,6 +52,7 @@ function FlashcardsInner() {
               <select value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Filter by domain" className="h-10 rounded-lg border border-border bg-surface-2 px-3 text-sm">
                 <option value="all">All domains</option>
                 {BLUEPRINT.domains.map((d) => <option key={d.id} value={d.id}>{d.id}.0 {d.name}</option>)}
+                {FLASHCARDS.some((f) => isPrerequisite(f.objectiveId)) && <option value="0">Prerequisites (not on the exam)</option>}
               </select>
               <Button onClick={() => setQueue(dueFiltered)} disabled={!dueFiltered.length}>Review {dueFiltered.length} due</Button>
               <Button variant="secondary" onClick={() => setQueue(difficult)} disabled={!difficult.length}>Difficult cards ({difficult.length})</Button>
@@ -68,7 +69,7 @@ function FlashcardsInner() {
                     const st = state.srs[f.id];
                     return (
                       <li key={f.id} className={cn("flex flex-wrap items-center gap-3 py-2.5 text-sm", highlight === f.id && "bg-accent/10")}>
-                        <Badge>{f.objectiveId}</Badge>
+                        <Badge>{topicLabel(f.objectiveId)}</Badge>
                         <span className="min-w-0 flex-1"><span className="font-medium">{f.front}</span> <span className="text-muted">· {f.back}</span></span>
                         {st ? (
                           <span className="text-xs text-muted">Next: {formatDate(st.due.slice(0, 10))} · {st.reps} reviews · {st.lapses} lapses</span>

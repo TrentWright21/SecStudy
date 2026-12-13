@@ -19,6 +19,43 @@ export const ObjectiveIdSchema = z.string().regex(/^[1-9]\.[1-9][0-9]?$/, "objec
 export const DomainIdSchema = z.enum(["1", "2", "3", "4", "5"]);
 export type DomainId = z.infer<typeof DomainIdSchema>;
 
+/**
+ * Prerequisite topics: knowledge the course teaches because later lessons
+ * assume it, although the exam blueprint does not list it as an objective
+ * (Day 3's networking refresher). They are numbered under a domain "0" that
+ * is not an exam domain: "0.1", with subtopic groups "0.1.a".
+ *
+ * A lesson, question or flashcard may sit under an exam objective or under a
+ * prerequisite topic. Nothing else may: curriculum days, PBQs, labs and mock
+ * exams name exam objectives only, so prerequisite content never reaches
+ * coverage, mastery, readiness or any exam-style question set.
+ */
+export const PREREQUISITE_DOMAIN_ID = "0";
+export const PrerequisiteIdSchema = z.string().regex(/^0\.[1-9][0-9]?$/, "prerequisite topic id like 0.1");
+/** An exam objective ("1.1") or a prerequisite topic ("0.1"). */
+export const TopicIdSchema = z.string().regex(/^[0-9]\.[1-9][0-9]?$/, "objective id like 1.1, or prerequisite topic id like 0.1");
+/** An exam domain, or "0" for prerequisite topics. */
+export const TopicDomainIdSchema = z.enum([PREREQUISITE_DOMAIN_ID, "1", "2", "3", "4", "5"]);
+export type TopicDomainId = z.infer<typeof TopicDomainIdSchema>;
+
+export const PrerequisiteTopicSchema = z.object({
+  id: PrerequisiteIdSchema,
+  title: z.string().min(1),
+  /** Why the course teaches it, and which exam objectives lean on it. Shown to the learner. */
+  why: z.string().min(40),
+  subtopics: z
+    .array(
+      z.object({
+        /** e.g. "0.1.a" */
+        id: z.string().regex(/^0\.[1-9][0-9]?\.[a-z]+$/),
+        heading: z.string().min(1),
+        terms: z.array(z.string().min(1)),
+      }),
+    )
+    .min(1),
+});
+export type PrerequisiteTopic = z.infer<typeof PrerequisiteTopicSchema>;
+
 /** Every piece of content records where its authority comes from. */
 export const SourceRefSchema = z.object({
   id: z.string().min(1),
@@ -114,7 +151,8 @@ export const LessonSectionSchema = z.object({
 export const LessonSchema = z.object({
   id: z.string().regex(/^les-[0-9]-[0-9]+-[a-z0-9-]+$/),
   examVersion: ExamVersionSchema,
-  objectiveIds: z.array(ObjectiveIdSchema).min(1),
+  /** Exam objectives, or prerequisite topics for a prerequisite lesson (never a mix; the validator checks). */
+  objectiveIds: z.array(TopicIdSchema).min(1),
   /** Subtopic groups (e.g. "1.1.a") this lesson covers. Drives coverage reporting. */
   subtopicIds: z.array(z.string()).min(1),
   title: z.string().min(1),
@@ -156,8 +194,9 @@ export const QuestionSchema = z
   .object({
     id: z.string().regex(/^q-[0-9]-[0-9]+-[0-9]{3}$/),
     examVersion: ExamVersionSchema,
-    domain: DomainIdSchema,
-    objectiveId: ObjectiveIdSchema,
+    /** "0" with a prerequisite topic as `objectiveId`: a question that belongs to no exam objective. */
+    domain: TopicDomainIdSchema,
+    objectiveId: TopicIdSchema,
     subtopicId: z.string(),
     topic: z.string().min(1),
     difficulty: DifficultySchema,
@@ -217,7 +256,8 @@ export type ExamForm = z.infer<typeof ExamFormSchema>;
 export const FlashcardSchema = z.object({
   id: z.string().regex(/^fc-[0-9]-[0-9]+-[0-9]{3}$/),
   examVersion: ExamVersionSchema,
-  objectiveId: ObjectiveIdSchema,
+  /** An exam objective, or a prerequisite topic. */
+  objectiveId: TopicIdSchema,
   subtopicId: z.string(),
   kind: z.enum(["term", "acronym", "concept", "scenario", "comparison", "process", "port", "formula"]),
   front: z.string().min(3),
