@@ -27,7 +27,7 @@ import { labProblems, labSetProblems } from "@/lib/labs/integrity";
 import { LabSchema, type Lab } from "@/lib/labs/schema";
 import { pbqProblems } from "@/lib/pbq/integrity";
 import { PBQ_WEAKEST_REF, PbqSchema, PbqSetSchema, type Pbq, type PbqFormat, type PbqSet } from "@/lib/pbq/schema";
-import { MIXED_UNSEEN_REF, WEAK_TOPICS_REF } from "@/lib/scheduling/review-sets";
+import { EXAM_REVIEW_REF, MIXED_UNSEEN_REF, SPECIAL_REFS, WEAK_TOPICS_REF } from "@/lib/scheduling/block-refs";
 import { ANSWER_LENGTH_MIN_SAMPLE, ANSWER_LENGTH_WARN_PCT, answerLengthStat, type AnswerLengthStat } from "@/lib/validation/answer-length";
 
 export interface ContentBundle {
@@ -439,6 +439,19 @@ export function validateContent(b: ContentBundle): ValidationReport {
         } else if (block.ref !== MIXED_UNSEEN_REF && !block.ref && !reviews) {
           errors.push(`day ${d.day}: quiz block "${block.title}" names no lesson and the day lists no objectives to review`);
         }
+      }
+      // A learn block teaches one of the day's lessons or is the orientation. One that names nothing on a day with no lesson would show an empty screen.
+      if (block.kind === "learn") {
+        const special = SPECIAL_REFS.learn.includes(block.ref ?? "");
+        if (!special && block.ref && !d.lessonIds.includes(block.ref)) errors.push(`day ${d.day}: learn block names ${block.ref}, which is not one of the day's lessons`);
+        if (!special && !block.ref && d.lessonIds.length === 0) errors.push(`day ${d.day}: learn block "${block.title}" names no lesson and the day plans none`);
+      }
+      // A review or closing block may name one of the special contents, and nothing else.
+      if ((block.kind === "review" || block.kind === "reflect") && block.ref && !SPECIAL_REFS[block.kind].includes(block.ref)) {
+        errors.push(`day ${d.day}: ${block.kind} block names ${block.ref}, which is not a known content for that kind of block`);
+      }
+      if (block.kind === "reflect" && block.ref === EXAM_REVIEW_REF && !d.blocks.some((x) => x.kind === "exam" && x.ref)) {
+        errors.push(`day ${d.day}: the exam review block has no mock exam on the same day to review`);
       }
     }
   }

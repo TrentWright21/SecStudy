@@ -1,9 +1,9 @@
 /** Read-only views computed from AppState. No stored or invented numbers. */
-import type { AppState, ExamAttempt, PbqAttempt } from "./types";
+import type { AppState, ExamAttempt, PbqAttempt, QuestionAttempt } from "./types";
 import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARDS, LESSONS, LESSON_BY_ID, PBQ_BY_ID, QUESTIONS, QUESTION_BY_ID } from "@/lib/content";
 import { pbqBenchmark, pbqOutcomes, type PbqBenchmark, type PbqOutcome } from "@/lib/pbq/stats";
 import { isBeingSat } from "@/lib/exams/attempt";
-import { mockBenchmark, pct, scoreExam, sittingToRemediate, weakestObjectives, type MockBenchmark, type SittingSummary } from "@/lib/exams/results";
+import { mockBenchmark, pacing, pct, scoreExam, scoreExamPbqs, sittingToRemediate, weakestObjectives, type MockBenchmark, type SittingSummary } from "@/lib/exams/results";
 import {
   MIXED_UNSEEN_REF,
   WEAK_TOPICS_REF,
@@ -311,4 +311,128 @@ export function blockQuestions(s: AppState, day: CurriculumDay, blockIndex: numb
     return { kind: "cumulative", questionIds: cumulativeQuizIds(QUESTIONS, s.attempts, scope.objectiveIds, scope.total) };
   }
   return null;
+}
+
+export interface Calibration {
+  /** One row per confidence level the learner can mark. */
+  levels: { level: "low" | "medium" | "high"; n: number; correct: number }[];
+  /** Answers given with no confidence marked. */
+  unmarked: number;
+  /** Answers marked "high" that were wrong: the ones most worth reviewing. */
+  sureButWrong: QuestionAttempt[];
+}
+
+/** How often answers were right at each confidence level the learner marked. */
+export function calibration(attempts: QuestionAttempt[]): Calibration {
+  const levels = (["low", "medium", "high"] as const).map((level) => {
+    const marked = attempts.filter((a) => a.confidence === level);
+    return { level, n: marked.length, correct: marked.filter((a) => a.correct).length };
+  });
+  return { levels, unmarked: attempts.filter((a) => a.confidence === null).length, sureButWrong: attempts.filter((a) => a.confidence === "high" && !a.correct) };
+}
+
+export interface DiagnosticResult {
+  /** Questions in the part looked at (both parts when none is named). */
+  total: number;
+  answered: number;
+  correct: number;
+  /** The latest diagnostic answer to each question, in the order the diagnostic serves them. */
+  lines: QuestionAttempt[];
+  byDomain: { domainId: string; total: number; answered: number; correct: number }[];
+  byObjective: { objectiveId: string; total: number; answered: number; correct: number }[];
+}
+
+/** The diagnostic's result, read from the answers given in it. A question answered twice counts by its latest answer. */
+export function diagnosticResult(s: AppState, part?: 1 | 2): DiagnosticResult {
+  const ids = part ? diagnosticQuestionIds(part) : [...diagnosticQuestionIds(1), ...diagnosticQuestionIds(2)];
+  const latest = new Map<string, QuestionAttempt>();
+  for (const a of s.attempts) {
+    if (a.context !== "diagnostic") continue;
+    const seen = latest.get(a.questionId);
+    if (!seen || a.at >= seen.at) latest.set(a.questionId, a);
+  }
+  const lines = ids.flatMap((id) => latest.get(id) ?? []);
+  const questions = ids.flatMap((id) => QUESTION_BY_ID.get(id) ?? []);
+  const tally = <K extends string>(key: K, of: (q: { domain: string; objectiveId: string }) => string) =>
+    [...new Set(questions.map(of))].map((id) => {
+      const mine = lines.filter((a) => of(QUESTION_BY_ID.get(a.questionId)!) === id);
+      return { [key]: id, total: questions.filter((q) => of(q) === id).length, answered: mine.length, correct: mine.filter((a) => a.correct).length } as Record<K, string> & { total: number; answered: number; correct: number };
+    });
+  return {
+    total: ids.length,
+    answered: lines.length,
+    correct: lines.filter((a) => a.correct).length,
+    lines,
+    byDomain: tally("domainId", (q) => q.domain),
+    byObjective: tally("objectiveId", (q) => q.objectiveId),
+  };
+}
+
+/** The kinds of flashcard the Day 59 sprint drills. */
+export const SPRINT_CARD_KINDS = ["acronym", "port", "formula"] as const;
+
+/**
+ * Cards for the acronym, port and formula sprint: the cards of those kinds
+ * that are in the deck, due ones first (longest overdue first), then the ones
+ * with the weakest memory (lowest stability). Cards not yet in the deck are
+ * left out: they belong to lessons that have not been finished.
+ */
+export function sprintCardIds(s: AppState, now: Date, limit = 40): string[] {
+  const kinds = new Set<string>(SPRINT_CARD_KINDS);
+  const inDeck = FLASHCARDS.filter((f) => kinds.has(f.kind)).flatMap((f) => s.srs[f.id] ?? []);
+  const due = inDeck.filter((c) => isDue(c, now)).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.cardId.localeCompare(b.cardId)));
+  const later = inDeck.filter((c) => !isDue(c, now)).sort((a, b) => a.stability - b.stability || a.cardId.localeCompare(b.cardId));
+  return [...due, ...later].slice(0, limit).map((c) => c.cardId);
+}
+
+/** How many cards of the sprint's kinds exist, and how many of them are in the deck. */
+export function sprintCardCounts(s: AppState): { written: number; inDeck: number } {
+  const kinds = new Set<string>(SPRINT_CARD_KINDS);
+  const cards = FLASHCARDS.filter((f) => kinds.has(f.kind));
+  return { written: cards.length, inDeck: cards.filter((f) => s.srs[f.id]).length };
+}
+
+export interface SittingPace {
+  attemptId: string;
+  formId: string;
+  title: string;
+  submittedAt: string;
+  correct: number;
+  total: number;
+  usedMs: number;
+  limitMs: number;
+  /** Time the performance-based questions were on screen. */
+  pbqMs: number;
+  /** Questions never opened. */
+  notReached: number;
+  expired: boolean;
+}
+
+/** How the time went on each submitted mock exam, oldest first. Used by the exam-day checklist. */
+export function sittingPaces(s: AppState): SittingPace[] {
+  return s.exams
+    .filter((x) => x.submittedAt !== null)
+    .sort((a, b) => (a.submittedAt! < b.submittedAt! ? -1 : 1))
+    .map((x) => {
+      const r = scoreExam(x, QUESTION_BY_ID);
+      const pbqMs = scoreExamPbqs(x, PBQ_BY_ID).ms;
+      return {
+        attemptId: x.id,
+        formId: x.formId,
+        title: EXAM_FORM_BY_ID.get(x.formId)?.title ?? x.formId,
+        submittedAt: x.submittedAt!,
+        correct: r.overall.correct,
+        total: r.overall.total,
+        usedMs: r.timeUsedMs,
+        limitMs: r.limitMs,
+        pbqMs,
+        notReached: pacing(r, pbqMs).notReached,
+        expired: r.expired,
+      };
+    });
+}
+
+/** The study day whose remediation block drills the given mock exam form, if the plan has one. */
+export function remediationDayOf(formId: string): number | undefined {
+  return CURRICULUM.find((d) => d.blocks.some((b) => b.kind === "remediation" && b.ref === formId))?.day;
 }

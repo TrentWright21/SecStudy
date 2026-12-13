@@ -81,7 +81,7 @@ export function QuestionCard({
 
       {!submitted || mode === "exam" ? (
         <div className="flex flex-wrap items-center gap-3">
-          {mode === "feedback" && (
+          {!submitted && (
             <div className="flex items-center gap-1 text-xs text-muted" role="group" aria-label="Confidence">
               Confidence:
               {(["low", "medium", "high"] as const).map((c) => (

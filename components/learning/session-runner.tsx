@@ -35,9 +35,12 @@ import {
   startSession,
   upsertNote,
 } from "@/lib/state/actions";
-import { blockQuestions, dueCardIds, masteryAll, scheduleFor, type RemediationBasis } from "@/lib/state/derived";
+import { blockQuestions, dueCardIds, masteryAll, scheduleFor, sprintCardCounts, sprintCardIds, type RemediationBasis } from "@/lib/state/derived";
+import { CONFIDENCE_REF, DIAGNOSTIC_RESULTS_REF, EXAM_DAY_REF, EXAM_REVIEW_REF, ORIENTATION_REF, READINESS_REF, SPRINT_CARDS_REF } from "@/lib/scheduling/block-refs";
 import { dayMinutes } from "@/lib/scheduling/schedule";
 import { LessonView } from "./lesson-view";
+import { Orientation } from "./orientation";
+import { ConfidenceCheck, DiagnosticReview, ExamDayChecklist, ExamRemediationPlan, ReadinessReview } from "./closing-blocks";
 import { QuestionSet, type SetSummary } from "./question-set";
 import { FlashcardReviewer } from "@/components/flashcards/reviewer";
 import { LabVisual } from "@/components/labs/lab-visual";
@@ -280,6 +283,11 @@ function BlockView({
   const block = day.blocks[index];
   const lesson = block.ref ? LESSON_BY_ID.get(block.ref) : day.lessonIds.map((id) => LESSON_BY_ID.get(id)).find(Boolean);
   const [frozenDue] = useState(() => dueCardIds(useStore.getState().state, new Date()).slice(0, 40));
+  // The acronym, port and formula sprint (Day 59), frozen when the block opens.
+  const [sprint] = useState(() => {
+    const st = useStore.getState().state;
+    return block.kind === "review" && block.ref === SPRINT_CARDS_REF ? { ids: sprintCardIds(st, new Date()), ...sprintCardCounts(st) } : null;
+  });
   // Cards from today's lesson that are still brand new (never reviewed), frozen when the block opens.
   const [firstPassCards] = useState(() => {
     const st = useStore.getState().state;
@@ -377,6 +385,29 @@ function BlockView({
 
   switch (block.kind) {
     case "review": {
+      if (sprint) {
+        return (
+          <div>
+            {header}
+            {sprint.ids.length ? (
+              <>
+                <p className="mb-4 text-sm text-muted" data-testid="sprint-scope">
+                  {sprint.ids.length} of the {sprint.inDeck} acronym, port and formula cards in your deck: the ones that are due first, then the ones you remember
+                  least well.
+                  {sprint.inDeck < sprint.written ? ` ${sprint.written - sprint.inDeck} more such cards belong to lessons you have not finished, so they are not in your deck.` : ""}
+                </p>
+                <FlashcardReviewer cardIds={sprint.ids} onDone={() => onDone()} />
+              </>
+            ) : (
+              <p className="mb-4 text-sm text-muted" data-testid="sprint-scope">
+                None of the {sprint.written} acronym, port and formula cards is in your deck yet. Cards join the deck when you finish their lesson. The{" "}
+                <Link href="/acronyms" className="text-accent hover:underline">Acronym Dictionary</Link> lists every acronym the lessons use.
+              </p>
+            )}
+            <div className="mt-4">{doneButton()}</div>
+          </div>
+        );
+      }
       return (
         <div>
           {header}
@@ -404,6 +435,15 @@ function BlockView({
                 {done ? `${cards.length} flashcards from this lesson are in your deck.` : `${cards.length} flashcards from this lesson will be added to your deck.`}
               </span>
             </div>
+          </div>
+        );
+      }
+      if (block.ref === ORIENTATION_REF) {
+        return (
+          <div>
+            {header}
+            <Orientation />
+            <div className="mt-8 border-t border-border pt-6">{doneButton({ label: "Start the diagnostic" })}</div>
           </div>
         );
       }
@@ -532,6 +572,20 @@ function BlockView({
       const sessionStart = activeSession(state)?.startedAt ?? "";
       const missed = state.attempts.filter((a) => a.at >= sessionStart && !a.correct);
       const newLessonCards = lesson ? firstPassCards : [];
+      // The diagnostic and a mock exam have their own review of what was missed, so the plain list is left out there.
+      const ownReview = block.ref === CONFIDENCE_REF || block.ref === DIAGNOSTIC_RESULTS_REF || block.ref === EXAM_REVIEW_REF;
+      const prompt =
+        block.ref === CONFIDENCE_REF
+          ? "What felt familiar today, and what was new to you? (saved to Notes)"
+          : block.ref === DIAGNOSTIC_RESULTS_REF
+            ? "What surprised you in these results, and which domain do you most want to get to? (saved to Notes)"
+            : block.ref === EXAM_REVIEW_REF
+              ? "What cost you the most marks: gaps in knowledge, misreading the question, or time? (saved to Notes)"
+              : block.ref === EXAM_DAY_REF
+                ? "Your own plan for the day: travel or check-in, timing, and what you will do when a question stalls. (saved to Notes)"
+                : block.ref === READINESS_REF
+                  ? "Which benchmark matters most to you now, and what will you do with the time left? (saved to Notes)"
+                  : "In your own words: what did you learn, and what is still fuzzy? (saved to Notes)";
       return (
         <div className="space-y-4">
           {header}
@@ -551,23 +605,32 @@ function BlockView({
               </CardBody>
             </Card>
           )}
+          {block.ref === CONFIDENCE_REF && <ConfidenceCheck since={sessionStart} />}
+          {block.ref === DIAGNOSTIC_RESULTS_REF && <DiagnosticReview />}
+          {block.ref === EXAM_REVIEW_REF && <ExamRemediationPlan formId={day.blocks.find((x) => x.kind === "exam")?.ref} since={sessionStart} />}
+          {block.ref === EXAM_DAY_REF && <ExamDayChecklist />}
+          {block.ref === READINESS_REF && <ReadinessReview />}
           <PbqSessionResults since={sessionStart} />
-          <Card>
-            <CardHeader title="Missed today" description="These objectives get extra review automatically." />
-            <CardBody className="text-sm">
-              {missed.length ? (
-                <ul className="space-y-1">
-                  {missed.map((a) => (
-                    <li key={a.id}>{a.questionId} · objective {a.objectiveId}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-muted">No misses this session.</p>
-              )}
-            </CardBody>
-          </Card>
+          {!ownReview && (
+            <Card>
+              <CardHeader title="Missed today" description="These objectives get extra review automatically." />
+              <CardBody className="text-sm">
+                {missed.length ? (
+                  <ul className="space-y-1">
+                    {missed.map((a) => (
+                      <li key={a.id} className="truncate" title={QUESTION_BY_ID.get(a.questionId)?.stem}>
+                        Objective {a.objectiveId} · {QUESTION_BY_ID.get(a.questionId)?.stem ?? a.questionId}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted">No misses this session.</p>
+                )}
+              </CardBody>
+            </Card>
+          )}
           <label className="block text-sm">
-            <span className="text-muted">In your own words: what did you learn, and what is still fuzzy? (saved to Notes)</span>
+            <span className="text-muted">{prompt}</span>
             <textarea
               value={reflection}
               onChange={(e) => onReflection(e.target.value)}

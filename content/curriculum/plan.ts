@@ -1,5 +1,15 @@
 import type { CurriculumDay, SessionBlockKind } from "@/lib/content/schemas";
-import { MIXED_UNSEEN_REF, WEAK_TOPICS_REF } from "@/lib/scheduling/review-sets";
+import {
+  CONFIDENCE_REF,
+  DIAGNOSTIC_RESULTS_REF,
+  EXAM_DAY_REF,
+  EXAM_REVIEW_REF,
+  MIXED_UNSEEN_REF,
+  ORIENTATION_REF,
+  READINESS_REF,
+  SPRINT_CARDS_REF,
+  WEAK_TOPICS_REF,
+} from "@/lib/scheduling/block-refs";
 
 /**
  * The 60-day template curriculum for SY0-801.
@@ -21,8 +31,10 @@ import { MIXED_UNSEEN_REF, WEAK_TOPICS_REF } from "@/lib/scheduling/review-sets"
 /**
  * `ref` says what a block runs: a lesson (learn, check), a PBQ set (pbq), a
  * mock exam form (exam), or, on a remediation block, the mock exam whose
- * weakest objectives it drills. A check block may instead name one of the two
- * special quizzes in lib/scheduling/review-sets.ts.
+ * weakest objectives it drills. A block may instead name one of the special
+ * contents listed in lib/scheduling/block-refs.ts (the orientation, the two
+ * special quizzes, the flashcard sprint and the closing blocks built from the
+ * learner's own results).
  */
 type B = { kind: SessionBlockKind; minutes: number; title: string; ref?: string };
 
@@ -60,9 +72,9 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     reviewObjectiveIds: [],
     lessonIds: [],
     blocks: [
-      { kind: "learn", minutes: 10, title: "How Security+ V8 works: format, domains, PBQs, scoring" },
+      { kind: "learn", minutes: 10, title: "How Security+ V8 works: format, domains, PBQs, scoring", ref: ORIENTATION_REF },
       { kind: "diagnostic", minutes: 45, title: "Diagnostic assessment, part 1", ref: "diag-1" },
-      { kind: "reflect", minutes: 5, title: "Confidence check" },
+      { kind: "reflect", minutes: 5, title: "Confidence check", ref: CONFIDENCE_REF },
     ],
     completion: "Diagnostic part 1 submitted.",
   }),
@@ -77,7 +89,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     lessonIds: [],
     blocks: [
       { kind: "diagnostic", minutes: 45, title: "Diagnostic assessment, part 2", ref: "diag-2" },
-      { kind: "reflect", minutes: 15, title: "Review diagnostic results and initial mastery estimates" },
+      { kind: "reflect", minutes: 15, title: "Review diagnostic results and initial mastery estimates", ref: DIAGNOSTIC_RESULTS_REF },
     ],
     completion: "Diagnostic part 2 submitted and results reviewed.",
   }),
@@ -695,7 +707,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     lessonIds: [],
     blocks: [
       { kind: "exam", minutes: 90, title: "Mock exam 1, realistic mode", ref: "mock-1" },
-      { kind: "reflect", minutes: 20, title: "Review results and remediation plan" },
+      { kind: "reflect", minutes: 20, title: "Review results and remediation plan", ref: EXAM_REVIEW_REF },
     ],
     completion: "Mock exam 1 submitted and reviewed.",
     extended: true,
@@ -739,7 +751,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     lessonIds: [],
     blocks: [
       { kind: "exam", minutes: 90, title: "Mock exam 2, realistic mode", ref: "mock-2" },
-      { kind: "reflect", minutes: 20, title: "Review results and remediation plan" },
+      { kind: "reflect", minutes: 20, title: "Review results and remediation plan", ref: EXAM_REVIEW_REF },
     ],
     completion: "Mock exam 2 submitted and reviewed.",
     extended: true,
@@ -783,7 +795,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     lessonIds: [],
     blocks: [
       { kind: "exam", minutes: 90, title: "Mock exam 3, realistic mode", ref: "mock-3" },
-      { kind: "reflect", minutes: 20, title: "Review results" },
+      { kind: "reflect", minutes: 20, title: "Review results", ref: EXAM_REVIEW_REF },
     ],
     completion: "Mock exam 3 submitted and reviewed.",
     extended: true,
@@ -798,9 +810,9 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     reviewObjectiveIds: [],
     lessonIds: [],
     blocks: [
-      { kind: "review", minutes: 20, title: "Acronym, port and formula flashcards" },
+      { kind: "review", minutes: 20, title: "Acronym, port and formula flashcards", ref: SPRINT_CARDS_REF },
       { kind: "remediation", minutes: 30, title: "Final targeted remediation", ref: "mock-3" },
-      { kind: "reflect", minutes: 10, title: "Exam-day checklist" },
+      { kind: "reflect", minutes: 10, title: "Exam-day checklist", ref: EXAM_DAY_REF },
     ],
     completion: "Remediation complete and exam-day checklist reviewed.",
   }),
@@ -816,7 +828,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     blocks: [
       { kind: "review", minutes: 25, title: "Due flashcards only" },
       { kind: "check", minutes: 25, title: "Short mixed quiz, unseen questions", ref: MIXED_UNSEEN_REF },
-      { kind: "reflect", minutes: 10, title: "Readiness review" },
+      { kind: "reflect", minutes: 10, title: "Readiness review", ref: READINESS_REF },
     ],
     completion: "Readiness page reviewed.",
   }),

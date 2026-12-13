@@ -1,9 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { CURRICULUM, QUESTION_BY_ID } from "@/lib/content";
+import { CURRICULUM, FLASHCARDS, FLASHCARD_BY_ID, LESSON_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import { SOURCE_BY_ID } from "@/content/references/sources";
+import { ORIENTATION_SOURCE_IDS } from "@/components/learning/orientation";
+import {
+  CONFIDENCE_REF,
+  DIAGNOSTIC_RESULTS_REF,
+  EXAM_DAY_REF,
+  EXAM_REVIEW_REF,
+  ORIENTATION_REF,
+  READINESS_REF,
+  SPECIAL_REFS,
+  SPRINT_CARDS_REF,
+} from "@/lib/scheduling/block-refs";
 import { scoreExam, sittingToRemediate, weakestObjectives } from "@/lib/exams/results";
 import { MIXED_UNSEEN_REF, WEAK_TOPICS_REF } from "@/lib/scheduling/review-sets";
-import { answerExam, openExam, recordAttempt, startExam, startSession, submitExam } from "@/lib/state/actions";
-import { blockQuestions, diagnosticQuestionIds, remediationBasis } from "@/lib/state/derived";
+import { answerExam, goToExamQuestion, introduceCards, openExam, recordAttempt, reviewCard, startExam, startSession, submitExam } from "@/lib/state/actions";
+import {
+  blockQuestions,
+  calibration,
+  diagnosticQuestionIds,
+  diagnosticResult,
+  remediationBasis,
+  remediationDayOf,
+  sittingPaces,
+  sprintCardCounts,
+  sprintCardIds,
+} from "@/lib/state/derived";
 import { initialState } from "@/lib/state/initial";
 import type { AppState } from "@/lib/state/types";
 import { currentBundle } from "@/lib/validation/bundle";
@@ -17,6 +39,7 @@ const blockOf = (n: number, kind: string) => day(n).blocks.findIndex((b) => b.ki
 /** Sit a form and submit it. `miss(objectiveId, nth)` says whether the nth question of an objective (from 0, in served order) is answered wrong. */
 function sit(s: AppState, formId: string, miss: (objectiveId: string, nth: number) => boolean, start: Date, minutes = 80): AppState {
   s = startExam(s, { formId, mode: "realistic" }, start);
+  s = goToExamQuestion(s, openExam(s)!.pbqIds.length, start);
   const seen = new Map<string, number>();
   for (const id of openExam(s)!.questionIds) {
     const q = QUESTION_BY_ID.get(id)!;
@@ -192,5 +215,161 @@ describe("validation of review blocks", () => {
     expect(noRef).toContain('day 60: quiz block "Short mixed quiz, unseen questions" names no lesson and the day lists no objectives to review');
     const noDrill = withDay(53, (d) => ({ ...d, blocks: d.blocks.filter((x) => x.kind !== "remediation") }));
     expect(noDrill).toContain("day 53: weak-topic quiz has no remediation block on the same day to follow");
+  });
+
+  it("rejects a learn block with nothing to teach, and closing or review blocks that name unknown content", () => {
+    const noLesson = withDay(1, (d) => ({ ...d, blocks: d.blocks.map((x) => (x.kind === "learn" ? { kind: x.kind, minutes: x.minutes, title: x.title } : x)) }));
+    expect(noLesson).toContain('day 1: learn block "How Security+ V8 works: format, domains, PBQs, scoring" names no lesson and the day plans none');
+    const otherLesson = withDay(4, (d) => ({ ...d, blocks: d.blocks.map((x) => (x.kind === "learn" ? { ...x, ref: "les-1-1-controls" } : x)) }));
+    expect(otherLesson).toContain("day 4: learn block names les-1-1-controls, which is not one of the day's lessons");
+    const badReflect = withDay(60, (d) => ({ ...d, blocks: d.blocks.map((x) => (x.kind === "reflect" ? { ...x, ref: "readiness" } : x)) }));
+    expect(badReflect).toContain("day 60: reflect block names readiness, which is not a known content for that kind of block");
+    const badReview = withDay(59, (d) => ({ ...d, blocks: d.blocks.map((x) => (x.kind === "review" ? { ...x, ref: "acronyms" } : x)) }));
+    expect(badReview).toContain("day 59: review block names acronyms, which is not a known content for that kind of block");
+    const noExam = withDay(52, (d) => ({ ...d, blocks: d.blocks.filter((x) => x.kind !== "exam") }));
+    expect(noExam).toContain("day 52: the exam review block has no mock exam on the same day to review");
+  });
+});
+
+describe("blocks that are built from the learner's own results", () => {
+  const refOf = (n: number, kind: string, nth = 0) => day(n).blocks.filter((b) => b.kind === kind)[nth]?.ref;
+
+  it("names the special content on each of them in the plan", () => {
+    expect(refOf(1, "learn")).toBe(ORIENTATION_REF);
+    expect(refOf(1, "reflect")).toBe(CONFIDENCE_REF);
+    expect(refOf(2, "reflect")).toBe(DIAGNOSTIC_RESULTS_REF);
+    expect([52, 55, 58].map((n) => refOf(n, "reflect"))).toEqual([EXAM_REVIEW_REF, EXAM_REVIEW_REF, EXAM_REVIEW_REF]);
+    expect(refOf(59, "review")).toBe(SPRINT_CARDS_REF);
+    expect(refOf(59, "reflect")).toBe(EXAM_DAY_REF);
+    expect(refOf(60, "reflect")).toBe(READINESS_REF);
+  });
+
+  it("leaves no learn block without a lesson or the orientation, except Day 3's unwritten refresher", () => {
+    const empty = CURRICULUM.flatMap((d) =>
+      d.blocks
+        .filter((b) => b.kind === "learn")
+        .filter((b) => !SPECIAL_REFS.learn.includes(b.ref ?? "") && !LESSON_BY_ID.has(b.ref ?? d.lessonIds[0] ?? ""))
+        .map(() => d.day),
+    );
+    expect(empty).toEqual([3]);
+  });
+
+  it("cites only verified sources in the orientation", () => {
+    for (const id of ORIENTATION_SOURCE_IDS) expect(SOURCE_BY_ID.get(id)?.verified, id).toBe(true);
+  });
+
+  it("finds the remediation day that follows each scheduled mock exam", () => {
+    expect(["mock-1", "mock-2", "mock-3", "mock-4"].map(remediationDayOf)).toEqual([53, 56, 59, undefined]);
+  });
+});
+
+describe("confidence against results", () => {
+  it("counts right answers at each confidence level and lists the ones marked high that were wrong", () => {
+    let s = startSession(initialState(t0), 1, t0);
+    const ids = diagnosticQuestionIds(1);
+    const marks = ["high", "high", "medium", "low", null, "high"] as const;
+    const right = [true, false, true, false, true, false];
+    marks.forEach((confidence, i) => {
+      const q = QUESTION_BY_ID.get(ids[i])!;
+      const wrong = q.choices.find((c) => !q.correct.includes(c.id))!.id;
+      s = recordAttempt(s, { questionId: q.id, selected: right[i] ? q.correct : [wrong], context: "diagnostic", ms: 1000, confidence }, at(1 + i)).state;
+    });
+    const c = calibration(s.attempts);
+    expect(c.levels).toEqual([
+      { level: "low", n: 1, correct: 0 },
+      { level: "medium", n: 1, correct: 1 },
+      { level: "high", n: 3, correct: 1 },
+    ]);
+    expect(c.unmarked).toBe(1);
+    expect(c.sureButWrong.map((a) => a.questionId)).toEqual([ids[1], ids[5]]);
+  });
+});
+
+describe("diagnostic result", () => {
+  const answer = (s: AppState, id: string, right: boolean, when: Date, context: "diagnostic" | "quiz" = "diagnostic") => {
+    const q = QUESTION_BY_ID.get(id)!;
+    const wrong = q.choices.find((c) => !q.correct.includes(c.id))!.id;
+    return recordAttempt(s, { questionId: id, selected: right ? q.correct : [wrong], context, ms: 1000, confidence: null }, when).state;
+  };
+
+  it("is empty before the diagnostic and counts both halves once they are answered", () => {
+    let s = initialState(t0);
+    expect(diagnosticResult(s)).toMatchObject({ total: 50, answered: 0, correct: 0, lines: [] });
+    const one = diagnosticQuestionIds(1);
+    const two = diagnosticQuestionIds(2);
+    one.forEach((id, i) => (s = answer(s, id, i % 5 === 0, at(i))));
+    expect(diagnosticResult(s)).toMatchObject({ total: 50, answered: 25, correct: 5 });
+    expect(diagnosticResult(s, 1)).toMatchObject({ total: 25, answered: 25, correct: 5 });
+    expect(diagnosticResult(s, 2)).toMatchObject({ total: 25, answered: 0, correct: 0 });
+    two.forEach((id, i) => (s = answer(s, id, true, at(100 + i))));
+    const r = diagnosticResult(s);
+    expect(r).toMatchObject({ total: 50, answered: 50, correct: 30 });
+    expect(r.lines.map((a) => a.questionId)).toEqual([...one, ...two]);
+    expect(r.byDomain.map((d) => d.domainId)).toEqual(["1", "2", "3", "4", "5"]);
+    expect(r.byDomain.reduce((n, d) => n + d.total, 0)).toBe(50);
+    expect(r.byDomain.reduce((n, d) => n + d.correct, 0)).toBe(30);
+    expect(r.byObjective).toHaveLength(27);
+    expect(r.byObjective.reduce((n, o) => n + o.answered, 0)).toBe(50);
+  });
+
+  it("uses the latest diagnostic answer to a question and ignores answers given outside the diagnostic", () => {
+    const id = diagnosticQuestionIds(1)[0];
+    let s = answer(initialState(t0), id, false, at(1));
+    s = answer(s, id, true, at(2));
+    s = answer(s, id, false, at(3), "quiz");
+    const r = diagnosticResult(s);
+    expect(r.answered).toBe(1);
+    expect(r.correct).toBe(1);
+  });
+});
+
+describe("acronym, port and formula sprint", () => {
+  const kinds = new Set(["acronym", "port", "formula"]);
+  const sprintCards = FLASHCARDS.filter((f) => kinds.has(f.kind));
+
+  it("serves nothing when none of those cards is in the deck, and says how many exist", () => {
+    const s = initialState(t0);
+    expect(sprintCardIds(s, t0)).toEqual([]);
+    expect(sprintCardCounts(s)).toEqual({ written: sprintCards.length, inDeck: 0 });
+    expect(sprintCards.length).toBeGreaterThan(40);
+  });
+
+  it("serves only those kinds of card from the deck, at most forty", () => {
+    const s = introduceCards(initialState(t0), FLASHCARDS.map((f) => f.id), t0);
+    const ids = sprintCardIds(s, at(60));
+    expect(ids).toHaveLength(40);
+    for (const id of ids) expect(kinds.has(FLASHCARD_BY_ID.get(id)!.kind), id).toBe(true);
+    expect(sprintCardCounts(s).inDeck).toBe(sprintCards.length);
+  });
+
+  it("puts due cards first, then the cards remembered least well", () => {
+    const [a, b, c] = sprintCards.map((f) => f.id);
+    let s = introduceCards(initialState(t0), [a, b, c], t0);
+    // a is recalled easily (not due again for days), b is recalled with effort, c is never reviewed and so is due.
+    s = reviewCard(s, a, "easy", at(1));
+    s = reviewCard(s, a, "easy", at(2 * 24 * 60));
+    s = reviewCard(s, b, "good", at(1));
+    s = reviewCard(s, b, "hard", at(2 * 24 * 60));
+    const now = at(2 * 24 * 60 + 5);
+    expect(new Date(s.srs[a].due).getTime()).toBeGreaterThan(now.getTime());
+    expect(new Date(s.srs[b].due).getTime()).toBeGreaterThan(now.getTime());
+    expect(s.srs[b].stability).toBeLessThan(s.srs[a].stability);
+    expect(sprintCardIds(s, now)).toEqual([c, b, a]);
+  });
+});
+
+describe("pacing record for the exam-day checklist", () => {
+  it("lists each submitted sitting with its score and time, oldest first", () => {
+    let s = sit(initialState(t0), "mock-1", missOnMock1, at(0), 84);
+    s = sit(s, "mock-2", () => false, at(24 * 60), 71);
+    s = startExam(s, { formId: "mock-3", mode: "realistic" }, at(48 * 60)); // open, not submitted
+    const paces = sittingPaces(s);
+    expect(paces.map((p) => [p.formId, p.title, p.correct, p.total, Math.round(p.usedMs / 60_000), Math.round(p.limitMs / 60_000), p.expired])).toEqual([
+      ["mock-1", "Mock exam 1", 79, 90, 84, 90, false],
+      ["mock-2", "Mock exam 2", 90, 90, 71, 90, false],
+    ]);
+    // The seeded sittings never opened a performance-based question, and only the first question was on screen.
+    expect(paces[0].pbqMs).toBe(0);
+    expect(paces[0].notReached).toBe(0);
   });
 });
