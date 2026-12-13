@@ -36,6 +36,9 @@ for (const set of r.pbq.sets)
 console.log(
   `Labs: ${r.labs.total} with ${r.labs.tasks} graded tasks (${r.labs.byDomain.map((d) => `domain ${d.domain}: ${d.count}`).join(", ")}); simulations without a lab: ${r.labs.simulationsWithoutLab.join(", ") || "none"}`,
 );
+console.log(
+  `Reference library: ${r.reference.sections} sections pointing at ${r.reference.terms} terms, ${r.reference.comparisons} comparisons and ${r.reference.facts} quick facts, across ${r.reference.topics} objectives and prerequisite topics`,
+);
 console.log("");
 
 console.log("Objective  Status     Lessons  Qs  Cards  Subtopics taught/scheduled/total");

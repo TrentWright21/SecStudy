@@ -53,6 +53,7 @@ lib/
   labs/                 labs: schema, grading, records, integrity checks, the tutor walk-through prompt
   analytics/            figures for the Analytics page and the weekly report (pure, from stored state)
   readiness/            benchmarks, overall count, study areas and recommended actions for the Exam Readiness page (pure)
+  reference/            the Reference Library: section definitions resolved against lesson content, their checks, search (pure)
   validation/           content validator
   ai/ retrieval/        tutor provider adapters and grounding (Phase 6)
 scripts/                validate-content.ts, generate-docs.ts
@@ -200,6 +201,14 @@ A curriculum day is a list of blocks (default 10 review / 25 learn / 10 practice
 - **Actions** (`recommendedActions`): fixed rules in a fixed order (plan, evidence, domains, mock exams, PBQs, flashcards, unseen questions), each with a link. Mock exam and PBQ actions wait until those days are reached or one has been attempted.
 - **Other figures**: `coverageSummary` (days, lessons, objectives taught and evidenced, plus `completionEstimate` from the analytics module), `unseenByWeek` (credit on first attempts per Monday week, null for a week with none), `practiceExamAverage` (first sittings only, a raw percentage).
 - **Screens**: `app/(app)/readiness/page.tsx` reuses the analytics pieces (`ChartCard`, `StatTile`, `ExamTrendChart`, `MasteryHeatmap`) and adds `WeeklyUnseenChart`; `components/readiness/benchmarks.tsx` has the benchmark rows and `VerdictIcon` (an icon whose accessible name is the verdict, so color never carries it alone).
+
+## Reference library
+
+- **Sections are pointers, not text** (`content/references/library.ts`, `REFERENCE_SECTIONS`). A section has a title, a one-line summary and `picks`: a lesson id, optionally the names of the terms and often-confused pairs to take from it (a pair is named `"A ~ B"`, as the lesson writes its two sides; left out means all, an empty list means none), and optionally flashcard ids shown as a quick-facts table. It holds no definition of its own.
+- **One module** (`lib/reference/library.ts`, pure; content is passed in). `buildLibrary` resolves the pointers into `ReferenceSection`s: terms and pairs with the lesson's own text, the lessons with their study day, and `topicIds`, the objectives (or prerequisite topics) of those lessons and cards. `referenceProblems` reports a pointer that does not resolve, a term or pair that a section would show twice, a repeated id or title and an empty section; the content validator runs it and also requires every lesson to belong to a section. `sectionsForLesson`, `sectionsForTopic`, `searchLibrary`, `filterSection` and `sectionCounts` serve the screens.
+- **Registry**: `REFERENCE_LIBRARY` and `REFERENCE_SECTION_BY_ID` in `lib/content/index.ts` are built once from the lessons, flashcards and curriculum.
+- **Screens**: `components/reference/section-view.tsx` draws one section and is used by both the Reference page (`app/(app)/reference/page.tsx`, open section in `?section=<id>`) and the panel a lesson opens (`components/reference/reference-panel.tsx`, the `ReferenceButton` in `LessonView`). The panel is a dialog over the lesson, so a study session's block and timer are untouched; it opens on `sectionsForLesson(...)[0]`. The Objectives page lists `sectionsForTopic` for each objective, and the search dialog indexes section titles.
+- **Why pointers**: the library can never disagree with a lesson or cite something the lesson does not, and a lesson edit that renames a term fails `npm run validate:content` instead of silently dropping the line.
 
 ## AI tutor (Phase 6 design; minimal endpoint exists)
 

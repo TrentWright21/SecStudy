@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { Search } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
 import { BLUEPRINT, FLASHCARDS, topicLabel } from "@/lib/content";
@@ -14,7 +15,12 @@ export default function AcronymsPage() {
     <div className="max-w-3xl space-y-4">
       <PageHeader
         title="Acronyms"
-        description={`${ACRONYMS.length} acronyms from authored lessons so far. This list grows as lessons are written; it is not yet the full ${BLUEPRINT.examVersion} acronym list.`}
+        description={`${ACRONYMS.length} acronyms the lessons teach, each with the objective it is taught under. It is the course's list, not CompTIA's full ${BLUEPRINT.examVersion} acronym list.`}
+        actions={
+          <Link href="/reference" className="text-sm text-accent hover:underline">
+            Reference library
+          </Link>
+        }
       />
       <div className="relative max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted" aria-hidden />

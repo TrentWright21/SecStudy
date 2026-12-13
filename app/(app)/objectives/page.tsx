@@ -3,7 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Info } from "lucide-react";
 import { Badge, Card, PageHeader, ProgressBar, cn } from "@/components/ui";
-import { BLUEPRINT, coverageFor, EXAM_FORM_OF_PBQ, FLASHCARDS } from "@/lib/content";
+import { BLUEPRINT, coverageFor, EXAM_FORM_OF_PBQ, FLASHCARDS, REFERENCE_LIBRARY } from "@/lib/content";
+import { sectionsForTopic } from "@/lib/reference/library";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
 import { masteryAll } from "@/lib/state/derived";
@@ -139,6 +140,16 @@ export default function ObjectivesPage() {
                         ) : (
                           <p className="text-muted">None written for this objective yet.</p>
                         )}
+                      </div>
+                      <div data-testid={`obj-reference-${o.id}`}>
+                        <p className="mb-1 text-xs text-muted">Reference library</p>
+                        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                          {sectionsForTopic(REFERENCE_LIBRARY, o.id).map((r) => (
+                            <li key={r.id}>
+                              <Link href={`/reference?section=${r.id}#section`} className="text-accent hover:underline">{r.title}</Link>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                       <p className="text-xs text-muted">Source: CompTIA Security+ SY0-801 V8 Exam Objectives, document version 2.0.</p>
                     </div>

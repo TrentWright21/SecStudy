@@ -2,13 +2,13 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { BLUEPRINT, FLASHCARDS, LESSONS, topicLabel } from "@/lib/content";
+import { BLUEPRINT, FLASHCARDS, LESSONS, REFERENCE_LIBRARY, topicLabel } from "@/lib/content";
 import { NAV } from "./nav";
 import { cn } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 
 interface Hit {
-  kind: "Page" | "Objective" | "Lesson" | "Term" | "Flashcard" | "Your card";
+  kind: "Page" | "Objective" | "Reference" | "Lesson" | "Term" | "Flashcard" | "Your card";
   title: string;
   detail?: string;
   href: string;
@@ -26,6 +26,8 @@ function buildIndex(): Hit[] {
       text: [o.id, o.title, ...o.subtopics.flatMap((s) => [s.heading, ...s.terms])].join(" "),
     });
   }
+  // A reference section is found by its title and summary; its terms are found as lesson terms.
+  for (const r of REFERENCE_LIBRARY) hits.push({ kind: "Reference", title: r.title, detail: r.summary, href: `/reference?section=${r.id}#section`, text: `${r.title} ${r.summary} reference` });
   for (const l of LESSONS) {
     hits.push({ kind: "Lesson", title: l.title, detail: l.objectiveIds.map((o) => topicLabel(o)).join(", "), href: `/modules/${l.id}`, text: [l.title, l.overview].join(" ") });
     for (const t of l.terminology) hits.push({ kind: "Term", title: t.term, detail: t.definition, href: `/modules/${l.id}#terms`, text: t.term + " " + t.definition });

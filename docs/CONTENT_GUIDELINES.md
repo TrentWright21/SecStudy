@@ -86,6 +86,16 @@ A lab is a simulation from `components/diagrams/` with a graded write-up around 
 
 id `fc-D-N-NNN`; kinds term, acronym, concept, scenario, comparison, process, port, formula. One fact per card; backs short enough to recall in a few seconds. Acronym cards feed the Acronyms page.
 
+## Reference library (`content/references/library.ts`)
+
+A section of the Reference Library writes no fact of its own. It is a title, a one-line summary that states no exam fact, and a list of pointers into lessons and flashcards:
+
+- `picks`: for each lesson, the terms and often-confused pairs to show. Name a term exactly as the lesson's `terminology` does, and a pair as `"A ~ B"` with the two sides as the lesson's `confusions` writes them. Leave `terms` or `comparisons` out to take all of the lesson's; give `[]` to take none.
+- `facts`: flashcard ids shown as a table, for things best read as a row (port numbers, formulas, ordered steps). Choose cards whose front reads as a label, not as a quiz prompt.
+- A term or pair may appear in several sections but only once in one section. If two lessons define the same term, pick it from one.
+- Every lesson must belong to at least one section, because a lesson's Reference button opens on its first section. A new lesson needs a pick in an existing section or a new section.
+- To correct what the library says, correct the lesson or the card. Run `npm run validate:content` after any change: it fails on a name that no longer matches.
+
 ## Interactive visuals
 
 Add a component in `components/diagrams/`, register it in `registry.tsx` and its name in `names.ts`. It must be keyboard-accessible and teach the thing named in its `teaches` field. If it grades anything, give each graded part a task id and write its lab (see Labs above); a lesson's exercise and its lab are the same simulation. A prerequisite lesson's exercise has no lab, because a lab must name an exam objective: keep it ungraded and add its name to `DEMOS` in `tests/unit/lab-content.test.ts`.

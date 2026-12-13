@@ -28,6 +28,7 @@ import { formStatus, MOCK_EXAM_PBQS } from "@/lib/exams/blueprint";
 import { labProblems, labSetProblems } from "@/lib/labs/integrity";
 import { LabSchema, type Lab } from "@/lib/labs/schema";
 import { pbqProblems } from "@/lib/pbq/integrity";
+import { buildLibrary, referenceProblems, type ReferenceSectionInput } from "@/lib/reference/library";
 import { PBQ_WEAKEST_REF, PbqSchema, PbqSetSchema, type Pbq, type PbqFormat, type PbqSet } from "@/lib/pbq/schema";
 import { EXAM_REVIEW_REF, MIXED_UNSEEN_REF, SPECIAL_REFS, WEAK_TOPICS_REF } from "@/lib/scheduling/block-refs";
 import { ANSWER_LENGTH_MIN_SAMPLE, ANSWER_LENGTH_WARN_PCT, answerLengthStat, type AnswerLengthStat } from "@/lib/validation/answer-length";
@@ -51,6 +52,8 @@ export interface ContentBundle {
   labs?: Lab[];
   /** Prerequisite topics: taught, but not exam objectives. Optional; a bundle without them may hold no prerequisite content. */
   prerequisites?: PrerequisiteTopic[];
+  /** The Reference Library's themed sections. When absent, the library is not checked. */
+  referenceSections?: ReferenceSectionInput[];
 }
 
 /** Content filed under prerequisite topics. It is counted here and nowhere in objective coverage. */
@@ -70,6 +73,16 @@ export interface LabReport {
   byDomain: { domain: string; count: number }[];
   /** Registered simulations that no lab uses. */
   simulationsWithoutLab: string[];
+}
+
+export interface ReferenceReport {
+  sections: number;
+  /** Rows the library shows, counting a term again in each section that lists it. */
+  terms: number;
+  comparisons: number;
+  facts: number;
+  /** Objectives (and prerequisite topics) that at least one section draws on. */
+  topics: number;
 }
 
 export interface PbqSetReport {
@@ -129,6 +142,7 @@ export interface ValidationReport {
   answerLengthByPool: { pool: string; stat: AnswerLengthStat }[];
   pbq: PbqReport;
   labs: LabReport;
+  reference: ReferenceReport;
 }
 
 function check<T>(schema: z.ZodType<T>, items: unknown[], label: string, errors: string[]) {
@@ -454,6 +468,25 @@ export function validateContent(b: ContentBundle): ValidationReport {
     simulationsWithoutLab: b.diagrams.filter((d) => !usedSims.has(d as Lab["component"])),
   };
 
+  // --- Reference library -------------------------------------------------------
+  // A section holds no text of its own, only names of lesson content; every
+  // name must still match, and every lesson must belong to a section so that
+  // a lesson can open its part of the library.
+  const referenceSections = b.referenceSections ?? [];
+  const referenceContent = { lessons: b.lessons, flashcards: b.flashcards, curriculum: b.curriculum };
+  const referenceErrors = referenceProblems(referenceSections, referenceContent);
+  for (const problem of referenceErrors) errors.push(`reference ${problem}`);
+  const library = referenceErrors.length ? [] : buildLibrary(referenceSections, referenceContent);
+  if (b.referenceSections && !referenceErrors.length)
+    for (const l of b.lessons) if (!library.some((s) => s.lessons.some((x) => x.id === l.id))) errors.push(`reference: lesson ${l.id} belongs to no section`);
+  const referenceReport: ReferenceReport = {
+    sections: library.length,
+    terms: library.reduce((n, s) => n + s.terms.length, 0),
+    comparisons: library.reduce((n, s) => n + s.comparisons.length, 0),
+    facts: library.reduce((n, s) => n + (s.facts?.rows.length ?? 0), 0),
+    topics: new Set(library.flatMap((s) => s.topicIds)).size,
+  };
+
   const scheduledSubs = new Set<string>();
   for (const d of b.curriculum) {
     for (const o of [...d.objectiveIds, ...d.reviewObjectiveIds]) if (!objIds.has(o)) errors.push(`day ${d.day}: unknown objective ${o}`);
@@ -545,5 +578,6 @@ export function validateContent(b: ContentBundle): ValidationReport {
     answerLengthByPool,
     pbq: pbqReport,
     labs: labReport,
+    reference: referenceReport,
   };
 }
