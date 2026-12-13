@@ -4,12 +4,14 @@
  * POST -> streams a tutor reply as text/plain
  *
  * Fails closed: disabled unless configured, and disabled in production
- * builds until authentication exists (lib/ai/config.ts).
+ * builds until authentication exists (lib/ai/config.ts). When enabled it
+ * answers only this app's own pages on this computer (lib/ai/origin.ts).
  */
 import { connection } from "next/server";
 import { publicStatus, readAiConfig } from "@/lib/ai/config";
+import { callerProblem } from "@/lib/ai/origin";
 import { limiter } from "@/lib/ai/rate-limit";
-import { REQUEST_TIMEOUT_MS, TutorRequestSchema } from "@/lib/ai/request";
+import { readCapped, REQUEST_TIMEOUT_MS, TutorRequestSchema } from "@/lib/ai/request";
 import { systemPrompt, userTurn } from "@/lib/ai/prompt";
 import { retrieve } from "@/lib/retrieval/context";
 import { streamCompletion } from "@/lib/ai/providers";
@@ -25,13 +27,16 @@ export async function GET() {
 export async function POST(request: Request) {
   const cfg = readAiConfig();
   if (!cfg.enabled) return Response.json({ error: cfg.reason }, { status: 503 });
+  // Only this app's own page, opened on this computer, may spend the key (lib/ai/origin.ts).
+  const caller = callerProblem(request.headers);
+  if (caller) return Response.json({ error: caller.error }, { status: caller.status });
 
   const len = Number(request.headers.get("content-length") ?? "0");
   if (len > MAX_BODY_BYTES) return Response.json({ error: "Request too large." }, { status: 413 });
   let raw: unknown;
   try {
-    const text = await request.text();
-    if (text.length > MAX_BODY_BYTES) return Response.json({ error: "Request too large." }, { status: 413 });
+    const text = await readCapped(request, MAX_BODY_BYTES);
+    if (text === null) return Response.json({ error: "Request too large." }, { status: 413 });
     raw = JSON.parse(text);
   } catch {
     return Response.json({ error: "Invalid JSON." }, { status: 400 });

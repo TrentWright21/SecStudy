@@ -281,7 +281,7 @@ export function ExamRunner({ attempt, title, sticky = true }: { attempt: ExamAtt
                       <button
                         onClick={() => goTo(i)}
                         aria-current={current ? "true" : undefined}
-                        aria-label={`Performance-based question ${i + 1}, ${line ? `${line.partsAnswered} of ${line.parts} parts answered` : "not available"}${flag ? ", flagged" : ""}`}
+                        aria-label={`PBQ ${i + 1}, ${line ? `${line.partsAnswered} of ${line.parts} parts answered` : "not available"}${flag ? ", flagged" : ""}`}
                         data-testid={`exam-jump-pbq-${i + 1}`}
                         className={cn(
                           "relative flex h-8 items-center justify-center rounded border px-3 text-xs tabular-nums",

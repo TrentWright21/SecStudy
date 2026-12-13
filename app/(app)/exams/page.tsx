@@ -30,6 +30,7 @@ export default function ExamsPage() {
     const running = open?.formId === view.formId;
     return (
       <div className="max-w-3xl">
+        <h1 className="sr-only">Practice Exams</h1>
         {!running && back}
         <MockExam formId={view.formId} />
       </div>
@@ -40,6 +41,7 @@ export default function ExamsPage() {
     const attempt = state.exams.find((x) => x.id === view.attemptId);
     return (
       <div className="max-w-3xl">
+        <h1 className="sr-only">Practice Exams</h1>
         {back}
         {attempt ? (
           <ExamResults attempt={attempt} title={EXAM_FORM_BY_ID.get(attempt.formId)?.title ?? "Mock exam"} />

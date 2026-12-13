@@ -92,7 +92,7 @@ export function CardHistoryView({ cardId }: { cardId: string }) {
         Reviewed {total} time{total === 1 ? "" : "s"} since {formatDate(first.date, { month: "short", day: "numeric", year: "numeric" })}; rated Again {history.again} time
         {history.again === 1 ? "" : "s"}.
       </p>
-      <div className="relative overflow-x-auto rounded-lg border border-border">
+      <div className="relative overflow-x-auto rounded-lg border border-border" role="region" aria-label="Review history, table" tabIndex={0}>
         <table className="w-full text-left text-xs">
           <thead className="text-muted">
             <tr className="border-b border-border">

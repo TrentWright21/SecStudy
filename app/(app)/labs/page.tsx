@@ -33,6 +33,7 @@ function LabsInner() {
   if (lab) {
     return (
       <div className="max-w-3xl">
+        <h1 className="sr-only">Interactive Labs</h1>
         <button onClick={() => setLabId(null)} className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-text" data-testid="lab-back">
           <ArrowLeft className="h-4 w-4" /> All labs
         </button>

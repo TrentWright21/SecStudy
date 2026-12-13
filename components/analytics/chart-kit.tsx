@@ -36,7 +36,7 @@ export interface TableSpec {
 /** The same numbers as the chart, as a table. Every chart has one, so no value is reachable only by hovering. */
 export function DataTable({ head, rows, caption }: TableSpec & { caption: string }) {
   return (
-    <div className="relative max-h-72 overflow-auto rounded-lg border border-border">
+    <div className="relative max-h-72 overflow-auto rounded-lg border border-border" role="region" aria-label={`${caption}, table`} tabIndex={0}>
       <table className="w-full text-left text-xs">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 bg-surface-2 text-muted">

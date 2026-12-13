@@ -76,7 +76,7 @@ function Filters({ filter, onChange, summary }: { filter: AnalyticsFilter; onCha
                 type="button"
                 aria-pressed={filter.range === r.id}
                 onClick={() => onChange({ ...filter, range: r.id })}
-                className={cn("h-10 whitespace-nowrap px-2.5 text-xs font-medium sm:px-3 sm:text-sm", filter.range === r.id ? "bg-accent text-accent-fg" : "text-muted hover:bg-surface-2 hover:text-text")}
+                className={cn("h-10 whitespace-nowrap px-2.5 text-xs font-medium sm:px-3 sm:text-sm", filter.range === r.id ? "bg-accent-solid text-accent-fg" : "text-muted hover:bg-surface-2 hover:text-text")}
               >
                 {r.label}
               </button>

@@ -159,7 +159,7 @@ export default function RoadmapPage() {
                         </div>
                       </Link>
                       {s && s.status !== "completed" && (
-                        <Button size="sm" variant="ghost" className="ml-auto shrink-0" aria-expanded={moving === d.day} aria-label={`Change the date of day ${d.day}`} onClick={() => setMoving(moving === d.day ? null : d.day)}>
+                        <Button size="sm" variant="ghost" className="ml-auto shrink-0" aria-expanded={moving === d.day} aria-label={`Move day ${d.day}: choose a date`} onClick={() => setMoving(moving === d.day ? null : d.day)}>
                           Move
                         </Button>
                       )}

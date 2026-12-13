@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { BLUEPRINT, CURRICULUM, LESSON_BY_ID, prerequisiteOf } from "@/lib/content";
@@ -23,7 +24,7 @@ export default function ModulesPage() {
         if (!items.length) return null;
         return (
           <section key={dom.phase} className="mb-8" aria-label={dom.title}>
-            <h2 className="mb-3 text-sm font-semibold" style={{ color: dom.color }}>{dom.title}</h2>
+            <h2 className="tone-text mb-3 text-sm font-semibold" style={{ "--tone": dom.color } as CSSProperties}>{dom.title}</h2>
             <div className="grid gap-3 md:grid-cols-2">
               {items.map(({ id, day }) => {
                 const l = LESSON_BY_ID.get(id);

@@ -50,7 +50,7 @@ export function ExamQuestion({
       )}
       <p className="text-[15px] font-medium leading-relaxed">{q.stem}</p>
       {q.exhibit && (
-        <pre className="overflow-x-auto rounded-lg border border-border bg-surface-2 p-3 font-mono text-xs leading-relaxed" aria-label="Exhibit">
+        <pre tabIndex={0} className="overflow-x-auto rounded-lg border border-border bg-surface-2 p-3 font-mono text-xs leading-relaxed" aria-label="Exhibit">
           {q.exhibit}
         </pre>
       )}

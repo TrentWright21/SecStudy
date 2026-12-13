@@ -38,7 +38,7 @@ export function PbqBrief({ pbq, children, labels = true }: { pbq: Pbq; children?
       {pbq.exhibits?.map((x) => (
         <figure key={x.title}>
           <figcaption className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">{x.title}</figcaption>
-          <pre className="overflow-x-auto rounded-lg border border-border bg-surface-2 p-3 font-mono text-xs leading-relaxed" aria-label={x.title}>
+          <pre tabIndex={0} className="overflow-x-auto rounded-lg border border-border bg-surface-2 p-3 font-mono text-xs leading-relaxed" aria-label={x.title}>
             {x.text}
           </pre>
         </figure>

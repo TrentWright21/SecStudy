@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import { Button, cn } from "@/components/ui";
 import { useLabTask } from "@/components/labs/lab-context";
@@ -98,7 +98,7 @@ export function CiaTriadClassifier() {
                   className={cn("rounded-lg border px-3 py-2 text-left text-sm transition-colors", picked.includes(g) ? "bg-surface-2" : "hover:bg-surface-2")}
                   style={{ borderColor: picked.includes(g) ? GOALS[g].color : "var(--border)" }}
                 >
-                  <span className="block font-medium" style={{ color: GOALS[g].color }}>{GOALS[g].name}</span>
+                  <span className="tone-text block font-medium" style={{ "--tone": GOALS[g].color } as CSSProperties}>{GOALS[g].name}</span>
                   <span className="block text-xs text-muted">{GOALS[g].question}</span>
                 </button>
               ))}

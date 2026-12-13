@@ -233,7 +233,7 @@ export const dayStatusLabel = (s: DayStatus) => STATUS_LABEL[s];
 /** The concepts missed most often, with a link to practice the objective's missed questions. */
 export function MissedTable({ rows }: { rows: MissedConcept[] }) {
   return (
-    <div className="relative overflow-x-auto" data-testid="missed-concepts">
+    <div className="relative overflow-x-auto" data-testid="missed-concepts" role="region" aria-label="Concepts missed most often, table" tabIndex={0}>
       <table className="w-full text-left text-xs">
         <thead className="text-muted">
           <tr>

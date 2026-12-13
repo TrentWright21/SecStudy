@@ -82,7 +82,7 @@ export function WeeklyReportCard({ state, now }: { state: AppState; now: Date })
                   type="button"
                   aria-pressed={weeksBack === o.back}
                   onClick={() => setWeeksBack(o.back)}
-                  className={cn("px-2.5 py-1", weeksBack === o.back ? "bg-accent text-accent-fg" : "text-muted hover:bg-surface-2 hover:text-text")}
+                  className={cn("px-2.5 py-1", weeksBack === o.back ? "bg-accent-solid text-accent-fg" : "text-muted hover:bg-surface-2 hover:text-text")}
                 >
                   {o.label}
                 </button>

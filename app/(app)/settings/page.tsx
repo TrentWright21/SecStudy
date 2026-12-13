@@ -122,7 +122,7 @@ export default function SettingsPage() {
                     onClick={() =>
                       setDraft({ ...draft, studyDays: on ? draft.studyDays.filter((x) => x !== i) : [...draft.studyDays, i].sort() })
                     }
-                    className={on ? "rounded-md bg-accent px-3 py-1 text-sm text-accent-fg" : "rounded-md border border-border px-3 py-1 text-sm text-muted"}
+                    className={on ? "rounded-md bg-accent-solid px-3 py-1 text-sm text-accent-fg" : "rounded-md border border-border px-3 py-1 text-sm text-muted"}
                   >
                     {d}
                   </button>

@@ -85,7 +85,7 @@ export function FlashcardReviewer({ cardIds, onDone }: { cardIds: string[]; onDo
       <button
         onClick={() => setFlipped((f) => !f)}
         className="relative flex min-h-56 w-full flex-col items-center justify-center rounded-xl border border-border bg-surface p-8 text-center transition-colors hover:bg-surface-2"
-        aria-label={flipped ? "Card answer. Click to show question." : "Card question. Click to reveal answer."}
+        aria-pressed={flipped}
       >
         <div className="absolute left-4 top-3 flex gap-1.5">
           {card.objectiveId && <Badge color={topicColor(card.objectiveId)}>{topicLabel(card.objectiveId)}</Badge>}

@@ -92,7 +92,7 @@ test("a full mock exam: performance-based questions first, then answer, flag, na
   // PBQ 1 in full, PBQ 2 with only its first part, PBQ 3 untouched and flagged.
   for (const part of pbq1.parts) await enterModelAnswer(page, part);
   await expect(page.getByTestId("exam-progress")).toHaveText("0 of 90 answered · 1 of 3 PBQs complete");
-  await expect(page.getByTestId("exam-jump-pbq-1")).toHaveAccessibleName(`Performance-based question 1, ${pbq1.parts.length} of ${pbq1.parts.length} parts answered`);
+  await expect(page.getByTestId("exam-jump-pbq-1")).toHaveAccessibleName(`PBQ 1, ${pbq1.parts.length} of ${pbq1.parts.length} parts answered`);
 
   // Work on a performance-based question counts as an answer: the exam can no longer be discarded.
   await page.getByRole("button", { name: "Review and submit" }).click();
@@ -103,14 +103,14 @@ test("a full mock exam: performance-based questions first, then answer, flag, na
   await expect(page.getByTestId("exam-position")).toHaveText("Performance-based question 2 of 3");
   await expect(task).toHaveAttribute("data-pbq-id", pbq2.id);
   await enterModelAnswer(page, pbq2.parts[0]);
-  await expect(page.getByTestId("exam-jump-pbq-2")).toHaveAccessibleName(`Performance-based question 2, 1 of ${pbq2.parts.length} parts answered`);
+  await expect(page.getByTestId("exam-jump-pbq-2")).toHaveAccessibleName(`PBQ 2, 1 of ${pbq2.parts.length} parts answered`);
   await expect(page.getByTestId("exam-progress")).toHaveText("0 of 90 answered · 1 of 3 PBQs complete");
 
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByTestId("exam-position")).toHaveText("Performance-based question 3 of 3");
   await expect(task).toHaveAttribute("data-pbq-id", pbq3.id);
   await page.getByRole("button", { name: "Flag for review" }).click();
-  await expect(page.getByTestId("exam-jump-pbq-3")).toHaveAccessibleName(`Performance-based question 3, 0 of ${pbq3.parts.length} parts answered, flagged`);
+  await expect(page.getByTestId("exam-jump-pbq-3")).toHaveAccessibleName(`PBQ 3, 0 of ${pbq3.parts.length} parts answered, flagged`);
   await page.getByRole("button", { name: "Next" }).click();
 
   // 80 right, 5 wrong, 5 left unanswered. Flag the third question.
@@ -154,7 +154,7 @@ test("a full mock exam: performance-based questions first, then answer, flag, na
   await expect(page.getByTestId("exam-form-mock-1").getByText("In progress", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Continue exam" }).click();
   await expect(page.getByTestId("exam-progress")).toHaveText("85 of 90 answered · 1 of 3 PBQs complete · 2 flagged");
-  await expect(page.getByTestId("exam-jump-pbq-2")).toHaveAccessibleName(`Performance-based question 2, 1 of ${pbq2.parts.length} parts answered`);
+  await expect(page.getByTestId("exam-jump-pbq-2")).toHaveAccessibleName(`PBQ 2, 1 of ${pbq2.parts.length} parts answered`);
 
   // Review screen, then submit with a confirmation.
   await page.getByRole("button", { name: "Review and submit" }).click();

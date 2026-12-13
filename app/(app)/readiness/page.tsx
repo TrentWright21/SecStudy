@@ -193,7 +193,7 @@ export default function ReadinessPage() {
 
       <Section title="Readiness by domain" note={`Mastery is the evidence-weighted average of the domain's objectives, as it stands today. The benchmark asks for every domain at ${READINESS_RULES.domainPct}% or more.`}>
         <Card data-testid="readiness-domains">
-          <div className="relative overflow-x-auto">
+          <div className="relative overflow-x-auto" role="region" aria-label="Readiness by exam domain, table" tabIndex={0}>
             <table className="w-full min-w-[720px] text-left text-sm">
               <caption className="sr-only">Readiness by exam domain</caption>
               <thead className="text-xs text-muted">

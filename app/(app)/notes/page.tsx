@@ -129,7 +129,7 @@ function Notes() {
             return (
             <Card key={n.id} className="p-4" data-testid="note" data-note-id={n.id}>
               <div className="flex items-start justify-between gap-2">
-                <h3 className="font-medium">{n.title}</h3>
+                <h2 className="font-medium">{n.title}</h2>
                 <div className="flex shrink-0 gap-1">
                   <Button size="sm" variant="ghost" onClick={() => { setDraft({ id: n.id, title: n.title, body: n.body, tags: n.tags.join(", ") }); setPreview(false); window.scrollTo({ top: 0 }); }}>
                     Edit

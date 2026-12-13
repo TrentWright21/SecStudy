@@ -2,7 +2,7 @@
  * Base UI components in the shadcn/ui style: small, unstyled-by-default
  * primitives composed with Tailwind tokens from globals.css.
  */
-import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -14,7 +14,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline";
 type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-accent-fg hover:brightness-110",
+  primary: "bg-accent-solid text-accent-fg hover:brightness-110",
   secondary: "bg-surface-2 text-text hover:bg-border/60 border border-border",
   outline: "border border-border text-text hover:bg-surface-2",
   ghost: "text-muted hover:text-text hover:bg-surface-2",
@@ -74,8 +74,8 @@ export function CardBody({ className, ...props }: HTMLAttributes<HTMLDivElement>
 export function Badge({ className, color, children }: { className?: string; color?: string; children: ReactNode }) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted", className)}
-      style={color ? { color, borderColor: color + "55", background: color + "14" } : undefined}
+      className={cn("inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted", color && "tone-text", className)}
+      style={color ? ({ "--tone": color, borderColor: color + "55", background: color + "14" } as CSSProperties) : undefined}
     >
       {children}
     </span>

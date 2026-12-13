@@ -47,6 +47,7 @@ export default function PbqPage() {
     const pbq = attempt ? PBQ_BY_ID.get(attempt.pbqId) : undefined;
     return (
       <div className="max-w-3xl">
+        <h1 className="sr-only">Performance-Based Questions</h1>
         {back}
         <PbqPlayer key={view.attemptId} attemptId={view.attemptId} />
         {attempt?.submittedAt && pbq && (
@@ -66,6 +67,7 @@ export default function PbqPage() {
   if (view.kind === "review") {
     return (
       <div className="max-w-3xl">
+        <h1 className="sr-only">Performance-Based Questions</h1>
         {back}
         <PbqReview attemptId={view.attemptId} />
       </div>

@@ -51,7 +51,7 @@ export default function OnboardingPage() {
   const steps = ["Welcome", "Schedule", "Background", "Optional features"];
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-10">
       <div className="mb-6 flex items-center gap-2 text-sm text-muted">
         <ShieldCheck className="h-5 w-5 text-accent" aria-hidden /> Security+ Academy
       </div>
@@ -236,6 +236,6 @@ export default function OnboardingPage() {
           )}
         </div>
       </Card>
-    </div>
+    </main>
   );
 }

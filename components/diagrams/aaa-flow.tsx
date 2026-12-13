@@ -121,7 +121,7 @@ export function AaaFlow() {
       {step >= 3 && (
         <div className="rounded-lg bg-surface-2 p-3" role="status">
           <p className="text-xs text-muted">Accounting record sent to the log server / SIEM:</p>
-          <pre className="mt-1 overflow-x-auto font-mono text-xs">{s.log}</pre>
+          <pre tabIndex={0} className="mt-1 overflow-x-auto font-mono text-xs">{s.log}</pre>
           <p className="mt-2 text-xs text-muted">
             Notice that accounting records failures too. Those records are how a SOC spots password spraying or MFA fatigue attacks.
           </p>

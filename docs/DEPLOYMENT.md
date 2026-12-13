@@ -6,7 +6,8 @@
 
 ```powershell
 npm install
-npm run dev            # http://localhost:3000, AI tutor allowed if configured
+npm run dev            # http://localhost:3000, also reachable from other devices on your network
+npm run dev:local      # the same, reachable from this computer only: use it when the AI tutor is configured
 # or
 npm run build; npm run start   # production mode, AI tutor always off
 ```
@@ -23,6 +24,10 @@ The app is a standard Next.js app and builds without any environment variables. 
    - provider keys set as Vercel server environment variables (not `NEXT_PUBLIC_`);
    - a spending limit on the provider account.
 4. Cloud sync would use `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable by design) with row-level security on every table. Never expose a service-role key.
+
+5. Response headers (docs/SECURITY.md, "Response headers") are sent by the app itself and need no hosting setup. Two things change in a deployment:
+   - Cloud sync needs the Supabase project's address added to `connect-src` in `lib/security/headers.ts`; until then the browser will refuse to talk to it.
+   - `Strict-Transport-Security` is not set by the app, because locally it is served over plain HTTP. Vercel adds it for its own domains; on any other host, add it there.
 
 ## Costs
 

@@ -38,3 +38,26 @@ export const TutorRequestSchema = z
   })
   .strict();
 export type TutorRequest = z.infer<typeof TutorRequestSchema>;
+
+/**
+ * Reads a request body as text, giving up as soon as it passes `maxBytes` (null means too large).
+ * A sender can leave out or misstate Content-Length, so the cap is applied to the bytes that arrive.
+ */
+export async function readCapped(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}

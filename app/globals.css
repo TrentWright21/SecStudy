@@ -17,6 +17,8 @@
   --text: #e6e8ee;
   --muted: #9aa3b2;
   --accent: #5b8def;
+  /* Filled controls with white text: darker than the accent so the text reads at 4.5:1 or better. */
+  --accent-solid: #356ad6;
   --accent-fg: #ffffff;
   --success: #34d399;
   --warning: #fbbf24;
@@ -39,7 +41,7 @@
   --seq-5: #b6d5f8;
   --seq-ink-1: #ffffff;
   --seq-ink-2: #ffffff;
-  --seq-ink-3: #ffffff;
+  --seq-ink-3: #0b0b0b;
   --seq-ink-4: #0b0b0b;
   --seq-ink-5: #0b0b0b;
   color-scheme: dark;
@@ -53,9 +55,10 @@
   --text: #151821;
   --muted: #586174;
   --accent: #2f63d6;
+  --accent-solid: #2f63d6;
   --accent-fg: #ffffff;
-  --success: #0f8a5f;
-  --warning: #a86600;
+  --success: #0b7a53;
+  --warning: #955a00;
   --danger: #c43333;
   --ring: #2f63d6;
   --chart-1: #257de0;
@@ -69,7 +72,7 @@
   --seq-5: #0e3d7e;
   --seq-ink-1: #0b0b0b;
   --seq-ink-2: #0b0b0b;
-  --seq-ink-3: #ffffff;
+  --seq-ink-3: #0b0b0b;
   --seq-ink-4: #ffffff;
   --seq-ink-5: #ffffff;
   color-scheme: light;
@@ -83,6 +86,7 @@
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-solid: var(--accent-solid);
   --color-accent-fg: var(--accent-fg);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -101,6 +105,39 @@ body {
 body {
   font-family: var(--font-sans);
   font-feature-settings: "cv11", "ss01";
+}
+
+/*
+ * A grid that sets no column count at the current width is one column that may
+ * not grow past its container. Without this, one long unbroken line inside a
+ * card widens every card in the grid and the page scrolls sideways on a phone.
+ */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Text in a domain or status colour (set as --tone). Those colours are chosen
+ * for the dark theme; on the light theme the same hue is darkened so the text
+ * reads at 4.5:1 or better on white and on its own tint.
+ */
+.tone-text {
+  color: var(--tone);
+}
+.light .tone-text {
+  color: color-mix(in srgb, var(--tone) 50%, #000);
+}
+
+/* A link in running text is underlined, so it is not told apart by colour alone. */
+a.hover\:underline {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+a.hover\:underline:hover {
+  text-decoration-color: currentColor;
 }
 
 :focus-visible {

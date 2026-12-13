@@ -55,7 +55,8 @@ lib/
   readiness/            benchmarks, overall count, study areas and recommended actions for the Exam Readiness page (pure)
   reference/            the Reference Library: section definitions resolved against lesson content, their checks, search (pure)
   validation/           content validator
-  ai/ retrieval/        tutor provider adapters and grounding (Phase 6)
+  ai/ retrieval/        tutor provider adapters and grounding (Phase 6); ai/origin.ts decides who may call the endpoint
+  security/             the response headers sent with every answer (headers.ts, used by next.config.ts)
 scripts/                validate-content.ts, generate-docs.ts
 tests/unit, tests/e2e
 docs/
@@ -215,11 +216,21 @@ A curriculum day is a list of blocks (default 10 review / 25 learn / 10 practice
 
 - Single route handler `app/api/tutor/route.ts`. Keys are read from server env only (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`); there is no `NEXT_PUBLIC_` key and keys never enter client bundles, storage or logs.
 - `AI_ENABLED=false` by default. Provider and model come from `AI_PROVIDER` and `AI_MODEL`; no model ID is hardcoded.
-- **Fail closed**: in a production deployment, the endpoint refuses requests unless an authentication mechanism is configured. Until Supabase auth exists, this means AI works only on a local `npm run dev` / `npm start` on localhost.
+- **Fail closed**: in a production deployment, the endpoint refuses requests unless an authentication mechanism is configured. Until Supabase auth exists, this means AI works only on a local development server (`npm run dev` or `npm run dev:local`); a production build (`npm start`) refuses too.
+- **Callers** (`lib/ai/origin.ts`, `callerProblem`): the endpoint answers only a JSON request from the app's own page at a localhost address, checked from the Host, Content-Type, Origin and Sec-Fetch-Site headers before the body is read. This is what keeps another web site in the same browser from spending the key.
 - Requests are Zod-validated, length-limited, rate-limited (in-memory for local use; a persistent limiter backed by Supabase is required before any deployment), time-limited, and output-token-limited. Responses stream.
 - Grounding: the client sends only IDs (lesson, objective, question) plus the learner's question; the server looks up verified content from the registry and includes it as clearly delimited, untrusted reference text. No full study history is sent.
 - Off while a mock exam is being sat (open and not paused): the tutor page and the contextual buttons say so, the client marks any request `examMode`, and the endpoint answers 403. This depends on the browser's own state, so it is a study aid, not a security boundary.
 
 ## Security notes
 
-See [SECURITY.md](SECURITY.md).
+See [SECURITY.md](SECURITY.md). Response headers, including the content security policy, are built by `lib/security/headers.ts` and applied to every path in `next.config.ts`; the policy names the app's own address only, so a new outside host (for example Supabase) has to be added there.
+
+## Accessibility and layout rules
+
+- Text never takes a series or status colour directly. A coloured label passes its colour as `--tone` and uses the `tone-text` class (`app/globals.css`), which darkens it in the light theme. Filled buttons use `bg-accent-solid`, not `bg-accent`.
+- A link inside running text carries `hover:underline`; the stylesheet underlines every such link at rest.
+- A button's `aria-label`, when it has one, must contain the button's visible text.
+- A container that scrolls (a wide table, an exhibit) is focusable: `tabIndex={0}`, and a `role="region"` with a name when it is a table.
+- Every screen has one `h1`; a screen that shows its title another way has a visually hidden one.
+- `tests/e2e/accessibility.spec.ts` opens every page and several states with a filled-in record (`tests/helpers/full-record.ts`) and fails on any checker finding, sideways scrolling, policy violation or page error. Add new pages to `PAGES` and new click-reached screens to `STATES`.

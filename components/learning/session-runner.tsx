@@ -173,7 +173,7 @@ function ActiveSession({ day }: { day: CurriculumDay }) {
       <div className="sticky top-14 z-20 -mx-4 border-b border-border bg-bg/90 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">Day {day.day}: {day.title}</p>
+            <h1 className="truncate text-sm font-medium">Day {day.day}: {day.title}</h1>
             <ProgressBar className="mt-1.5" value={elapsed} max={planned} label="Session time" />
           </div>
           <div className="flex items-center gap-2 font-mono text-sm tabular-nums" aria-live="off">

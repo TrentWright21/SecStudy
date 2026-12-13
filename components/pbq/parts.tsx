@@ -285,7 +285,7 @@ export function SelectEditor({ part, value, onChange, locked, reveal }: EditorPr
       <p className="text-xs text-muted">
         {part.pick !== undefined ? `Choose ${part.pick}. ${picked.size} selected.` : `Select every ${lines ? "line" : "one"} that applies. ${picked.size} selected.`}
       </p>
-      <ul className={cn(lines ? "overflow-x-auto rounded-lg border border-border bg-surface-2 p-2 font-mono text-xs" : "space-y-2")} role="group" aria-label={lines ? "Lines" : "Choices"}>
+      <ul className={cn(lines ? "overflow-x-auto rounded-lg border border-border bg-surface-2 p-2 font-mono text-xs" : "space-y-2")} aria-label={lines ? "Lines" : "Choices"}>
         {part.items.map((it, n) => {
           const on = picked.has(it.id);
           // During a guided check only the learner's own picks are marked, so the unpicked answers stay hidden.
@@ -322,7 +322,7 @@ export function SelectEditor({ part, value, onChange, locked, reveal }: EditorPr
                 {lines ? (
                   <span className="w-5 shrink-0 select-none text-right text-muted">{n + 1}</span>
                 ) : (
-                  <span className={cn("mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border", on ? "border-accent bg-accent text-accent-fg" : "border-border")} aria-hidden>
+                  <span className={cn("mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border", on ? "border-accent-solid bg-accent-solid text-accent-fg" : "border-border")} aria-hidden>
                     {on && <Check className="h-3 w-3" />}
                   </span>
                 )}

@@ -42,7 +42,8 @@ The AI tutor is always off in this mode (see below).
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Development server on port 3000 |
+| `npm run dev` | Development server on port 3000. Other devices on your network can open it too |
+| `npm run dev:local` | The same server, reachable from this computer only. Use this one when the AI tutor is on |
 | `npm run build` / `npm run start` | Production build and server |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generates route types, then runs the TypeScript compiler |
@@ -64,13 +65,14 @@ The app is complete without AI. If you want the tutor:
 
 1. Copy the template: `Copy-Item .env.example .env.local` (PowerShell) or `cp .env.example .env.local`.
 2. Open `.env.local` in an editor and set `AI_ENABLED=true`, `AI_PROVIDER`, `AI_MODEL` and the matching key (`ANTHROPIC_API_KEY` or `OPENAI_API_KEY`).
-3. Restart `npm run dev`.
+3. Start the app with `npm run dev:local` and open <http://localhost:3000>. This keeps the server reachable from this computer only, which is what you want while it holds a key.
 
 Rules the app enforces:
 
 - Keys are read only on the server. They are never sent to the browser, stored in IndexedDB, logged or shown.
 - `.env.local` is git-ignored. Never commit it, and never paste a key into a chat or issue.
 - The tutor only runs on a local development server. Production builds and Vercel deployments refuse AI requests until sign-in is added (see [docs/SECURITY.md](docs/SECURITY.md)).
+- The tutor only answers the app's own pages, opened at a `localhost` address. If you open the app from a phone or another computer by its network address, everything else works and the tutor says why it will not answer.
 - Using a paid provider costs money on your provider account. The app caps requests per day (`AI_MAX_REQUESTS_PER_DAY`, default 100).
 - The tutor is disabled during exam-mode question sets, mock exams and exam-mode performance-based questions.
 

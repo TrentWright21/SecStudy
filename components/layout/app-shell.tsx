@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
       {groups.map((g) => (
         <div key={g} className="mb-3">
-          {!compact && <div className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted/70">{g}</div>}
+          {!compact && <div className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted">{g}</div>}
           <ul>
             {NAV.filter((n) => n.group === g).map((n) => {
               const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
@@ -79,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-accent-solid focus:px-3 focus:py-2 focus:text-accent-fg">
         Skip to content
       </a>
       {/* Desktop sidebar */}
@@ -136,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-8 md:py-8">
           {children}
         </main>
       </div>

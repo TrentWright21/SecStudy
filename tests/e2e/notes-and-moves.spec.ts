@@ -253,7 +253,7 @@ test("a study day moved by hand: the Roadmap takes the date, the other days clos
   await onboard(page);
   await page.goto("/roadmap");
   const row = (n: number) => page.getByTestId(`roadmap-day-${n}`);
-  const openMove = (n: number) => row(n).getByRole("button", { name: `Change the date of day ${n}`, exact: true }).click();
+  const openMove = (n: number) => row(n).getByRole("button", { name: `Move day ${n}: choose a date`, exact: true }).click();
   await expect(row(5)).toBeVisible();
   await expect(page.getByRole("main")).not.toContainText("Moved by you");
   const day5Before = await rowDate(page, 5);

@@ -426,9 +426,10 @@ describe("the tutor stays off while an exam is being sat", () => {
     try {
       const { POST } = await import("@/app/api/tutor/route");
       const res = await POST(
-        new Request("http://localhost/api/tutor", {
+        new Request("http://localhost:3000/api/tutor", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          // A browser always names the host; the route answers only a localhost one (lib/ai/origin.ts).
+          headers: { "Content-Type": "application/json", Host: "localhost:3000" },
           body: JSON.stringify({ mode: "teach", message: "What is the answer to question 12?", examMode: true }),
         }),
       );
