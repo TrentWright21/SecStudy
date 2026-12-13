@@ -62,6 +62,49 @@ export function masteryAll(s: AppState, now: Date): MasteryResult[] {
   });
 }
 
+/** Mastery levels that mark an objective as weak once it has evidence. */
+const WEAK_LEVELS = new Set<MasteryResult["level"]>(["learning", "developing", "review-needed"]);
+
+export interface WeakArea {
+  m: MasteryResult;
+  /** The exam weight of the objective's domain, in percent. */
+  weight: number;
+  /** Diagnostic answers on this objective, when there are any. */
+  diag?: { n: number; wrong: number };
+  /** Gap size times the domain's weight; the list is sorted by it, largest first. */
+  priority: number;
+}
+
+/**
+ * Objectives the learner's own answers and reviews show as weak, most pressing
+ * first. An objective is weak when its mastery level is learning, developing
+ * or review-needed, or when it has no mastery evidence yet and a diagnostic
+ * answer on it was wrong. The Weak Areas page and the Question Bank's
+ * "weak topics" scope both read this list.
+ */
+export function weakAreas(s: AppState, now: Date): WeakArea[] {
+  const diagMiss = new Map<string, { n: number; wrong: number }>();
+  for (const a of s.attempts) {
+    if (a.context !== "diagnostic") continue;
+    const v = diagMiss.get(a.objectiveId) ?? { n: 0, wrong: 0 };
+    v.n++;
+    if (!a.correct) v.wrong++;
+    diagMiss.set(a.objectiveId, v);
+  }
+  const weightOf = new Map<string, number>(BLUEPRINT.domains.map((d) => [d.id, d.weight]));
+  return masteryAll(s, now)
+    .map((m) => {
+      const weight = weightOf.get(m.objectiveId[0]) ?? 0;
+      const diag = diagMiss.get(m.objectiveId);
+      const weak = WEAK_LEVELS.has(m.level) || (m.level === "not-started" || m.level === "introduced" ? !!diag && diag.wrong > 0 : false);
+      const gap = m.score !== null ? 100 - m.score : diag ? (diag.wrong / diag.n) * 100 : 0;
+      return { m, weight, diag, weak, priority: gap * weight };
+    })
+    .filter((r) => r.weak)
+    .sort((a, b) => b.priority - a.priority)
+    .map(({ m, weight, diag, priority }) => ({ m, weight, diag, priority }));
+}
+
 export function masteryByDomain(results: MasteryResult[]) {
   return BLUEPRINT.domains.map((d) => ({
     domain: d,

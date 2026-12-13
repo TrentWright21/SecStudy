@@ -108,7 +108,7 @@ test("your own flashcards: write one, review it, edit it, find it and delete it,
 test("a flashcard made from a question: in a practice set, on Weak Areas and in a mock exam's review", async ({ page }) => {
   await onboard(page);
   await page.goto("/questions");
-  await page.getByRole("button", { name: "Practice with feedback" }).click();
+  await page.getByTestId("start-quiz").click();
 
   // Miss the first question. Its explanation offers a card, drafted from the question.
   const el = page.getByTestId("question");

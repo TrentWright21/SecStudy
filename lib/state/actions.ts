@@ -140,6 +140,14 @@ export function recordAttempt(
   return { state: touch({ ...s, attempts: [...s.attempts, attempt] }, now), attempt };
 }
 
+/** Bookmark a question, or remove its bookmark. The Question Bank can build a quiz from bookmarked questions. */
+export function toggleQuestionBookmark(s: AppState, questionId: string, now: Date): AppState {
+  if (!QUESTION_BY_ID.has(questionId)) return s;
+  const had = s.bookmarks.questions.includes(questionId);
+  const questions = had ? s.bookmarks.questions.filter((id) => id !== questionId) : [...s.bookmarks.questions, questionId];
+  return touch({ ...s, bookmarks: { ...s.bookmarks, questions } }, now);
+}
+
 // ---------------------------------------------------------------- mock exams
 
 /**

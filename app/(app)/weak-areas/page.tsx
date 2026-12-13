@@ -5,36 +5,15 @@ import { Badge, Button, Card, CardBody, CardHeader, EmptyState, PageHeader } fro
 import { MakeCardFromQuestion } from "@/components/flashcards/make-card";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { masteryAll } from "@/lib/state/derived";
+import { weakAreas } from "@/lib/state/derived";
 import { MASTERY_LABEL } from "@/lib/mastery/mastery";
 import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, LESSONS, OBJECTIVE_BY_ID, QUESTION_BY_ID, topicLabel } from "@/lib/content";
-
-const WEAK = new Set(["learning", "developing", "review-needed"]);
 
 export default function WeakAreasPage() {
   const state = useStore((s) => s.state);
   const now = useNow();
-  const mastery = masteryAll(state, now);
-
-  // Diagnostic misses are a signal even before mastery has enough evidence.
-  const diagMiss = new Map<string, { n: number; wrong: number }>();
-  for (const a of state.attempts.filter((x) => x.context === "diagnostic")) {
-    const v = diagMiss.get(a.objectiveId) ?? { n: 0, wrong: 0 };
-    v.n++;
-    if (!a.correct) v.wrong++;
-    diagMiss.set(a.objectiveId, v);
-  }
-
-  const rows = mastery
-    .map((m) => {
-      const weight = DOMAIN_BY_ID.get(m.objectiveId[0] as "1")?.weight ?? 0;
-      const diag = diagMiss.get(m.objectiveId);
-      const weak = WEAK.has(m.level) || (m.level === "not-started" || m.level === "introduced" ? !!diag && diag.wrong > 0 : false);
-      const gap = m.score !== null ? 100 - m.score : diag ? (diag.wrong / diag.n) * 100 : 0;
-      return { m, weight, diag, weak, priority: gap * weight };
-    })
-    .filter((r) => r.weak)
-    .sort((a, b) => b.priority - a.priority);
+  // Diagnostic misses are a signal even before mastery has enough evidence (see weakAreas).
+  const rows = weakAreas(state, now);
 
   const lastByQ = new Map<string, (typeof state.attempts)[number]>();
   for (const a of state.attempts) lastByQ.set(a.questionId, a);
@@ -78,7 +57,7 @@ export default function WeakAreasPage() {
                     ) : (
                       <span className="text-xs text-muted">Lesson not written yet{day ? `; scheduled for day ${day.day}` : ""}.</span>
                     )}
-                    <Link href="/questions"><Button size="sm" variant="ghost">Practice questions</Button></Link>
+                    <Link href={`/questions?objective=${o.id}`}><Button size="sm" variant="ghost">Practice questions</Button></Link>
                   </div>
                 </li>
               );

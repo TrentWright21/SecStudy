@@ -29,3 +29,17 @@ export async function answerAll(page: Page) {
   }
   return 40;
 }
+
+/**
+ * Select the right answer, or one wrong choice, of the question on screen, by the text of its choices
+ * (their order is shuffled). Nothing is submitted. Returns the question.
+ */
+export async function choose(page: Page, how: "right" | "wrong") {
+  const { QUESTION_BY_ID } = await import("../../lib/content");
+  const el = page.getByTestId("question");
+  const q = QUESTION_BY_ID.get((await el.getAttribute("data-question-id"))!)!;
+  const role = q.type === "single" ? "radio" : "checkbox";
+  const wanted = how === "right" ? q.choices.filter((c) => q.correct.includes(c.id)) : [q.choices.find((c) => !q.correct.includes(c.id))!];
+  for (const c of wanted) await el.getByRole(role).filter({ has: page.getByText(c.text, { exact: true }) }).click();
+  return q;
+}

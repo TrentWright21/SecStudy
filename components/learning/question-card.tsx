@@ -8,6 +8,8 @@ import { orderChoices } from "@/lib/scoring/choice-order";
 import { topicColor, topicLabel } from "@/lib/content";
 import { AskTutor } from "@/components/ai/ask-tutor";
 import { MakeCardFromQuestion } from "@/components/flashcards/make-card";
+import { inPracticeBank } from "@/lib/quiz/builder";
+import { BookmarkQuestion } from "./bookmark-question";
 
 export interface QuestionResult {
   selected: string[];
@@ -70,6 +72,7 @@ export function QuestionCard({
         <Badge color={topicColor(q.objectiveId)}>{topicLabel(q.objectiveId, "Obj. ")}</Badge>
         <Badge>{q.difficulty}</Badge>
         {q.type === "multiple" && <Badge color="#a78bfa">Choose {need}</Badge>}
+        {inPracticeBank(q) && <BookmarkQuestion questionId={q.id} className="ml-auto" />}
       </div>
       <p className="text-[15px] font-medium leading-relaxed">{q.stem}</p>
       {q.exhibit && (
