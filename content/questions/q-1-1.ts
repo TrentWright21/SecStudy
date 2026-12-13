@@ -83,8 +83,8 @@ export const QUESTIONS_1_1: Question[] = [
     choices: [
       { id: "a", text: "It favors availability over confidentiality", rationale: "Blocking all traffic on failure reduces availability; it does not favor it." },
       { id: "b", text: "It favors confidentiality and integrity over availability", rationale: "Correct. Failing closed keeps uninspected traffic out (protecting confidentiality and integrity) at the cost of an outage." },
-      { id: "c", text: "It favors non-repudiation over integrity", rationale: "Fail-closed behavior has nothing to do with proving who performed an action." },
-      { id: "d", text: "It improves all three CIA goals equally", rationale: "Security goals trade off; an outage on failure clearly costs availability." },
+      { id: "c", text: "It favors integrity over confidentiality", rationale: "Failing closed protects both: no uninspected traffic passes, so neither is given up for the other." },
+      { id: "d", text: "It favors availability and integrity over confidentiality", rationale: "An outage on failure costs availability; it is the goal given up, not one that is favored." },
     ],
     correct: ["b"],
     explanation:
@@ -180,7 +180,7 @@ export const QUESTIONS_1_1: Question[] = [
     choices: [
       { id: "a", text: "HMACs cannot detect modification of the request", rationale: "HMACs do detect modification; that is their purpose." },
       { id: "b", text: "Both services hold the same key", rationale: "Correct. A shared-key MAC proves someone holding the key created it, but both parties hold it, so it cannot prove which one." },
-      { id: "c", text: "HMACs only work over TLS", rationale: "HMACs are independent of transport encryption." },
+      { id: "c", text: "An HMAC cannot be checked after the call ends", rationale: "Anyone holding the key can check an HMAC at any later time; that is not what stops it settling the dispute." },
       { id: "d", text: "HMACs provide confidentiality but not integrity", rationale: "It is the reverse: HMACs provide integrity and authenticity, not confidentiality." },
     ],
     correct: ["b"],
@@ -240,7 +240,7 @@ export const QUESTIONS_1_1: Question[] = [
       { id: "a", text: "Encrypt the export with the processor's public key", rationale: "Correct. Only the processor's private key can decrypt it, which protects confidentiality." },
       { id: "b", text: "Sign the export with the company's private key", rationale: "Correct. The processor verifies the signature with the company's public key; any alteration breaks verification." },
       { id: "c", text: "Encrypt the export with the company's public key", rationale: "Then only the company could decrypt it, which defeats the purpose of sending it." },
-      { id: "d", text: "Compress the export before sending", rationale: "Compression reduces size and provides no security guarantee." },
+      { id: "d", text: "Send a SHA-256 hash of the export alongside it", rationale: "Someone who alters the export in transit can replace an unkeyed hash too, so the alteration would go unnoticed." },
       { id: "e", text: "Sign the export with the processor's private key", rationale: "The company never holds the processor's private key, and signing must use the sender's key." },
     ],
     correct: ["a", "b"],

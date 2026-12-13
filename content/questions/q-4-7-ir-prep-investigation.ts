@@ -194,7 +194,7 @@ export const QUESTIONS_4_7_IR_PREP_INVESTIGATION: Question[] = [
       { id: "a", text: "Nothing; the retention policy must be applied equally to everyone", rationale: "Letting routine deletion destroy relevant records once litigation is expected can have serious legal consequences." },
       { id: "b", text: "Automatic deletion should be suspended for them so the messages are preserved", rationale: "Correct. Preservation stops routine processes from destroying data that may be evidence." },
       { id: "c", text: "They should be deleted now to limit what could be requested", rationale: "Deliberately destroying relevant records is destruction of evidence." },
-      { id: "d", text: "They should be forwarded to all managers for safekeeping", rationale: "Spreading copies around breaks confidentiality and gives no controlled, documented preservation." },
+      { id: "d", text: "They should be exported once the 90 days have passed", rationale: "By then the messages are deleted; the hold must begin as soon as litigation is expected." },
     ],
     correct: ["b"],
     explanation: "Preservation protects electronically stored information against inappropriate alteration or destruction. SP 800-86: if it is unclear whether evidence should be preserved, preserve it.",

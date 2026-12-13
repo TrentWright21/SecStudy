@@ -42,7 +42,7 @@ export const QUESTIONS_4_5_FEDERATION_SSO: Question[] = [
       { id: "a", text: "SAML", rationale: "Correct. SAML passes signed XML assertions from an identity provider to a service provider for web single sign-on." },
       { id: "b", text: "LDAP", rationale: "LDAP queries a directory; it does not pass signed XML assertions between organizations through a browser." },
       { id: "c", text: "OAuth", rationale: "OAuth issues access tokens that authorize an application; it does not define XML identity assertions." },
-      { id: "d", text: "SNMP", rationale: "SNMP reads status values from network devices and has nothing to do with user sign-in." },
+      { id: "d", text: "RADIUS", rationale: "RADIUS centralizes authentication for network access devices; it is not a web single sign-on protocol." },
     ],
     correct: ["a"],
     explanation: "SAML is an XML framework for exchanging security information between partners. The identity provider issues an assertion and the service provider relies on it.",
@@ -60,7 +60,7 @@ export const QUESTIONS_4_5_FEDERATION_SSO: Question[] = [
     choices: [
       { id: "a", text: "LDAP simple bind", rationale: "A simple bind requires the name and password, so the scheduler would have to hold the employee's credentials." },
       { id: "b", text: "Password synchronization", rationale: "Copying passwords to the scheduler is exactly what the requirement forbids." },
-      { id: "c", text: "An emergency access account", rationale: "A break-glass account is a highly privileged account for outages, not a way to delegate limited access." },
+      { id: "c", text: "SAML", rationale: "SAML signs users in to web applications; it does not give an application limited access to an API on a user's behalf." },
       { id: "d", text: "OAuth", rationale: "Correct. OAuth gives the application a scoped, revocable access token without sharing the owner's credentials." },
     ],
     correct: ["d"],
@@ -116,8 +116,8 @@ export const QUESTIONS_4_5_FEDERATION_SSO: Question[] = [
     stem: "Riverbend Water signs in to everything through one identity provider. The security manager asks how administrators would get in to repair it if the identity provider itself failed. Which arrangement is MOST appropriate?",
     choices: [
       { id: "a", text: "Give every administrator a second everyday account with the same password", rationale: "Duplicate everyday accounts with shared passwords add risk and would fail too if they depend on the identity provider." },
-      { id: "b", text: "Disable MFA for administrators so sign-in has fewer dependencies", rationale: "Weakening every administrator's sign-in all the time is far worse than one tightly controlled exception." },
-      { id: "c", text: "Allow the HVAC vendor's account to act as a backup administrator", rationale: "A third-party account should be limited to the contract's scope, never used as a route to full administration." },
+      { id: "b", text: "Local accounts for all staff on every system, kept in step by hand", rationale: "Hundreds of hand-managed local accounts recreate the sprawl that central identity was meant to end." },
+      { id: "c", text: "One shared administrator password known to the whole IT team", rationale: "A shared, widely known password has no accountability and is easily leaked." },
       { id: "d", text: "A small number of emergency access accounts with sealed credentials and an alert on every use", rationale: "Correct. Break-glass accounts exist for this outage; sealing them and alerting on use compensates for the controls they bypass." },
     ],
     correct: ["d"],
@@ -153,8 +153,8 @@ export const QUESTIONS_4_5_FEDERATION_SSO: Question[] = [
     pool: "practice",
     stem: "A packet capture at Harborview Dental shows an old application sending users' names and passwords in readable form to the directory server on TCP port 389. Which change fixes this with the LEAST disruption?",
     choices: [
-      { id: "a", text: "Move the directory to UDP port 161", rationale: "UDP 161 is SNMP. Changing ports does not encrypt anything, and this one belongs to another protocol." },
-      { id: "b", text: "Replace the directory with a SIEM", rationale: "A SIEM collects and correlates logs; it cannot authenticate users for the application." },
+      { id: "a", text: "Hash the passwords in the directory's database", rationale: "Hashing protects stored passwords; the application still sends them in the clear." },
+      { id: "b", text: "Place the application and the directory on one VLAN", rationale: "Segmentation narrows who can capture the traffic; the credentials are still readable." },
       { id: "c", text: "Protect the connection with TLS, using LDAPS on port 636 or StartTLS", rationale: "Correct. The application keeps using LDAP, but the bind now travels inside an encrypted session." },
       { id: "d", text: "Lengthen the minimum password to 16 characters", rationale: "A longer password sent in clear text is just as readable to anyone capturing the traffic." },
     ],
@@ -232,7 +232,7 @@ export const QUESTIONS_4_5_FEDERATION_SSO: Question[] = [
     choices: [
       { id: "a", text: "Require MFA at the identity provider", rationale: "Correct. The identity provider is the one place every sign-in passes through, so MFA there protects all 30 applications at once." },
       { id: "b", text: "Give users a different password for each application again", rationale: "That abandons SSO and returns to many weak, reused passwords and thirty places to deprovision." },
-      { id: "c", text: "Remove the applications' checks of the assertion signature to avoid sign-in failures", rationale: "Without signature checks an attacker could forge assertions; this makes the trust worthless." },
+      { id: "c", text: "Shorten the session timeout in every application", rationale: "Shorter sessions limit how long a stolen session lasts; a stolen password still signs in to everything." },
       { id: "d", text: "Replace SAML with LDAP simple binds from each application", rationale: "Each application would then handle the password itself, increasing exposure and adding no second factor." },
     ],
     correct: ["a"],

@@ -81,8 +81,8 @@ export const QUESTIONS_1_1_CONTROLS: Question[] = [
     choices: [
       { id: "a", text: "Require a stronger VPN encryption cipher", rationale: "Stronger encryption protects the tunnel but still trusts anything inside it." },
       { id: "b", text: "Evaluate identity and device health for each session", rationale: "Correct. Zero Trust removes trust based on network location and decides access per session with dynamic policy." },
-      { id: "c", text: "Add a second VPN concentrator for redundancy", rationale: "This improves availability, not trust decisions." },
-      { id: "d", text: "Move the applications to a separate, newer data center", rationale: "Relocating resources does not change the implicit trust granted to VPN users." },
+      { id: "c", text: "Require MFA once, at the moment the VPN connection is made", rationale: "A stronger sign-in helps, but every device on the VPN is still trusted for all applications afterwards." },
+      { id: "d", text: "Accept VPN connections from company offices only", rationale: "This ties trust even more closely to network location, which is what Zero Trust removes." },
     ],
     correct: ["b"],
     explanation:
@@ -102,7 +102,7 @@ export const QUESTIONS_1_1_CONTROLS: Question[] = [
     choices: [
       { id: "a", text: "Least privilege", rationale: "Correct. Access should be limited to what the assigned task (password resets) requires." },
       { id: "b", text: "Defense in depth", rationale: "Defense in depth is about layering controls, not sizing one account's permissions." },
-      { id: "c", text: "Non-repudiation", rationale: "Non-repudiation is about proving who performed an action." },
+      { id: "c", text: "Separation of duties", rationale: "Separation of duties splits one sensitive task between people. Here one person simply holds more rights than the job needs." },
       { id: "d", text: "Availability", rationale: "Reducing rights is not primarily an availability measure." },
     ],
     correct: ["a"],
@@ -203,8 +203,8 @@ export const QUESTIONS_1_1_CONTROLS: Question[] = [
     choices: [
       { id: "a", text: "Policy engine", rationale: "The policy engine makes the access decision but does not sit in the data path." },
       { id: "b", text: "Policy enforcement point", rationale: "Correct. The PEP enables, monitors and terminates connections between subject and resource." },
-      { id: "c", text: "Certificate authority", rationale: "A CA issues certificates; it is not the Zero Trust enforcement component." },
-      { id: "d", text: "SIEM", rationale: "A SIEM may feed signals to the policy engine but does not enforce connections." },
+      { id: "c", text: "Policy administrator", rationale: "The policy administrator carries out the engine's decision by signalling the enforcement point; it is not in the path of the connection." },
+      { id: "d", text: "Policy decision point", rationale: "The decision point is the policy engine and policy administrator together. It decides; the enforcement point sits in the path." },
     ],
     correct: ["b"],
     explanation: "NIST SP 800-207 separates the decision (policy engine and policy administrator) from enforcement (policy enforcement point).",

@@ -57,7 +57,7 @@ export const QUESTIONS_1_3_ENCRYPTION: Question[] = [
     stem: "Two servers need to agree on a shared AES key over the internet without ever transmitting the key. Which technique achieves this?",
     choices: [
       { id: "a", text: "Diffie-Hellman key exchange", rationale: "Correct. Each side combines its private value with the other's public value to compute the same secret." },
-      { id: "b", text: "Emailing the key in a password-protected ZIP", rationale: "The key still travels across the network, and the ZIP password must be shared too." },
+      { id: "b", text: "Encrypting the key with the other server's RSA public key", rationale: "This is key transport: the key itself still crosses the network, in encrypted form." },
       { id: "c", text: "Hashing the key before sending it", rationale: "A hash can't be reversed into the key, and sending it gives nothing usable." },
       { id: "d", text: "Using a longer AES key", rationale: "Key length does not solve the distribution problem." },
     ],
@@ -152,7 +152,7 @@ export const QUESTIONS_1_3_ENCRYPTION: Question[] = [
       { id: "a", text: "Elliptic curve cryptography", rationale: "Correct. ECC achieves comparable strength with much smaller keys and less computation." },
       { id: "b", text: "RSA with 8192-bit keys", rationale: "Very large RSA keys are slow and memory-intensive." },
       { id: "c", text: "3DES", rationale: "3DES is symmetric and deprecated; it doesn't provide public-key functions." },
-      { id: "d", text: "MD5", rationale: "MD5 is a broken hash, not public-key cryptography." },
+      { id: "d", text: "Diffie-Hellman with 4096-bit keys", rationale: "Classic Diffie-Hellman needs keys many times larger than elliptic curves for the same strength, which costs CPU and memory." },
     ],
     correct: ["a"],
     explanation: "ECC's smaller keys make it the usual choice for constrained devices such as IoT sensors and smart cards.",
@@ -224,8 +224,8 @@ export const QUESTIONS_1_3_ENCRYPTION: Question[] = [
     choices: [
       { id: "a", text: "Switch to an authenticated mode such as AES-GCM", rationale: "Correct. GCM hides patterns and detects tampering with an authentication tag." },
       { id: "b", text: "Use a unique nonce/IV for every message under the same key", rationale: "Correct. Modes like GCM require a unique nonce per message; reuse breaks their security." },
-      { id: "c", text: "Base64-encode the ciphertext twice", rationale: "Encoding adds no security." },
-      { id: "d", text: "Replace AES with DES for compatibility", rationale: "DES is weak and deprecated." },
+      { id: "c", text: "Switch to CBC mode with a fixed IV", rationale: "CBC hides patterns only with an unpredictable IV for each message, and it still has no integrity check." },
+      { id: "d", text: "Keep ECB but move to a 256-bit key", rationale: "A longer key does not stop ECB revealing repeated blocks, and nothing checks integrity." },
     ],
     correct: ["a", "b"],
     explanation: "ECB leaks patterns because identical plaintext blocks produce identical ciphertext. Authenticated encryption with unique nonces fixes both confidentiality and integrity gaps.",

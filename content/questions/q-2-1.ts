@@ -199,7 +199,7 @@ export const QUESTIONS_2_1: Question[] = [
     choices: [
       { id: "a", text: "A larger list of IP addresses", rationale: "IP indicators change quickly, so more of them has the same weakness." },
       { id: "b", text: "The group's tactics, techniques and procedures", rationale: "Correct. Behavior changes slowly, so detections built on TTPs last longer." },
-      { id: "c", text: "The group's CVSS score", rationale: "CVSS scores vulnerabilities, not threat actors." },
+      { id: "c", text: "The file hashes of the group's malware", rationale: "A hash changes with every rebuild of the malware, just as addresses change with new servers." },
       { id: "d", text: "The domain registration dates of past infrastructure", rationale: "Old infrastructure details are as short-lived as IPs." },
     ],
     correct: ["b"],
