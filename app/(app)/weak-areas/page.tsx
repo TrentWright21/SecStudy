@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { Badge, Button, Card, CardBody, CardHeader, EmptyState, PageHeader } from "@/components/ui";
+import { MakeCardFromQuestion } from "@/components/flashcards/make-card";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
 import { masteryAll } from "@/lib/state/derived";
@@ -98,9 +99,12 @@ export default function WeakAreasPage() {
                 return (
                   <li key={a.id} className="flex gap-2">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
-                    <span>
-                      <Badge>{topicLabel(a.objectiveId)}</Badge> <span className="text-muted">{q?.stem.slice(0, 140) ?? a.questionId}</span>
-                    </span>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p>
+                        <Badge>{topicLabel(a.objectiveId)}</Badge> <span className="text-muted">{q ? (q.stem.length > 140 ? `${q.stem.slice(0, 139).trimEnd()}…` : q.stem) : a.questionId}</span>
+                      </p>
+                      {q && <MakeCardFromQuestion questionId={q.id} />}
+                    </div>
                   </li>
                 );
               })}

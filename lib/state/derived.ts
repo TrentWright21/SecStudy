@@ -1,6 +1,7 @@
 /** Read-only views computed from AppState. No stored or invented numbers. */
 import type { AppState, ExamAttempt, PbqAttempt, QuestionAttempt } from "./types";
 import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARDS, LESSONS, LESSON_BY_ID, PBQ_BY_ID, QUESTIONS, QUESTION_BY_ID, isPrerequisite } from "@/lib/content";
+import { deckCard, isCustomCardId } from "./cards";
 import { pbqBenchmark, pbqOutcomes, type PbqBenchmark, type PbqOutcome } from "@/lib/pbq/stats";
 import { isBeingSat } from "@/lib/exams/attempt";
 import { mockBenchmark, pacing, pct, scoreExam, scoreExamPbqs, sittingToRemediate, weakestObjectives, type MockBenchmark, type SittingSummary } from "@/lib/exams/results";
@@ -68,11 +69,23 @@ export function masteryByDomain(results: MasteryResult[]) {
   }));
 }
 
+/** Cards due now, earliest first: written cards and the learner's own. A schedule whose card no longer exists is skipped. */
 export function dueCardIds(s: AppState, now: Date): string[] {
   return Object.values(s.srs)
-    .filter((c) => isDue(c, now))
+    .filter((c) => isDue(c, now) && deckCard(s, c.cardId))
     .sort((a, b) => (a.due < b.due ? -1 : 1))
     .map((c) => c.cardId);
+}
+
+/**
+ * Flashcard recall over the last 30 days, for the readiness benchmark: reviews
+ * of cards that had been reviewed before, counting the course's cards only.
+ * `own` is how many reviews of the learner's own cards were left out.
+ */
+export function flashcardRetention(s: AppState, now: Date): { n: number; recall: number | null; own: number } {
+  const recent = s.reviewLog.filter((r) => r.retrievability !== null && now.getTime() - new Date(r.at).getTime() < 30 * 86_400_000);
+  const counted = recent.filter((r) => !isCustomCardId(r.cardId));
+  return { n: counted.length, recall: counted.length ? counted.filter((r) => r.rating > 1).length / counted.length : null, own: recent.length - counted.length };
 }
 
 export function totalStudyMs(s: AppState, now: Date): number {

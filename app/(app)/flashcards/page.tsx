@@ -6,7 +6,9 @@ import { FlashcardReviewer } from "@/components/flashcards/reviewer";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
 import { dueCardIds } from "@/lib/state/derived";
-import { BLUEPRINT, FLASHCARDS, FLASHCARD_BY_ID, isPrerequisite, topicLabel } from "@/lib/content";
+import { BLUEPRINT, FLASHCARDS, isPrerequisite, topicLabel } from "@/lib/content";
+import { OwnCards } from "@/components/flashcards/own-cards";
+import { deckCard, isCustomCardId } from "@/lib/state/cards";
 import { introduceCards } from "@/lib/state/actions";
 import { currentRetrievability } from "@/lib/srs/fsrs";
 import { formatDate } from "@/lib/scheduling/dates";
@@ -15,24 +17,31 @@ function FlashcardsInner() {
   const params = useSearchParams();
   const state = useStore((s) => s.state);
   const apply = useStore((s) => s.apply);
-  const now = useNow();
-  const [mode, setMode] = useState<"due" | "browse" | null>(params.get("card") ? "browse" : null);
+  const tick = useNow();
+  // The clock ticks every 30 seconds. A card added since the last tick is due from the moment it was added, so the
+  // page never reads the deck against a time earlier than its last change.
+  const now = new Date(Math.max(tick.getTime(), Date.parse(state.updatedAt)));
+  const highlight = params.get("card");
+  // A link to a written card opens the list of written cards; a link to one of the learner's own goes to that section.
+  const [mode, setMode] = useState<"due" | "browse" | null>(highlight && !isCustomCardId(highlight) ? "browse" : null);
   const [domain, setDomain] = useState<string>("all");
   const due = dueCardIds(state, now);
-  const dueFiltered = due.filter((id) => domain === "all" || FLASHCARD_BY_ID.get(id)?.objectiveId.startsWith(domain + "."));
+  // "own" picks the learner's own cards; a domain also picks any of them filed under one of its objectives.
+  const inFilter = (id: string) => domain === "all" || (domain === "own" ? isCustomCardId(id) : Boolean(deckCard(state, id)?.objectiveId?.startsWith(domain + ".")));
+  const dueFiltered = due.filter(inFilter);
   const [queue, setQueue] = useState<string[] | null>(null);
-  const inDeck = Object.keys(state.srs).length;
+  const own = state.customCards.length;
+  const inDeck = Object.keys(state.srs).filter((id) => !isCustomCardId(id)).length;
   const reviewed = Object.values(state.srs).filter((c) => c.reps > 0);
   const rs = reviewed.map((c) => currentRetrievability(c, now)).filter((x): x is number => x !== null);
   const difficult = Object.values(state.srs).filter((c) => c.lapses >= 2 || c.difficulty > 7).map((c) => c.cardId);
-  const highlight = params.get("card");
 
   return (
     <div>
       <PageHeader title="Flashcards" description="Spaced repetition with FSRS (target 90% recall). Cards join your deck when you finish the lesson that introduces them." />
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Card className="p-4"><p className="text-xs text-muted">Due now</p><p className="text-2xl font-semibold">{due.length}</p></Card>
-        <Card className="p-4"><p className="text-xs text-muted">In your deck</p><p className="text-2xl font-semibold">{inDeck} <span className="text-sm text-muted">/ {FLASHCARDS.length} written</span></p></Card>
+        <Card className="p-4"><p className="text-xs text-muted">In your deck</p><p className="text-2xl font-semibold">{inDeck} <span className="text-sm text-muted">/ {FLASHCARDS.length} written</span></p>{own > 0 && <p className="text-xs text-muted" data-testid="own-count">plus {own} of your own</p>}</Card>
         <Card className="p-4"><p className="text-xs text-muted">Avg. predicted recall</p><p className="text-2xl font-semibold">{rs.length ? `${Math.round((rs.reduce((a, b) => a + b, 0) / rs.length) * 100)}%` : "No data"}</p></Card>
         <Card className="p-4"><p className="text-xs text-muted">Reviews logged</p><p className="text-2xl font-semibold">{state.reviewLog.length}</p></Card>
       </div>
@@ -53,6 +62,7 @@ function FlashcardsInner() {
                 <option value="all">All domains</option>
                 {BLUEPRINT.domains.map((d) => <option key={d.id} value={d.id}>{d.id}.0 {d.name}</option>)}
                 {FLASHCARDS.some((f) => isPrerequisite(f.objectiveId)) && <option value="0">Prerequisites (not on the exam)</option>}
+                {own > 0 && <option value="own">Your own cards</option>}
               </select>
               <Button onClick={() => setQueue(dueFiltered)} disabled={!dueFiltered.length}>Review {dueFiltered.length} due</Button>
               <Button variant="secondary" onClick={() => setQueue(difficult)} disabled={!difficult.length}>Difficult cards ({difficult.length})</Button>
@@ -83,9 +93,8 @@ function FlashcardsInner() {
               </CardBody>
             </Card>
           )}
-          <p className="text-xs text-muted">
-            Custom cards and cards created from missed questions are planned for Phase 5. {FLASHCARDS.length} cards are written so far, toward a target of 300-400.
-          </p>
+          <OwnCards highlight={highlight} />
+          <p className="text-xs text-muted">{FLASHCARDS.length} cards are written for the course. Your own cards are counted apart from them.</p>
         </div>
       )}
     </div>

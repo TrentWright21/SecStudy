@@ -3,7 +3,8 @@
  * persists. Keeping them pure makes them easy to unit test.
  */
 import type { AppState, ExamAttempt, LabAttempt, PbqAttempt, QuestionAttempt, StudySession } from "./types";
-import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARD_BY_ID, LAB_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, LAB_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import { CUSTOM_REVIEW_TOPIC, cleanCustomCard, customCardForQuestion, customCardProblems, deckCard, type CustomCardInput } from "./cards";
 import type { LabContext } from "@/lib/labs/schema";
 import type { PbqMode } from "@/lib/pbq/schema";
 import { initialResponse, isAnswered, sanitizeResponse } from "@/lib/pbq/response";
@@ -472,7 +473,7 @@ export function introduceCards(s: AppState, cardIds: string[], now: Date): AppSt
   const srs = { ...s.srs };
   let changed = false;
   for (const id of cardIds) {
-    if (!srs[id] && FLASHCARD_BY_ID.has(id)) {
+    if (!srs[id] && deckCard(s, id)) {
       srs[id] = newCardState(id, now);
       changed = true;
     }
@@ -481,16 +482,18 @@ export function introduceCards(s: AppState, cardIds: string[], now: Date): AppSt
 }
 
 export function reviewCard(s: AppState, cardId: string, rating: RatingName, now: Date): AppState {
-  const card = FLASHCARD_BY_ID.get(cardId);
+  const card = deckCard(s, cardId);
   const st = s.srs[cardId] ?? newCardState(cardId, now);
   if (!card) return s;
+  // A learner's own card is logged under a topic of its own, so that its reviews never reach an objective's mastery.
+  const objectiveId = card.custom || card.objectiveId === null ? CUSTOM_REVIEW_TOPIC : card.objectiveId;
   const { next, retrievability } = review(st, rating, now);
   const ratingNum = { again: 1, hard: 2, good: 3, easy: 4 }[rating];
   return touch(
     {
       ...s,
       srs: { ...s.srs, [cardId]: next },
-      reviewLog: [...s.reviewLog, { cardId, objectiveId: card.objectiveId, rating: ratingNum, at: now.toISOString(), retrievability }],
+      reviewLog: [...s.reviewLog, { cardId, objectiveId, rating: ratingNum, at: now.toISOString(), retrievability }],
     },
     now,
   );
@@ -500,6 +503,41 @@ export function toggleCardBookmark(s: AppState, cardId: string, now: Date): AppS
   const st = s.srs[cardId];
   if (!st) return s;
   return touch({ ...s, srs: { ...s.srs, [cardId]: { ...st, bookmarked: !st.bookmarked } } }, now);
+}
+
+/**
+ * Add one of the learner's own cards. It joins the deck at once and is due
+ * straight away. Nothing is added when the text cannot be saved (see
+ * customCardProblems); a question that already has a card keeps that card.
+ */
+export function addCustomCard(s: AppState, input: CustomCardInput, now: Date): { state: AppState; cardId: string | null } {
+  if (customCardProblems(input).length) return { state: s, cardId: null };
+  const c = cleanCustomCard(input);
+  const existing = c.questionId ? customCardForQuestion(s, c.questionId) : undefined;
+  if (existing) return { state: s, cardId: existing.id };
+  const stamp = now.getTime().toString(36);
+  let n = s.customCards.length + 1;
+  while (s.customCards.some((x) => x.id === `cc-${stamp}-${n}`)) n++;
+  const id = `cc-${stamp}-${n}`;
+  const iso = now.toISOString();
+  const state = touch({ ...s, customCards: [...s.customCards, { id, ...c, createdAt: iso, updatedAt: iso }], srs: { ...s.srs, [id]: newCardState(id, now) } }, now);
+  return { state, cardId: id };
+}
+
+/** Change the text or topic of one of the learner's own cards. Its schedule and its link to a question are kept. */
+export function updateCustomCard(s: AppState, cardId: string, input: CustomCardInput, now: Date): AppState {
+  const card = s.customCards.find((x) => x.id === cardId);
+  if (!card || customCardProblems(input).length) return s;
+  const c = cleanCustomCard({ ...input, questionId: card.questionId });
+  return touch({ ...s, customCards: s.customCards.map((x) => (x.id === cardId ? { ...x, ...c, updatedAt: now.toISOString() } : x)) }, now);
+}
+
+/** Remove one of the learner's own cards and its schedule. Reviews already logged stay in the history. */
+export function deleteCustomCard(s: AppState, cardId: string, now: Date): AppState {
+  if (!s.customCards.some((x) => x.id === cardId)) return s;
+  const srs = { ...s.srs };
+  delete srs[cardId];
+  return touch({ ...s, customCards: s.customCards.filter((x) => x.id !== cardId), srs }, now);
 }
 
 // ---------------------------------------------------------------- lessons

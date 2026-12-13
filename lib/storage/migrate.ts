@@ -23,6 +23,8 @@ const MIGRATIONS: Record<number, Migration> = {
     schemaVersion: 5,
     exams: Array.isArray(doc.exams) ? doc.exams.map((x) => (x && typeof x === "object" ? { pbqIds: [], pbqResponses: {}, ...x } : x)) : doc.exams,
   }),
+  // 5 -> 6: the learner's own flashcards.
+  5: (doc) => ({ ...doc, schemaVersion: 6, customCards: Array.isArray(doc.customCards) ? doc.customCards : [] }),
 };
 
 export class ImportError extends Error {}

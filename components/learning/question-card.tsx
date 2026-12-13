@@ -7,6 +7,7 @@ import { scoreAnswer } from "@/lib/scoring/scoring";
 import { orderChoices } from "@/lib/scoring/choice-order";
 import { topicColor, topicLabel } from "@/lib/content";
 import { AskTutor } from "@/components/ai/ask-tutor";
+import { MakeCardFromQuestion } from "@/components/flashcards/make-card";
 
 export interface QuestionResult {
   selected: string[];
@@ -110,6 +111,9 @@ export function QuestionCard({
               <AskTutor mode="explain-mistake" questionId={q.id} selected={selected} label="Explain my mistake" />
             </div>
           )}
+          <div className="mt-3">
+            <MakeCardFromQuestion questionId={q.id} />
+          </div>
         </div>
       )}
     </div>

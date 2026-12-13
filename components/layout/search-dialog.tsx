@@ -5,9 +5,10 @@ import { Search } from "lucide-react";
 import { BLUEPRINT, FLASHCARDS, LESSONS, topicLabel } from "@/lib/content";
 import { NAV } from "./nav";
 import { cn } from "@/components/ui";
+import { useStore } from "@/lib/state/store";
 
 interface Hit {
-  kind: "Page" | "Objective" | "Lesson" | "Term" | "Flashcard";
+  kind: "Page" | "Objective" | "Lesson" | "Term" | "Flashcard" | "Your card";
   title: string;
   detail?: string;
   href: string;
@@ -61,7 +62,12 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
-  const results = useMemo(() => searchIndex((INDEX ??= buildIndex()), q), [q]);
+  // The learner's own cards are searched with the course content. They change, so they are not kept in INDEX.
+  const customCards = useStore((s) => s.state.customCards);
+  const results = useMemo(() => {
+    const own: Hit[] = customCards.map((c) => ({ kind: "Your card", title: c.front.slice(0, 120), detail: c.back.slice(0, 160), href: `/flashcards?card=${c.id}#own-cards`, text: `${c.front} ${c.back} ${c.note}` }));
+    return searchIndex([...(INDEX ??= buildIndex()), ...own], q);
+  }, [q, customCards]);
 
   const go = (h: Hit) => {
     onClose();

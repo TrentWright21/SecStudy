@@ -8,7 +8,7 @@ import { z } from "zod";
 import { LabAttemptSchema } from "@/lib/labs/schema";
 import { PbqModeSchema, PbqResponseSchema } from "@/lib/pbq/schema";
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 const isoDateTime = z.iso.datetime({ offset: true });
 const isoDate = z.iso.date();
@@ -155,6 +155,28 @@ export const SrsCardStateSchema = z.object({
 });
 export type SrsCardState = z.infer<typeof SrsCardStateSchema>;
 
+/**
+ * A flashcard the learner wrote, by hand or from a question. It is reviewed
+ * and scheduled like a written card (its FSRS state is in `srs` under the same
+ * id), but it is the learner's own text: it never counts toward mastery or the
+ * readiness benchmarks.
+ */
+export const CUSTOM_CARD_LIMITS = { front: 600, back: 600, note: 1500 } as const;
+export const CustomCardSchema = z.object({
+  id: z.string().regex(/^cc-[a-z0-9-]+$/),
+  front: z.string().min(1).max(CUSTOM_CARD_LIMITS.front),
+  back: z.string().min(1).max(CUSTOM_CARD_LIMITS.back),
+  /** Optional extra text shown under the answer. */
+  note: z.string().max(CUSTOM_CARD_LIMITS.note).default(""),
+  /** An exam objective or prerequisite topic the learner filed it under, for filtering only. */
+  objectiveId: z.string().nullable(),
+  /** The question it was made from, if any. One card per question. */
+  questionId: z.string().nullable(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+});
+export type CustomCard = z.infer<typeof CustomCardSchema>;
+
 export const ReviewLogSchema = z.object({
   cardId: z.string(),
   objectiveId: z.string(),
@@ -201,6 +223,8 @@ export const AppStateSchema = z.object({
   /** Lab attempts, oldest first. At most one per lab is open (not every task graded yet). */
   labs: z.array(LabAttemptSchema),
   srs: z.record(z.string(), SrsCardStateSchema),
+  /** The learner's own flashcards (added in schema version 6), oldest first. */
+  customCards: z.array(CustomCardSchema),
   reviewLog: z.array(ReviewLogSchema),
   lessons: z.record(z.string(), LessonProgressSchema),
   notes: z.array(NoteSchema),

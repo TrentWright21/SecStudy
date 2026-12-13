@@ -3,7 +3,7 @@ import { CheckCircle2, CircleDashed, XCircle } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { firstAttemptSuccess, masteryAll, masteryByDomain, mockExamBenchmark, pbqReadiness } from "@/lib/state/derived";
+import { firstAttemptSuccess, flashcardRetention, masteryAll, masteryByDomain, mockExamBenchmark, pbqReadiness } from "@/lib/state/derived";
 
 type Verdict = "met" | "not-met" | "no-data";
 
@@ -21,7 +21,6 @@ function Row({ verdict, title, detail }: { verdict: Verdict; title: string; deta
   );
 }
 
-const MONTH = 30 * 86_400_000;
 
 /**
  * The readiness benchmarks, computed from the learner's own work. They are
@@ -47,8 +46,10 @@ export function ReadinessBenchmarks() {
   const lowDomains = domains.filter((d) => d.score !== null && d.score < 80);
   const scoredDomains = domains.filter((d) => d.score !== null);
 
-  const recent = state.reviewLog.filter((r) => r.retrievability !== null && now.getTime() - new Date(r.at).getTime() < MONTH);
-  const recall = recent.length ? recent.filter((r) => r.rating > 1).length / recent.length : null;
+  // Flashcard retention: the course's cards only. Reviews of the learner's own cards are left out.
+  const retention = flashcardRetention(state, now);
+  const recall = retention.recall;
+  const ownNote = retention.own > 0 ? ` Reviews of your own cards (${retention.own}) are not counted.` : "";
 
   // Unseen-question success: first attempts at exam-objective questions only, outside the diagnostic.
   const first = firstAttemptSuccess(state);
@@ -98,7 +99,7 @@ export function ReadinessBenchmarks() {
         <Row
           verdict={recall === null ? "no-data" : recall >= 0.85 ? "met" : "not-met"}
           title="Good flashcard retention (85%+ recalled in the last 30 days)"
-          detail={recall === null ? "No flashcard reviews in the last 30 days." : `${Math.round(recall * 100)}% of ${recent.length} reviews were recalled (rated Hard, Good or Easy).`}
+          detail={(recall === null ? "No repeat reviews of the course's cards in the last 30 days. A card's first review does not count, because there is nothing to recall yet." : `${Math.round(recall * 100)}% of ${retention.n} reviews were recalled (rated Hard, Good or Easy).`) + ownNote}
         />
         <Row
           verdict={firstAcc === null ? "no-data" : first.n >= 100 && firstAcc >= 0.85 ? "met" : "not-met"}

@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bookmark, BookmarkCheck, RotateCcw } from "lucide-react";
 import { Badge, Button, Kbd, cn } from "@/components/ui";
-import { FLASHCARD_BY_ID, topicColor, topicLabel } from "@/lib/content";
+import { topicColor, topicLabel } from "@/lib/content";
+import { deckCard } from "@/lib/state/cards";
 import { useStore } from "@/lib/state/store";
 import { reviewCard, toggleCardBookmark } from "@/lib/state/actions";
 import { newCardState, previewIntervals, type RatingName } from "@/lib/srs/fsrs";
@@ -22,11 +23,12 @@ const RATINGS: { name: RatingName; label: string; key: string; cls: string }[] =
 export function FlashcardReviewer({ cardIds, onDone }: { cardIds: string[]; onDone?: (reviewed: number) => void }) {
   const apply = useStore((s) => s.apply);
   const srs = useStore((s) => s.state.srs);
+  const customCards = useStore((s) => s.state.customCards);
   const [queue, setQueue] = useState<string[]>(cardIds);
   const [flipped, setFlipped] = useState(false);
   const [reviewed, setReviewed] = useState(0);
   const id = queue[0];
-  const card = id ? FLASHCARD_BY_ID.get(id) : undefined;
+  const card = id ? deckCard({ customCards }, id) : undefined;
   const state = id ? srs[id] : undefined;
   const intervals = useMemo(() => (id ? previewIntervals(state ?? newCardState(id, new Date()), new Date()) : null), [id, state]);
 
@@ -83,14 +85,14 @@ export function FlashcardReviewer({ cardIds, onDone }: { cardIds: string[]; onDo
         aria-label={flipped ? "Card answer. Click to show question." : "Card question. Click to reveal answer."}
       >
         <div className="absolute left-4 top-3 flex gap-1.5">
-          <Badge color={topicColor(card.objectiveId)}>{topicLabel(card.objectiveId)}</Badge>
-          <Badge>{card.kind}</Badge>
+          {card.objectiveId && <Badge color={topicColor(card.objectiveId)}>{topicLabel(card.objectiveId)}</Badge>}
+          <Badge>{card.custom ? "your card" : card.kind}</Badge>
         </div>
-        <p className="text-lg font-medium">{card.front}</p>
+        <p className={card.front.length > 220 ? "whitespace-pre-line text-base font-medium" : "whitespace-pre-line text-lg font-medium"}>{card.front}</p>
         {flipped ? (
           <div className="mt-5 border-t border-border pt-5">
-            <p className="text-base">{card.back}</p>
-            {card.note && <p className="mt-2 text-sm text-muted">{card.note}</p>}
+            <p className="whitespace-pre-line text-base">{card.back}</p>
+            {card.note && <p className="mt-2 whitespace-pre-line text-sm text-muted">{card.note}</p>}
           </div>
         ) : (
           <p className="mt-5 text-xs text-muted">Recall the answer, then flip</p>
