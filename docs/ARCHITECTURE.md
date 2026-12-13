@@ -52,6 +52,7 @@ lib/
   pbq/                  performance-based questions: schema, responses, scoring, integrity checks, statistics
   labs/                 labs: schema, grading, records, integrity checks, the tutor walk-through prompt
   analytics/            figures for the Analytics page and the weekly report (pure, from stored state)
+  readiness/            benchmarks, overall count, study areas and recommended actions for the Exam Readiness page (pure)
   validation/           content validator
   ai/ retrieval/        tutor provider adapters and grounding (Phase 6)
 scripts/                validate-content.ts, generate-docs.ts
@@ -188,6 +189,17 @@ A curriculum day is a list of blocks (default 10 review / 25 learn / 10 practice
 - **Charts** (`components/analytics/`): `chart-kit.tsx` has the shared pieces (`ChartCard` with its chart-or-table toggle, `DataTable`, `Legend`, `ChartTip`, `StatTile`, axis and grid styles); `charts.tsx` has the Recharts charts; `grids.tsx` has the ones built from plain elements (time bars, accuracy meters, the mastery heatmap, the day strip, the missed-concepts table); `weekly-report-card.tsx` is the report. Every chart has a text alternative and, where it has rows, a table view of the same numbers. Where the page moves cards around under a filter, each card has a React key, so its toggle state stays with it.
 - **Colour** (`app/globals.css`): `--chart-1` and `--chart-2` are the two series colours, `--chart-quiet` and `--chart-axis` the recessive ones, `--seq-1` to `--seq-5` a single-hue ramp for the heatmap with `--seq-ink-1` to `--seq-ink-5` as the text colour on each step, all defined for both themes (in the dark theme more is lighter). They were checked with a palette validator against each theme's background: lightness band, chroma, separation under simulated colour-vision deficiency, and contrast. The one warning is the light theme's orange at 2.88:1 against white, which is why two-series charts carry a legend and a table view. Text is never drawn in a series colour, and status colours are not used for series.
 - **Tests**: `tests/helpers/analytics-history.ts` builds one nine-day history with known answers; `tests/unit/analytics.test.ts` checks every figure against it by hand-computed values, and `tests/e2e/analytics.spec.ts` loads the same history into the browser under a fixed clock in U.S. Central time.
+
+## Exam readiness
+
+- **One module** (`lib/readiness/readiness.ts`, pure): the Exam Readiness page, the Day 60 readiness review and the dashboard all read it. Thresholds are in `READINESS_RULES`.
+- **Benchmarks** (`readinessBenchmarks`): six checks, each `met`, `not-met` or `no-data` (not measurable yet), with the wording shown on screen. The mock exam and PBQ rules stay in `lib/exams/results.ts` and `lib/pbq/stats.ts`.
+- **Overall** (`overallReadiness`): a count of benchmarks met and nothing else. It is never a score or a probability; a unit test rejects such wording. `all-met` only when every benchmark is met, `nothing-yet` when none can be measured.
+- **By domain and objective**: `domainReadiness` (mastery, objectives with enough evidence, the domain's share of the latest full-length sitting, verdict against 80%); `objectiveReadiness` (mastery, whether six different questions are answered, whether it is taught). An objective is taught when every study day whose lesson is filed under it is completed (`taughtObjectiveIds`); the days come from the lessons, not from a day's `objectiveIds`, because a review day lists objectives it does not teach.
+- **Areas** (`studyAreas`): the union of three rules, each giving its own reason: the Weak Areas rule (`weakAreas` in `lib/state/derived.ts`), the three objectives missed most in the latest mock exam (`weakestObjectives`, the same three a remediation day drills), and objectives taught but with thin evidence. Order: weak areas in their own order, then the exam's, then thin evidence by domain weight.
+- **Actions** (`recommendedActions`): fixed rules in a fixed order (plan, evidence, domains, mock exams, PBQs, flashcards, unseen questions), each with a link. Mock exam and PBQ actions wait until those days are reached or one has been attempted.
+- **Other figures**: `coverageSummary` (days, lessons, objectives taught and evidenced, plus `completionEstimate` from the analytics module), `unseenByWeek` (credit on first attempts per Monday week, null for a week with none), `practiceExamAverage` (first sittings only, a raw percentage).
+- **Screens**: `app/(app)/readiness/page.tsx` reuses the analytics pieces (`ChartCard`, `StatTile`, `ExamTrendChart`, `MasteryHeatmap`) and adds `WeeklyUnseenChart`; `components/readiness/benchmarks.tsx` has the benchmark rows and `VerdictIcon` (an icon whose accessible name is the verdict, so color never carries it alone).
 
 ## AI tutor (Phase 6 design; minimal endpoint exists)
 

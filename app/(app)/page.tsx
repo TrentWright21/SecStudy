@@ -6,7 +6,6 @@ import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
 import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, OBJECTIVE_BY_ID } from "@/lib/content";
 import {
-  curriculumCoverage,
   examSittings,
   daysUntilExam,
   dueCardIds,
@@ -19,6 +18,7 @@ import {
   totalStudyMs,
 } from "@/lib/state/derived";
 import { activeSession } from "@/lib/state/actions";
+import { coverageSummary, overallReadiness, practiceExamAverage, readinessBenchmarks } from "@/lib/readiness/readiness";
 import { MASTERY_LABEL } from "@/lib/mastery/mastery";
 import { formatDate, toISODate } from "@/lib/scheduling/dates";
 
@@ -47,7 +47,9 @@ export default function DashboardPage() {
   const domains = masteryByDomain(mastery);
   const due = dueCardIds(state, now).length;
   const hours = totalStudyMs(state, now) / 3_600_000;
-  const cov = curriculumCoverage();
+  const examAverage = practiceExamAverage(state);
+  const readiness = overallReadiness(readinessBenchmarks(state, now));
+  const coverage = coverageSummary(state, now);
   const completedCount = sched.days.filter((d) => d.status === "completed").length;
   const week = minutesByDay(state, now, 7);
   const scored = mastery.filter((m) => m.score !== null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
@@ -150,17 +152,33 @@ export default function DashboardPage() {
                 <dt className="text-xs text-muted">Latest mock exam</dt>
                 <dd className="text-lg font-semibold">{lastExam ? `${lastExam.pctCorrect}% correct` : "No exams yet"}</dd>
               </div>
-              <div className="col-span-2 rounded-lg bg-surface-2 p-2.5">
-                <dt className="text-xs text-muted">Sub-topics with authored lessons</dt>
+              <div className="rounded-lg bg-surface-2 p-2.5" data-testid="dash-exam-average">
+                <dt className="text-xs text-muted">Mock exam average</dt>
+                <dd>
+                  <span className="text-lg font-semibold tabular-nums">{examAverage.pct === null ? "None yet" : `${examAverage.pct}%`}</span>
+                  <span className="block text-[11px] text-muted">{examAverage.pct === null ? "first sittings only" : `fully correct, over ${examAverage.sittings} first sitting${examAverage.sittings === 1 ? "" : "s"}`}</span>
+                </dd>
+              </div>
+              <div className="rounded-lg bg-surface-2 p-2.5" data-testid="dash-readiness">
+                <dt className="text-xs text-muted">Readiness benchmarks</dt>
+                <dd>
+                  <span className="text-lg font-semibold tabular-nums">
+                    {readiness.met} of {readiness.total} met
+                  </span>
+                  <Link href="/readiness" className="block text-[11px] text-muted hover:text-text">
+                    A count of checks, not a prediction. Details →
+                  </Link>
+                </dd>
+              </div>
+              <div className="col-span-2 rounded-lg bg-surface-2 p-2.5" data-testid="dash-coverage">
+                <dt className="text-xs text-muted">Objectives taught</dt>
                 <dd className="text-sm">
-                  {cov.covered} of {cov.total}
-                  <ProgressBar className="mt-1.5" value={cov.covered} max={cov.total} label="Content coverage" />
+                  {coverage.objectivesTaught} of {coverage.totalObjectives}
+                  <span className="text-xs text-muted"> · {coverage.objectivesEvidenced} with enough practice evidence</span>
+                  <ProgressBar className="mt-1.5" value={coverage.objectivesTaught} max={coverage.totalObjectives} label="Objectives taught" />
                 </dd>
               </div>
             </dl>
-            <Link href="/readiness" className="text-xs text-muted hover:text-text">
-              Estimated readiness: see the readiness page →
-            </Link>
           </CardBody>
         </Card>
       </div>

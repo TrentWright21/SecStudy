@@ -386,7 +386,7 @@ export default function AnalyticsPage() {
             head: ["Sitting", "Date", "Fully correct", "Questions", "Sitting of this form"],
             rows: exams.map((p) => [`#${p.n} ${p.title}`, shortDay(p.date), p.pct === null ? "none on this topic" : `${p.pct}% (${p.correct})`, p.total, p.firstSitting ? "First" : "Repeat"]),
           }}
-          empty={exams.length === 0 ? "No mock exam submitted in this range. The first is on Day 53; all five are on the Mock Exams page." : undefined}
+          empty={exams.length === 0 ? "No mock exam submitted in this range. The first is on Day 52; all five are on the Practice Exams page." : undefined}
           testId="chart-exams"
         >
           <ExamTrendChart points={exams} benchmark={topic ? undefined : benchmark.threshold} />

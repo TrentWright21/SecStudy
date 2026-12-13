@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, PolarAngleAxis, PolarGri
 import type { AccuracyRow, DayMinutes, DomainMastery, ExamPoint, ReviewDay, WeekRow } from "@/lib/analytics/analytics";
 import { shortDay } from "@/lib/analytics/weekly-report";
 import type { PbqOutcome } from "@/lib/pbq/stats";
+import type { WeekAccuracy } from "@/lib/readiness/readiness";
 import { PBQ_BY_ID } from "@/lib/content";
 import { formatDate, localDate } from "@/lib/scheduling/dates";
 import { ChartTip, QUIET, REFERENCE_GUTTER, SERIES_1, SERIES_2, axisStyle, baselineStyle, crosshair, dotStyle, duration, gridStyle, hoverBand, referenceLabel, referenceStyle } from "./chart-kit";
@@ -271,6 +272,37 @@ export function RecallChart({ days, benchmark }: { days: ReviewDay[]; benchmark:
           />
           <ReferenceLine y={benchmark} {...referenceStyle} label={referenceLabel(`Benchmark ${benchmark}%`)} />
           <Line dataKey="recallPct" stroke={SERIES_1} strokeWidth={2} connectNulls isAnimationActive={false} dot={dotStyle(SERIES_1)} />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Credit on first attempts per week. A week with no first attempt has no point, and the line breaks there. */
+export function WeeklyUnseenChart({ weeks, benchmark }: { weeks: WeekAccuracy[]; benchmark: number }) {
+  const rows = weeks.map((w) => ({ ...w, label: formatDate(w.weekStart) }));
+  return (
+    <div className="h-56" role="img" aria-label="Line chart of credit earned on first attempts at questions, per week. The table view has the same numbers.">
+      <ResponsiveContainer>
+        <LineChart data={rows} margin={{ ...margin, right: REFERENCE_GUTTER, left: 4 }}>
+          <CartesianGrid {...gridStyle} />
+          <XAxis dataKey="label" {...baselineStyle} interval="preserveStartEnd" minTickGap={28} padding={{ left: 16, right: 16 }} />
+          <YAxis {...axisStyle} width={38} domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={pctTick} />
+          <Tooltip
+            cursor={crosshair}
+            isAnimationActive={false}
+            content={
+              <ChartTip<WeekAccuracy>
+                render={(w) => ({
+                  title: `Week of ${shortDay(w.weekStart)}`,
+                  rows: w.pct === null ? [] : [{ value: `${w.pct}%`, name: "credit on first attempts", color: SERIES_1 }],
+                  note: w.n ? `${plural(w.n, "first attempt")}.` : "No first attempts this week.",
+                })}
+              />
+            }
+          />
+          <ReferenceLine y={benchmark} {...referenceStyle} label={referenceLabel(`Benchmark ${benchmark}%`)} />
+          <Line dataKey="pct" stroke={SERIES_1} strokeWidth={2} isAnimationActive={false} dot={dotStyle(SERIES_1)} />
         </LineChart>
       </ResponsiveContainer>
     </div>
