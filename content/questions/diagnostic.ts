@@ -533,7 +533,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
     choices: [
       { id: "a", text: "Configurations become version-controlled and peer-reviewed", rationale: "Correct. Code can be reviewed, scanned before deployment and compared against what is actually running." },
       { id: "b", text: "IaC automatically encrypts every resource it deploys", rationale: "IaC deploys whatever the template says; encryption still has to be specified." },
-      { id: "c", text: "Access control is no longer needed on the cloud account", rationale: "The pipeline identity and the repository both need strong access control; IaC makes them high-value targets." },
+      { id: "c", text: "Manual changes in the portal become impossible", rationale: "Templates do not block the portal by themselves; detecting drift from the templates is a separate control." },
       { id: "d", text: "The cloud provider becomes responsible for the configuration", rationale: "Under the shared responsibility model, the customer still owns its configuration." },
     ],
     correct: ["a"],
@@ -966,7 +966,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       { id: "a", text: "Exclude break-glass accounts from automated disablement and require human approval before acting on executive and privileged accounts", rationale: "Correct. High-impact actions on critical accounts need a human in the loop, and emergency access must remain available." },
       { id: "b", text: "Give the playbook a global administrator role so it can act faster", rationale: "More privilege increases the blast radius of automation mistakes." },
       { id: "c", text: "Add a threshold that pauses the playbook and pages an analyst if more than a set number of accounts are disabled in a short window", rationale: "Correct. A circuit breaker stops runaway automation before it causes a large outage." },
-      { id: "d", text: "Turn off logging of automated actions to reduce SIEM volume", rationale: "Removing logs eliminates accountability and makes the problem harder to investigate." },
+      { id: "d", text: "Run the playbook only outside business hours", rationale: "The time of day does not make the wrong disablement of a critical account any safer." },
       { id: "e", text: "Remove the anomaly detector and rely on users to report suspicious sign-ins", rationale: "This discards a useful detection rather than fixing how its output is acted on." },
     ],
     correct: ["a", "c"],
@@ -1037,7 +1037,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       { id: "b", text: "Boot the laptop normally to see which files the user opened most recently", rationale: "Booting the original changes timestamps, logs and other data, contaminating the evidence." },
       { id: "c", text: "Record every handoff of the drive and image, with names, dates, times and purpose, on a chain of custody form", rationale: "Correct. Chain of custody documents who had the evidence at every moment, which supports its integrity in court." },
       { id: "d", text: "Analyze the original drive directly to save time, keeping the image as a backup", rationale: "Analysis should be done on a verified copy so the original stays unaltered." },
-      { id: "e", text: "Compress the image and discard the hash values to save storage", rationale: "Without the original hashes, there is no way to show the image is unchanged." },
+      { id: "e", text: "Hash only the image, since the original drive will be locked away", rationale: "Without a hash of the original there is nothing to show that the image matches it." },
     ],
     correct: ["a", "c"],
     explanation:
@@ -1184,7 +1184,7 @@ export const DIAGNOSTIC_QUESTIONS: Question[] = [
       "Northwind receives notice of a lawsuit involving a former product line. Its email system automatically deletes messages older than 90 days under the retention policy. What should the organization do FIRST regarding relevant email?",
     choices: [
       { id: "a", text: "Let the retention policy continue as normal, since it is an approved policy", rationale: "Destroying relevant records after litigation is anticipated can be treated as spoliation, even if a policy normally allows it." },
-      { id: "b", text: "Export all company email to a public cloud share for the lawyers", rationale: "This creates a new data exposure and is not a controlled preservation method." },
+      { id: "b", text: "Ask each employee involved to save their own relevant emails", rationale: "Preservation cannot be left to individuals while automatic deletion continues; the hold must suspend it." },
       { id: "c", text: "Place a legal hold on the relevant custodians' mailboxes so nothing is deleted", rationale: "Correct. A legal hold overrides routine deletion and preserves potentially relevant data." },
       { id: "d", text: "Delete the former product line's email to reduce legal exposure", rationale: "Deliberately destroying evidence is illegal and could lead to sanctions." },
     ],

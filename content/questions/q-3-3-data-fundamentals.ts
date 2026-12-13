@@ -78,8 +78,8 @@ export const QUESTIONS_3_3_DATA_FUNDAMENTALS: Question[] = [
     choices: [
       { id: "a", text: "Full-disk encryption", rationale: "Correct. It protects stored data (at rest) on lost devices." },
       { id: "b", text: "TLS on the company website", rationale: "TLS protects data in transit, not stored data on a stolen laptop." },
-      { id: "c", text: "A longer screen saver delay", rationale: "That weakens, not strengthens, protection." },
-      { id: "d", text: "A split-tunnel VPN", rationale: "VPNs protect traffic, not the disk." },
+      { id: "c", text: "A power-on password in the firmware", rationale: "The drive can be removed and read in another computer." },
+      { id: "d", text: "An always-on VPN", rationale: "A VPN protects data in transit, not files on a stolen disk." },
     ],
     correct: ["a"],
     explanation: "Match the control to the state: encryption at rest for stored data.",
@@ -134,7 +134,7 @@ export const QUESTIONS_3_3_DATA_FUNDAMENTALS: Question[] = [
     choices: [
       { id: "a", text: "Give the admin a separate standard account for daily work", rationale: "Correct. Malware from email or web then runs without admin rights." },
       { id: "b", text: "Block the admin from using email", rationale: "Impractical, and doesn't address the risky account use." },
-      { id: "c", text: "Share the admin account with the help desk to spread the workload", rationale: "That removes accountability and spreads privilege." },
+      { id: "c", text: "Require MFA on the domain admin account", rationale: "MFA protects the sign-in; malware arriving by email still runs with domain admin rights." },
       { id: "d", text: "Increase the admin password length only", rationale: "Helpful, but malware running as the admin still gets full rights." },
     ],
     correct: ["a"],
@@ -171,8 +171,8 @@ export const QUESTIONS_3_3_DATA_FUNDAMENTALS: Question[] = [
     choices: [
       { id: "a", text: "Encrypting the connection, for example with TLS or an IPsec VPN", rationale: "Correct. The data is in transit." },
       { id: "b", text: "Full-disk encryption on the central server", rationale: "That protects data at rest on the server, not on the cellular link." },
-      { id: "c", text: "Classifying the readings as public", rationale: "A label doesn't protect the data." },
-      { id: "d", text: "A screen privacy filter", rationale: "That addresses data in use on a display." },
+      { id: "c", text: "Hashing each reading before it is sent", rationale: "The server could not recover a reading from its hash." },
+      { id: "d", text: "Masking the readings on the server's screens", rationale: "Masking controls what viewers see, not what crosses the network." },
     ],
     correct: ["a"],
     explanation: "Data in transit is protected by encrypting the channel.",
@@ -209,8 +209,8 @@ export const QUESTIONS_3_3_DATA_FUNDAMENTALS: Question[] = [
     choices: [
       { id: "a", text: "Least-privilege access and automatic session timeouts", rationale: "Correct. Data in use is decrypted, so limit who can open it and protect the endpoint." },
       { id: "b", text: "Stronger disk encryption on the clinic PCs and the database server", rationale: "Disk encryption protects data at rest, not data open in memory." },
-      { id: "c", text: "Moving to a split-tunnel VPN", rationale: "That doesn't protect data being viewed." },
-      { id: "d", text: "Reclassifying records as public", rationale: "That lowers protection." },
+      { id: "c", text: "Tokenizing the records held in backups", rationale: "Backups are data at rest; the gap named is data in use on screens and in open sessions." },
+      { id: "d", text: "A longer key for the transport encryption", rationale: "Protection in transit is already in place; the exposure is while records are in use." },
     ],
     correct: ["a"],
     explanation: "Protect data in use with access control, session limits, endpoint security, and where available secure enclaves.",
@@ -228,8 +228,8 @@ export const QUESTIONS_3_3_DATA_FUNDAMENTALS: Question[] = [
     choices: [
       { id: "a", text: "Staff and systems know how each piece of data must be handled", rationale: "Correct. Labels drive handling rules." },
       { id: "b", text: "Security spending can focus on the most sensitive or critical data", rationale: "Correct. Controls scale with the label." },
-      { id: "c", text: "All data can then be stored unencrypted", rationale: "Classification usually increases protection for sensitive data." },
-      { id: "d", text: "It removes the need for access control", rationale: "Labels inform access control; they don't replace it." },
+      { id: "c", text: "Data no longer needs a named owner", rationale: "Classification is usually set by the owner; it does not remove the role." },
+      { id: "d", text: "Retention periods no longer apply", rationale: "Retention is set separately, often by law." },
     ],
     correct: ["a", "b"],
     explanation: "Classification tells people and tools how to handle data and lets the organization apply stronger controls where they matter most.",
