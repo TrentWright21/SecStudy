@@ -178,7 +178,7 @@ export const MOCK_2_D2: Question[] = [
     type: "single",
     stem: "An infostealer infection at Lakeside Outfitters is found to have copied the work passwords that staff had saved in their web browsers. Which change BEST reduces this browser-based risk?",
     choices: [
-      { id: "a", text: "Tell staff to keep their passwords in a spreadsheet on the shared drive", rationale: "A spreadsheet is unprotected and even easier to steal." },
+      { id: "a", text: "Raise the minimum password length to 16 characters", rationale: "Length makes a password harder to guess. An infostealer copies saved passwords whatever their length." },
       { id: "b", text: "Have staff use one long password everywhere, so that nothing ever needs to be saved", rationale: "Reusing one password means a single theft opens every system." },
       { id: "c", text: "Deploy a managed password manager protected by strong authentication and MFA", rationale: "Correct. A password manager concentrates credentials, so it must be a managed one that is strongly protected." },
       { id: "d", text: "Clear the browsing history on every computer each evening", rationale: "Saved passwords are not kept in the browsing history, and clearing it does not protect them." },
@@ -200,9 +200,9 @@ export const MOCK_2_D2: Question[] = [
     choices: [
       { id: "a", text: "Revoke a pass as soon as it is reported lost", rationale: "Correct. A lost pass works for whoever finds it until it is revoked." },
       { id: "b", text: "Require photo badges to be worn where they can be seen", rationale: "Correct. Visible photo badges let staff notice a person with no badge or with someone else's." },
-      { id: "c", text: "Turn off Bluetooth discovery on the meeting room equipment", rationale: "That addresses a signal-based vector, not access passes." },
-      { id: "d", text: "Block macros in documents that arrive by email", rationale: "That addresses an attachment-based vector, not access passes." },
-      { id: "e", text: "Move the office printers onto their own network segment", rationale: "That addresses an IoT-based vector, not access passes." },
+      { id: "c", text: "Add a second camera covering the main entrance", rationale: "A camera records who comes in. It does not cancel a lost card or make badges visible." },
+      { id: "d", text: "Fit an access vestibule at the staff entrance", rationale: "A vestibule stops tailgating. A lost card that still works opens it like any other card." },
+      { id: "e", text: "Issue dated stickers to visitors at reception", rationale: "Visitor stickers manage guests. The findings are about staff passes: a lost card left active and badges not worn." },
     ],
     correct: ["a", "b"],
     explanation: "Badges and cards can be lost, shared, stolen or cloned. The controls are to revoke lost passes immediately, to require photo badges to be visible, and to pair the card with a PIN for sensitive areas.",

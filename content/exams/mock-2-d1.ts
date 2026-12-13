@@ -54,9 +54,9 @@ export const MOCK_2_D1: Question[] = [
       "Last review:        never",
     choices: [
       { id: "a", text: "Give the account a much longer password and leave its access as it is", rationale: "A longer password makes the account harder to guess, but it would still hold far more access than the job needs." },
-      { id: "b", text: "Rename the account so that its purpose is less obvious", rationale: "Hiding the name does not reduce what a compromised account can reach." },
+      { id: "b", text: "Keep its groups, but allow it to log on only between 01:00 and 03:00 each night", rationale: "A time limit narrows when the account can be misused, but it would still be a domain administrator. Least privilege removes access the task does not need." },
       { id: "c", text: "Remove Domain Admins and interactive logon; keep only the backup rights", rationale: "Correct. Least privilege gives a service only the access its assigned task needs, which limits what an attacker gains if the account is compromised." },
-      { id: "d", text: "Add the account to more groups so that the backup never fails for lack of access", rationale: "That widens the blast radius. Least privilege removes access the task does not need." },
+      { id: "d", text: "Move it to a separate organizational unit for service accounts", rationale: "Where the account sits in the directory changes nothing about what it can reach." },
     ],
     correct: ["c"],
     explanation: "Least privilege means giving users, services and processes only the access needed for their assigned tasks, and no more. It limits the blast radius: a compromised account can reach only what it was allowed to reach. Regular access reviews are how excess rights like these are found and removed.",

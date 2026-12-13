@@ -88,7 +88,7 @@ export const MOCK_2_D4: Question[] = [
     stem: "An engineer at Northgate Robotics copies restricted drawings from a company laptop to a personal USB drive during a flight, with no network connection. The company's DLP inspects email and web uploads at the network edge, and it saw nothing. Which addition would have stopped the copy?",
     choices: [
       { id: "a", text: "A centralized web proxy with stricter category filtering", rationale: "A proxy sees only the traffic that passes through it. A copy to a USB drive never touches the network." },
-      { id: "b", text: "DKIM signing on outbound mail", rationale: "DKIM lets receivers check that a message really came from the sending domain. It does not control where files are copied." },
+      { id: "b", text: "Stricter DLP rules on the mail gateway", rationale: "Mail rules inspect messages as they leave. A copy to a USB drive on a laptop with no connection never passes the gateway." },
       { id: "c", text: "Endpoint DLP, enforced by an agent on the laptop", rationale: "Correct. Endpoint DLP watches copying to USB drives, printing and browser uploads on the device itself, wherever the device is." },
       { id: "d", text: "A network intrusion prevention system on the office LAN", rationale: "A network IPS inspects traffic on the office network. The laptop was offline and no traffic was involved." },
     ],

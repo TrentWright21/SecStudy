@@ -293,7 +293,7 @@ export const MOCK_1_D1: Question[] = [
     choices: [
       { id: "a", text: "An HSM in each laptop; a TPM for payment signing", rationale: "This is reversed. A TPM is the chip built into each computer, and it is not designed for high-volume shared signing." },
       { id: "b", text: "A secure enclave in each laptop; tokenization for payment signing", rationale: "Tokenization replaces sensitive values with tokens. It does not hold or use signing keys." },
-      { id: "c", text: "A key management system in each laptop; steganography for payment signing", rationale: "Steganography hides data inside other data. It has nothing to do with protecting signing keys." },
+      { id: "c", text: "A key management system in each laptop; a secure enclave for payment signing", rationale: "A key management system administers keys across many systems; it does not bind one laptop's key to that laptop's hardware. A secure enclave protects keys inside a single device's processor, not in an appliance shared by several servers." },
       { id: "d", text: "A TPM in each laptop; an HSM for payment signing", rationale: "Correct. A TPM binds keys to one device. An HSM is a dedicated, tamper-resistant device for high-volume key operations." },
     ],
     correct: ["d"],

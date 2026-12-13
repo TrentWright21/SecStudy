@@ -137,7 +137,7 @@ export const MOCK_2_D5: Question[] = [
       { id: "b", text: "Revoke the bureau's access to Copperline's systems", rationale: "Correct. When the agreement ends, the vendor's access ends with it." },
       { id: "c", text: "Ask the bureau for a new SOC 2 report", rationale: "An attestation is evidence for monitoring a vendor you still use." },
       { id: "d", text: "Have the payroll data returned or destroyed, and close the bureau's entry in the vendor registry", rationale: "Correct. The data should not stay with a vendor that no longer needs it, and the registry should show that the relationship is over." },
-      { id: "e", text: "Send the bureau a request for quotation", rationale: "A request for quotation belongs to vendor selection, at the start of a relationship." },
+      { id: "e", text: "Schedule next year's right-to-audit visit", rationale: "An audit visit belongs to monitoring a vendor that is still in use. This relationship is ending." },
     ],
     correct: ["b", "d"],
     explanation: "Vendor monitoring covers the end of the relationship as well as its course. When an agreement concludes, access is revoked, data is returned or destroyed, and the vendor registry entry is closed.",
