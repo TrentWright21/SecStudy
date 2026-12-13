@@ -8,6 +8,7 @@ import { orderChoices } from "@/lib/scoring/choice-order";
 import { topicColor, topicLabel } from "@/lib/content";
 import { AskTutor } from "@/components/ai/ask-tutor";
 import { MakeCardFromQuestion } from "@/components/flashcards/make-card";
+import { AttachNote } from "@/components/notes/attach-note";
 import { inPracticeBank } from "@/lib/quiz/builder";
 import { BookmarkQuestion } from "./bookmark-question";
 
@@ -114,8 +115,9 @@ export function QuestionCard({
               <AskTutor mode="explain-mistake" questionId={q.id} selected={selected} label="Explain my mistake" />
             </div>
           )}
-          <div className="mt-3">
+          <div className="mt-3 space-y-2">
             <MakeCardFromQuestion questionId={q.id} />
+            <AttachNote questionId={q.id} />
           </div>
         </div>
       )}

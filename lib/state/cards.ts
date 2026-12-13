@@ -5,6 +5,7 @@
  */
 import { FLASHCARD_BY_ID, OBJECTIVE_BY_ID, PREREQUISITE_BY_ID, QUESTION_BY_ID } from "@/lib/content";
 import type { Flashcard, Question } from "@/lib/content/schemas";
+import { daysBetween, localDate } from "@/lib/scheduling/dates";
 import { CUSTOM_CARD_LIMITS, type AppState, type CustomCard } from "./types";
 
 export const CUSTOM_CARD_PREFIX = "cc-";
@@ -86,4 +87,42 @@ export function cardDraftFromQuestion(q: Question): CustomCardInput & { needsRew
     questionId: q.id,
     needsRewrite: Boolean(q.exhibit),
   };
+}
+
+// ------------------------------------------------------------ review history
+
+export const RATING_NAMES = ["again", "hard", "good", "easy"] as const;
+
+export interface CardReview {
+  at: string;
+  /** The learner's local date of the review. */
+  date: string;
+  rating: (typeof RATING_NAMES)[number];
+  /** Predicted recall just before the review, 0..1; null on the first review of a card. */
+  retrievability: number | null;
+  /** Whole local days since the review before it; null for the first. */
+  daysSincePrevious: number | null;
+}
+
+export interface CardHistory {
+  /** Every logged review of the card, newest first. */
+  reviews: CardReview[];
+  /** How many of them were rated "again". */
+  again: number;
+}
+
+/**
+ * A card's reviews, read from the review log (the log is never trimmed, and a
+ * deleted own card keeps its entries). Works for written cards and own cards.
+ */
+export function cardHistory(s: Pick<AppState, "reviewLog">, cardId: string): CardHistory {
+  const log = s.reviewLog.filter((r) => r.cardId === cardId).sort((a, b) => a.at.localeCompare(b.at));
+  const reviews: CardReview[] = log.map((r, i) => ({
+    at: r.at,
+    date: localDate(r.at),
+    rating: RATING_NAMES[r.rating - 1],
+    retrievability: r.retrievability,
+    daysSincePrevious: i === 0 ? null : daysBetween(localDate(log[i - 1].at), localDate(r.at)),
+  }));
+  return { reviews: reviews.reverse(), again: log.filter((r) => r.rating === 1).length };
 }

@@ -11,6 +11,7 @@ import {
 } from "@/lib/state/actions";
 import { useStore } from "@/lib/state/store";
 import { formatDate, localDate } from "@/lib/scheduling/dates";
+import { CardHistoryView } from "./card-details";
 import { CustomCardForm } from "./custom-card-form";
 
 const clip = (text: string, max: number) =>
@@ -152,6 +153,16 @@ export function OwnCards({ highlight }: { highlight?: string | null }) {
                             </span>
                           )}
                         </div>
+                        {st && st.reps > 0 && (
+                          <details className="text-sm">
+                            <summary className="cursor-pointer text-xs text-muted hover:text-text">
+                              Review history
+                            </summary>
+                            <div className="mt-2">
+                              <CardHistoryView cardId={c.id} />
+                            </div>
+                          </details>
+                        )}
                         {deleting === c.id && (
                           <div
                             className="flex flex-wrap items-center gap-2 rounded-lg bg-danger/10 px-3 py-2"

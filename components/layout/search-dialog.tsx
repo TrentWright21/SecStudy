@@ -2,13 +2,13 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { BLUEPRINT, FLASHCARDS, LESSONS, REFERENCE_LIBRARY, topicLabel } from "@/lib/content";
+import { BLUEPRINT, FLASHCARDS, FLASHCARD_BY_ID, LESSONS, REFERENCE_LIBRARY, topicLabel } from "@/lib/content";
 import { NAV } from "./nav";
 import { cn } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 
 interface Hit {
-  kind: "Page" | "Objective" | "Reference" | "Lesson" | "Term" | "Flashcard" | "Your card";
+  kind: "Page" | "Objective" | "Reference" | "Lesson" | "Term" | "Flashcard" | "Your card" | "Card note";
   title: string;
   detail?: string;
   href: string;
@@ -66,10 +66,16 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const [sel, setSel] = useState(0);
   // The learner's own cards are searched with the course content. They change, so they are not kept in INDEX.
   const customCards = useStore((s) => s.state.customCards);
+  const srs = useStore((s) => s.state.srs);
   const results = useMemo(() => {
     const own: Hit[] = customCards.map((c) => ({ kind: "Your card", title: c.front.slice(0, 120), detail: c.back.slice(0, 160), href: `/flashcards?card=${c.id}#own-cards`, text: `${c.front} ${c.back} ${c.note}` }));
-    return searchIndex([...(INDEX ??= buildIndex()), ...own], q);
-  }, [q, customCards]);
+    // So are the notes the learner put on written cards.
+    const noted: Hit[] = Object.values(srs).flatMap((c) => {
+      const card = c.note ? FLASHCARD_BY_ID.get(c.cardId) : undefined;
+      return card ? [{ kind: "Card note" as const, title: card.front, detail: c.note.slice(0, 160), href: `/flashcards?card=${card.id}`, text: `${c.note} ${card.front}` }] : [];
+    });
+    return searchIndex([...(INDEX ??= buildIndex()), ...own, ...noted], q);
+  }, [q, customCards, srs]);
 
   const go = (h: Hit) => {
     onClose();

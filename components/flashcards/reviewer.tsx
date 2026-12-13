@@ -7,6 +7,7 @@ import { deckCard } from "@/lib/state/cards";
 import { useStore } from "@/lib/state/store";
 import { reviewCard, toggleCardBookmark } from "@/lib/state/actions";
 import { newCardState, previewIntervals, type RatingName } from "@/lib/srs/fsrs";
+import { CardHistoryView, CardNote } from "./card-details";
 
 const RATINGS: { name: RatingName; label: string; key: string; cls: string }[] = [
   { name: "again", label: "Again", key: "1", cls: "border-danger/50 hover:bg-danger/10" },
@@ -19,6 +20,8 @@ const RATINGS: { name: RatingName; label: string; key: string; cls: string }[] =
  * Reviews a fixed queue of card IDs. "Again" puts the card back at the end of
  * this session's queue so it is seen again before finishing.
  * Keyboard: Space/Enter flips, 1-4 rate.
+ * Once the answer is showing, the learner's own note on the card and the
+ * card's review history sit under the rating buttons.
  */
 export function FlashcardReviewer({ cardIds, onDone }: { cardIds: string[]; onDone?: (reviewed: number) => void }) {
   const apply = useStore((s) => s.apply);
@@ -51,7 +54,7 @@ export function FlashcardReviewer({ cardIds, onDone }: { cardIds: string[]; onDo
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
       if (!card) return;
       if (e.key === " " || e.key === "Enter") {
-        if (t?.tagName === "BUTTON") return;
+        if (t?.tagName === "BUTTON" || t?.tagName === "SUMMARY") return;
         e.preventDefault();
         setFlipped((f) => !f);
       } else if (flipped && ["1", "2", "3", "4"].includes(e.key)) {
@@ -119,6 +122,18 @@ export function FlashcardReviewer({ cardIds, onDone }: { cardIds: string[]; onDo
           </Button>
         )}
       </div>
+      {flipped && state && (
+        <div className="space-y-3 border-t border-border pt-3" data-testid="card-extras">
+          {/* One of the learner's own cards already carries their note, edited with the card. */}
+          {!card.custom && <CardNote key={card.id} cardId={card.id} />}
+          <details className="group text-sm">
+            <summary className="cursor-pointer text-muted hover:text-text">Review history</summary>
+            <div className="mt-2">
+              <CardHistoryView cardId={card.id} />
+            </div>
+          </details>
+        </div>
+      )}
     </div>
   );
 }

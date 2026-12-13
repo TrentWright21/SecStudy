@@ -6,6 +6,7 @@ import { orderChoices } from "@/lib/scoring/choice-order";
 import { topicColor, topicLabel } from "@/lib/content";
 import { ChoiceList } from "@/components/learning/question-card";
 import { MakeCardFromQuestion } from "@/components/flashcards/make-card";
+import { AttachNote } from "@/components/notes/attach-note";
 
 /**
  * One mock exam question. While the exam is open it shows only what the real
@@ -58,8 +59,9 @@ export function ExamQuestion({
         <div className="rounded-lg border border-border bg-surface-2 p-4 text-sm">
           {selected.length === 0 && <p className="mb-1 font-medium text-warning">You left this question unanswered.</p>}
           <p className="text-muted">{q.explanation}</p>
-          <div className="mt-3">
+          <div className="mt-3 space-y-2">
             <MakeCardFromQuestion questionId={q.id} />
+            <AttachNote questionId={q.id} />
           </div>
         </div>
       )}

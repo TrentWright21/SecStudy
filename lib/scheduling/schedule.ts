@@ -11,7 +11,13 @@
  *    sessions) and the plan is flagged `overloaded` with an explanation and the
  *    earliest exam date that would restore one session per study day.
  *    The exam date is never moved automatically.
- * 5. Manual reschedules (template day -> date) override automatic placement.
+ * 5. Manual reschedules (template day -> date) override automatic placement:
+ *    the day goes on the date the learner chose, that date is taken out of the
+ *    dates the other days are spread over, and a chosen date that has passed
+ *    without the day being done is forgotten (the day is placed automatically
+ *    again). `rescheduleProblem` says which dates can be chosen.
+ * 6. `nextDay` is the first day not yet done in date order. Without manual
+ *    moves it is the lowest-numbered one; with them it follows the learner's order.
  */
 import type { CurriculumDay } from "@/lib/content/schemas";
 import { addDays, daysBetween, maxDate, weekday } from "./dates";
@@ -35,6 +41,8 @@ export interface ScheduledDay {
   minutes: number;
   status: "completed" | "today" | "upcoming" | "missed-rescheduled";
   extended: boolean;
+  /** True when the learner put this day on its date by hand. */
+  manual: boolean;
 }
 
 export interface Schedule {
@@ -42,6 +50,8 @@ export interface Schedule {
   byDate: Map<string, ScheduledDay[]>;
   /** Lowest template day not yet completed, or null when finished. */
   currentDay: number | null;
+  /** The day to study next: the first one not yet completed in date order (see rule 6), or null when finished. */
+  nextDay: number | null;
   remainingDays: number;
   remainingStudyDates: number;
   overloaded: boolean;
@@ -76,7 +86,7 @@ export function buildSchedule(input: ScheduleInput): Schedule {
   const days: ScheduledDay[] = [];
   for (const c of sorted) {
     const date = completed[c.day];
-    if (date) days.push({ templateDay: c.day, date, minutes: dayMinutes(c), status: "completed", extended: c.extended });
+    if (date) days.push({ templateDay: c.day, date, minutes: dayMinutes(c), status: "completed", extended: c.extended, manual: false });
   }
 
   const remaining = sorted.filter((c) => !completed[c.day]);
@@ -118,11 +128,12 @@ export function buildSchedule(input: ScheduleInput): Schedule {
       minutes: dayMinutes(c),
       status: date === today ? "today" : wasScheduledBefore ? "missed-rescheduled" : "upcoming",
       extended: c.extended,
+      manual: false,
     });
   });
   for (const c of manual) {
     const date = reschedules[c.day];
-    days.push({ templateDay: c.day, date, minutes: dayMinutes(c), status: date === today ? "today" : "upcoming", extended: c.extended });
+    days.push({ templateDay: c.day, date, minutes: dayMinutes(c), status: date === today ? "today" : "upcoming", extended: c.extended, manual: true });
   }
 
   days.sort((a, b) => (a.date === b.date ? a.templateDay - b.templateDay : a.date < b.date ? -1 : 1));
@@ -151,6 +162,7 @@ export function buildSchedule(input: ScheduleInput): Schedule {
   }
 
   const currentDay = remaining.length ? remaining[0].day : null;
+  const nextDay = days.find((d) => d.status !== "completed")?.templateDay ?? null;
   const totalPlannedMinutes = days.reduce((s, d) => s + d.minutes, 0);
 
   let message: string;
@@ -168,6 +180,7 @@ export function buildSchedule(input: ScheduleInput): Schedule {
     days,
     byDate,
     currentDay,
+    nextDay,
     remainingDays: remaining.length,
     remainingStudyDates: dates.length + manualDates.size,
     overloaded,
@@ -181,4 +194,20 @@ export function buildSchedule(input: ScheduleInput): Schedule {
 /** How many template days the learner "should" have finished before `today` on the original plan. */
 export function expectedDayByDate(startDate: string, today: string, studyDays: number[]): number {
   return studyDates(startDate, today, studyDays).length;
+}
+
+/**
+ * Why a study day cannot be moved to a date by hand, as a sentence; null when
+ * it can. A day may be moved to any date from today up to the day before the
+ * exam, whether or not it is one of the preferred study days, and whether or
+ * not another day is already there.
+ */
+export function rescheduleProblem(args: { curriculum: CurriculumDay[]; completed: Record<number, string>; examDate: string; today: string; day: number; date: string }): string | null {
+  const { day, date, today, examDate } = args;
+  if (!args.curriculum.some((c) => c.day === day)) return `There is no study day ${day}.`;
+  if (args.completed[day]) return `Day ${day} is already done.`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || addDays(date, 0) !== date) return "Choose a date.";
+  if (date < today) return "That date has passed. Choose today or a later date.";
+  if (date >= examDate) return "Choose a date before your exam date. To study later than that, move the exam date in Settings.";
+  return null;
 }

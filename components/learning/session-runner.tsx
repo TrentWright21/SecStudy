@@ -81,7 +81,7 @@ export function SessionRunner() {
   const sched = scheduleFor(state, now);
   const open = activeSession(state);
   const requested = Number(params.get("day")) || null;
-  const dayNum = open?.templateDay ?? requested ?? sched.currentDay;
+  const dayNum = open?.templateDay ?? requested ?? sched.nextDay;
   const day = CURRICULUM.find((d) => d.day === dayNum);
 
   if (!day) {
@@ -112,9 +112,9 @@ export function SessionRunner() {
               ))}
             </ol>
             <p className="mt-4 text-sm text-muted">Completion: {day.completion}</p>
-            {open === undefined && sched.currentDay !== day.day && (
+            {open === undefined && sched.nextDay !== day.day && (
               <p className="mt-2 text-sm text-warning">
-                This is not your next scheduled day (that is day {sched.currentDay}). You can still study it.
+                This is not your next scheduled day (that is day {sched.nextDay}). You can still study it.
               </p>
             )}
             <Button size="lg" className="mt-5" onClick={() => apply((s, t) => startSession(s, day.day, t))} data-testid="start-session">

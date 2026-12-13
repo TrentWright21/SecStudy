@@ -2,7 +2,7 @@
  * Pure state transitions. The zustand store (store.ts) calls these and then
  * persists. Keeping them pure makes them easy to unit test.
  */
-import type { AppState, ExamAttempt, LabAttempt, PbqAttempt, QuestionAttempt, StudySession } from "./types";
+import { CARD_NOTE_LIMIT, type AppState, type ExamAttempt, type LabAttempt, type PbqAttempt, type QuestionAttempt, type StudySession } from "./types";
 import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, LAB_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
 import { CUSTOM_REVIEW_TOPIC, cleanCustomCard, customCardForQuestion, customCardProblems, deckCard, type CustomCardInput } from "./cards";
 import type { LabContext } from "@/lib/labs/schema";
@@ -13,6 +13,7 @@ import { formStatus, MOCK_EXAM_PBQS, serveOrder, type ExamSpec } from "@/lib/exa
 import { scoreAnswer } from "@/lib/scoring/scoring";
 import { newCardState, review, type RatingName } from "@/lib/srs/fsrs";
 import { localDate, toISODate } from "@/lib/scheduling/dates";
+import { rescheduleProblem } from "@/lib/scheduling/schedule";
 
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2));
 /** A new record id. Call it from an event handler or an action, never while rendering. */
@@ -111,6 +112,25 @@ export function completedDays(s: AppState): Record<number, string> {
   const out: Record<number, string> = {};
   for (const x of s.sessions) if (x.completedAt) out[x.templateDay] ??= localDate(x.completedAt);
   return out;
+}
+
+/**
+ * Put a study day on a date chosen by hand. The other days are spread around
+ * it (lib/scheduling/schedule.ts, rule 5). Nothing changes when the date
+ * cannot be chosen (rescheduleProblem).
+ */
+export function rescheduleDay(s: AppState, templateDay: number, date: string, now: Date): AppState {
+  const problem = rescheduleProblem({ curriculum: CURRICULUM, completed: completedDays(s), examDate: s.settings.examDate, today: toISODate(now), day: templateDay, date });
+  if (problem || s.reschedules[String(templateDay)] === date) return s;
+  return touch({ ...s, reschedules: { ...s.reschedules, [String(templateDay)]: date } }, now);
+}
+
+/** Give a study day back to the automatic plan. */
+export function clearReschedule(s: AppState, templateDay: number, now: Date): AppState {
+  if (!(String(templateDay) in s.reschedules)) return s;
+  const reschedules = { ...s.reschedules };
+  delete reschedules[String(templateDay)];
+  return touch({ ...s, reschedules }, now);
 }
 
 // ---------------------------------------------------------------- questions
@@ -511,6 +531,19 @@ export function toggleCardBookmark(s: AppState, cardId: string, now: Date): AppS
   const st = s.srs[cardId];
   if (!st) return s;
   return touch({ ...s, srs: { ...s.srs, [cardId]: { ...st, bookmarked: !st.bookmarked } } }, now);
+}
+
+/**
+ * Save the learner's personal note on a card in their deck (a written card or
+ * one of their own). The text is trimmed and cut at the limit; an empty note
+ * removes it. The note is kept through reviews (see toState in lib/srs/fsrs.ts).
+ */
+export function setCardNote(s: AppState, cardId: string, text: string, now: Date): AppState {
+  const st = s.srs[cardId];
+  if (!st) return s;
+  const note = text.trim().slice(0, CARD_NOTE_LIMIT);
+  if (note === st.note) return s;
+  return touch({ ...s, srs: { ...s.srs, [cardId]: { ...st, note } } }, now);
 }
 
 /**

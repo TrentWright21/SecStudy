@@ -73,11 +73,11 @@ All of a learner's progress is one versioned document, `AppState` (`lib/state/ty
 | `profile`, `settings` | Name, onboarding time, start/exam dates, minutes per day, study weekdays, experience, theme |
 | `sessions[]` | Study sessions: template day, date, active ms (pauses excluded), running-since timestamp, current block, completed blocks, reflection |
 | `attempts[]` | Every question answer: question, objective, selection, correct, score (partial credit), difficulty, first attempt, confidence, context, time taken |
-| `srs{}` | FSRS card state per flashcard (+ bookmark, personal note) |
+| `srs{}` | FSRS card state per flashcard (+ bookmark, and a personal note of up to 2,000 characters set by `setCardNote`). A card's review history is not stored here: `cardHistory` (`lib/state/cards.ts`) reads it from `reviewLog[]` |
 | `customCards[]` | The learner's own flashcards (added in schema version 6): id (`cc-…`), front, back, note, an optional topic (an objective or prerequisite id, used for filtering only), the question the card was made from if any (at most one card per question), created and updated times. Its FSRS state is in `srs{}` under the same id |
 | `reviewLog[]` | Every flashcard rating with prior retrievability. A review of the learner's own card is logged with `objectiveId: "custom"`, so it can never match an objective |
 | `lessons{}` | Lesson progress: started, completed, sections viewed, time |
-| `notes[]` | Markdown notes with tags, links to lessons or questions |
+| `notes[]` | Markdown notes with tags. A note may carry a `lessonId` or a `questionId`: set by "Add a note" on a lesson or under a question's explanation (`components/notes/attach-note.tsx`), and by the end-of-day reflection (the day's first lesson). `lib/state/notes.ts` holds the pure rules: cleaning, `notesFor`, what the Notes page shows for an attachment, the filter and the Markdown export |
 | `bookmarks` | `questions[]`: ids of bookmarked questions, which the Question Bank can draw a quiz from. `flashcards[]` is unused: a card's bookmark is kept on its entry in `srs{}` |
 | `reschedules{}` | Manual template-day to date overrides |
 | `labs[]` | Lab attempts (added in schema version 4): lab id, where it was run (the Labs page, or a lesson or study day), the graded result of each task (right, total, retries, time), which hints were opened, which solutions were opened before their task was graded, start, last-change and finish times. Whether a task was met or a lab passed is not stored; it is recomputed from these |
@@ -119,7 +119,8 @@ Not built yet; the Settings page says so.
 2. Remaining days are placed on remaining study dates (from today, on preferred weekdays, before the exam date).
 3. Enough dates: one session per date, spare dates become buffer days at the end.
 4. Too few dates (missed days): sessions are spread evenly so some dates hold two, the plan is flagged **overloaded**, and the app explains how many sessions remain versus days, and the earliest exam date that restores one session per day. **The exam date is never moved automatically.**
-5. Manual reschedules override automatic placement.
+5. Manual reschedules (`reschedules`: template day to date, set with the Move control on the Roadmap) override automatic placement: the day goes on the chosen date, that date is taken out of the dates the other days are spread over, and a chosen date that has passed without the day being done is ignored. `rescheduleProblem` is the one rule for which dates can be chosen (today up to the day before the exam, any weekday, not a finished day); the form and the `rescheduleDay` action both use it.
+6. `nextDay` is the first day not yet done in date order, and it is the day the dashboard and Today's Session serve. Without a manual move it equals `currentDay` (the lowest-numbered day not done); with one it follows the learner's order.
 
 Because placement is recomputed from today each time, missing days never pushes the plan past the exam date indefinitely.
 

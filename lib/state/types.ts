@@ -137,6 +137,9 @@ export type PbqAttempt = z.infer<typeof PbqAttemptSchema>;
 export { LabAttemptSchema };
 export type { LabAttempt } from "@/lib/labs/schema";
 
+/** The longest personal note a card can carry. */
+export const CARD_NOTE_LIMIT = 2000;
+
 /** Serialized ts-fsrs card state. Dates as ISO strings. */
 export const SrsCardStateSchema = z.object({
   cardId: z.string(),
@@ -151,7 +154,8 @@ export const SrsCardStateSchema = z.object({
   state: z.number().int().min(0).max(3),
   last_review: isoDateTime.nullable(),
   bookmarked: z.boolean().default(false),
-  note: z.string().max(2000).default(""),
+  /** The learner's personal note on this card (setCardNote). */
+  note: z.string().max(CARD_NOTE_LIMIT).default(""),
 });
 export type SrsCardState = z.infer<typeof SrsCardStateSchema>;
 

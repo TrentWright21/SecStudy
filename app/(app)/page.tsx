@@ -41,7 +41,7 @@ export default function DashboardPage() {
   const sched = scheduleFor(state, now);
   const today = toISODate(now);
   const todays = sched.byDate.get(today)?.filter((d) => d.status !== "completed") ?? [];
-  const current = sched.currentDay ? CURRICULUM.find((d) => d.day === sched.currentDay)! : null;
+  const current = sched.nextDay ? CURRICULUM.find((d) => d.day === sched.nextDay)! : null;
   const open = activeSession(state);
   const mastery = masteryAll(state, now);
   const domains = masteryByDomain(mastery);
