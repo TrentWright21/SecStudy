@@ -11,7 +11,7 @@ import { OwnCards } from "@/components/flashcards/own-cards";
 import { deckCard, isCustomCardId } from "@/lib/state/cards";
 import { introduceCards } from "@/lib/state/actions";
 import { currentRetrievability } from "@/lib/srs/fsrs";
-import { formatDate } from "@/lib/scheduling/dates";
+import { formatDate, localDate } from "@/lib/scheduling/dates";
 
 function FlashcardsInner() {
   const params = useSearchParams();
@@ -82,7 +82,7 @@ function FlashcardsInner() {
                         <Badge>{topicLabel(f.objectiveId)}</Badge>
                         <span className="min-w-0 flex-1"><span className="font-medium">{f.front}</span> <span className="text-muted">· {f.back}</span></span>
                         {st ? (
-                          <span className="text-xs text-muted">Next: {formatDate(st.due.slice(0, 10))} · {st.reps} reviews · {st.lapses} lapses</span>
+                          <span className="text-xs text-muted">Next: {formatDate(localDate(st.due))} · {st.reps} reviews · {st.lapses} lapses</span>
                         ) : (
                           <Button size="sm" variant="secondary" onClick={() => apply((s, t) => introduceCards(s, [f.id], t))}>Add to deck</Button>
                         )}

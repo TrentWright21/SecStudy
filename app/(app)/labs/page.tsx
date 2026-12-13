@@ -9,12 +9,12 @@ import { useStore } from "@/lib/state/store";
 import { BLUEPRINT, CURRICULUM, LABS, LAB_BY_ID, LESSON_BY_ID } from "@/lib/content";
 import { LAB_PASS_PCT, type Lab } from "@/lib/labs/schema";
 import { labRecord, summarizeLabs, type LabRecord } from "@/lib/labs/stats";
-import { formatDate } from "@/lib/scheduling/dates";
+import { formatDate, localDate } from "@/lib/scheduling/dates";
 
 function statusText(lab: Lab, r: LabRecord): string {
   const tasks = (n: number) => `${n} of ${lab.tasks.length} ${lab.tasks.length === 1 ? "task" : "tasks"}`;
   const open = r.open ? ` A new attempt is in progress: ${tasks(r.open.grade.graded)} graded.` : "";
-  if (r.status === "passed") return `Passed on ${formatDate(r.passedAt!.slice(0, 10))}. Finished ${r.finished.length} ${r.finished.length === 1 ? "time" : "times"}.${open}`;
+  if (r.status === "passed") return `Passed on ${formatDate(localDate(r.passedAt!))}. Finished ${r.finished.length} ${r.finished.length === 1 ? "time" : "times"}.${open}`;
   if (r.status === "completed") return `Finished, not passed yet: best attempt met ${tasks(r.best!.grade.met)}.${open}`;
   if (r.status === "in-progress") return `In progress: ${tasks(r.open!.grade.graded)} graded.`;
   return "Not started.";

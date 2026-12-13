@@ -255,7 +255,7 @@ export default function DashboardPage() {
                 {activity.map((a, i) => (
                   <li key={i} className="flex justify-between gap-2">
                     <span className="truncate">{a.text}</span>
-                    <span className="shrink-0 text-muted">{formatDate(a.at.slice(0, 10))}</span>
+                    <span className="shrink-0 text-muted">{formatDate(a.date)}</span>
                   </li>
                 ))}
               </ul>

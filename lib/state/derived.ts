@@ -24,7 +24,7 @@ import {
 } from "@/lib/scheduling/review-sets";
 import type { CurriculumDay } from "@/lib/content/schemas";
 import { buildSchedule, type Schedule } from "@/lib/scheduling/schedule";
-import { addDays, daysBetween, toISODate } from "@/lib/scheduling/dates";
+import { addDays, daysBetween, localDate, toISODate } from "@/lib/scheduling/dates";
 import { computeMastery, rollup, type MasteryResult } from "@/lib/mastery/mastery";
 import { isDue } from "@/lib/srs/fsrs";
 import { activeSession, completedDays } from "./actions";
@@ -140,7 +140,7 @@ export function totalStudyMs(s: AppState, now: Date): number {
 
 /** Consecutive study days (by completed sessions), allowing today to still be pending. */
 export function streak(s: AppState, now: Date): number {
-  const days = new Set(s.sessions.filter((x) => x.completedAt).map((x) => x.completedAt!.slice(0, 10)));
+  const days = new Set(s.sessions.filter((x) => x.completedAt).map((x) => localDate(x.completedAt!)));
   const allowed = new Set(s.settings.studyDays);
   let d = toISODate(now);
   if (!days.has(d)) d = addDays(d, -1);
@@ -189,22 +189,30 @@ export function curriculumCoverage() {
   return { covered: covered.size, total };
 }
 
+/** The latest things recorded, newest first. `date` is the local date; `at` only orders the list. */
 export function recentActivity(s: AppState, limit = 6) {
-  type Item = { at: string; text: string };
+  type Item = { at: string; date: string; text: string };
   const items: Item[] = [];
-  for (const x of s.sessions) if (x.completedAt) items.push({ at: x.completedAt, text: `Completed study day ${x.templateDay}` });
+  for (const x of s.sessions) {
+    if (!x.completedAt) continue;
+    const date = localDate(x.completedAt);
+    items.push({ at: `${date} 3 ${x.completedAt}`, date, text: `Completed study day ${x.templateDay}` });
+  }
   const byDay = new Map<string, { n: number; c: number }>();
   for (const a of s.attempts) {
-    const k = a.at.slice(0, 10);
+    const k = localDate(a.at);
     const v = byDay.get(k) ?? { n: 0, c: 0 };
     v.n++;
     if (a.correct) v.c++;
     byDay.set(k, v);
   }
-  for (const [day, v] of byDay) items.push({ at: day + "T23:59:00.000Z", text: `Answered ${v.n} question(s), ${v.c} correct` });
+  for (const [day, v] of byDay) items.push({ at: `${day} 2`, date: day, text: `Answered ${v.n} question(s), ${v.c} correct` });
   const reviews = new Map<string, number>();
-  for (const r of s.reviewLog) reviews.set(r.at.slice(0, 10), (reviews.get(r.at.slice(0, 10)) ?? 0) + 1);
-  for (const [day, n] of reviews) items.push({ at: day + "T23:58:00.000Z", text: `Reviewed ${n} flashcard(s)` });
+  for (const r of s.reviewLog) {
+    const k = localDate(r.at);
+    reviews.set(k, (reviews.get(k) ?? 0) + 1);
+  }
+  for (const [day, n] of reviews) items.push({ at: `${day} 1`, date: day, text: `Reviewed ${n} flashcard(s)` });
   return items.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit);
 }
 

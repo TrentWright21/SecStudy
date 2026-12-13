@@ -7,6 +7,15 @@ export function toISODate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+/**
+ * The local calendar date of a stored timestamp. Timestamps are stored in UTC,
+ * so never cut the date off the string: an evening in the Americas is already
+ * the next day in UTC.
+ */
+export function localDate(iso: string): string {
+  return toISODate(new Date(iso));
+}
+
 export function parseISODate(s: string): Date {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(y, m - 1, d);

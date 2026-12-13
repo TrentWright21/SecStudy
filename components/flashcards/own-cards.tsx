@@ -10,7 +10,7 @@ import {
   updateCustomCard,
 } from "@/lib/state/actions";
 import { useStore } from "@/lib/state/store";
-import { formatDate } from "@/lib/scheduling/dates";
+import { formatDate, localDate } from "@/lib/scheduling/dates";
 import { CustomCardForm } from "./custom-card-form";
 
 const clip = (text: string, max: number) =>
@@ -146,7 +146,7 @@ export function OwnCards({ highlight }: { highlight?: string | null }) {
                           {c.questionId && <Badge>From a question</Badge>}
                           {st && (
                             <span>
-                              Next: {formatDate(st.due.slice(0, 10))} ·{" "}
+                              Next: {formatDate(localDate(st.due))} ·{" "}
                               {st.reps} review{st.reps === 1 ? "" : "s"} ·{" "}
                               {st.lapses} lapse{st.lapses === 1 ? "" : "s"}
                             </span>

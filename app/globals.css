@@ -22,6 +22,26 @@
   --warning: #fbbf24;
   --danger: #f87171;
   --ring: #5b8def;
+  /*
+   * Chart colors. Series 1 and 2 tell two series apart; "quiet" is the gray for
+   * context marks; seq-1..5 is one blue ramp for "how much" (in dark mode more
+   * is lighter), each with the ink that reads on it. Checked for both surfaces
+   * with the dataviz palette validator: see docs/ARCHITECTURE.md, Analytics.
+   */
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-quiet: #6b7588;
+  --chart-axis: #3a4150;
+  --seq-1: #1757ac;
+  --seq-2: #2370cd;
+  --seq-3: #338ced;
+  --seq-4: #6aabf1;
+  --seq-5: #b6d5f8;
+  --seq-ink-1: #ffffff;
+  --seq-ink-2: #ffffff;
+  --seq-ink-3: #ffffff;
+  --seq-ink-4: #0b0b0b;
+  --seq-ink-5: #0b0b0b;
   color-scheme: dark;
 }
 
@@ -38,6 +58,20 @@
   --warning: #a86600;
   --danger: #c43333;
   --ring: #2f63d6;
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-quiet: #8b95a7;
+  --chart-axis: #c2c8d2;
+  --seq-1: #84b9f3;
+  --seq-2: #519ced;
+  --seq-3: #257de0;
+  --seq-4: #1757ac;
+  --seq-5: #0e3d7e;
+  --seq-ink-1: #0b0b0b;
+  --seq-ink-2: #0b0b0b;
+  --seq-ink-3: #ffffff;
+  --seq-ink-4: #ffffff;
+  --seq-ink-5: #ffffff;
   color-scheme: light;
 }
 

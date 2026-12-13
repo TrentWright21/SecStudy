@@ -11,7 +11,7 @@ import { MASTERY_LABEL, type MasteryLevel } from "@/lib/mastery/mastery";
 import { PBQ_FORMAT_LABEL } from "@/lib/pbq/schema";
 import { practicePbqs } from "@/lib/pbq/stats";
 import { LAB_STATUS_LABEL, labRecord } from "@/lib/labs/stats";
-import { formatDate } from "@/lib/scheduling/dates";
+import { formatDate, localDate } from "@/lib/scheduling/dates";
 
 const LEVEL_COLOR: Record<MasteryLevel, string> = {
   "not-started": "#6b7280",
@@ -83,8 +83,8 @@ export default function ObjectivesPage() {
                       <div className="grid gap-3 md:grid-cols-4">
                         <div><p className="text-xs text-muted">Sub-topics with lessons</p><p>{c.subtopicsWithLessons} of {c.subtopicsTotal}</p><ProgressBar className="mt-1" value={c.subtopicsWithLessons} max={c.subtopicsTotal} label="Lesson coverage" color={d.color} /></div>
                         <div><p className="text-xs text-muted">Scheduled on days</p><p>{c.days.join(", ") || "Review days only"}</p></div>
-                        <div><p className="text-xs text-muted">Last reviewed</p><p>{lastReviewed ? formatDate(lastReviewed.slice(0, 10)) : "Never"}</p></div>
-                        <div><p className="text-xs text-muted">Next card review</p><p>{nextReview ? formatDate(nextReview.slice(0, 10)) : "No cards in deck"}</p></div>
+                        <div><p className="text-xs text-muted">Last reviewed</p><p>{lastReviewed ? formatDate(localDate(lastReviewed)) : "Never"}</p></div>
+                        <div><p className="text-xs text-muted">Next card review</p><p>{nextReview ? formatDate(localDate(nextReview)) : "No cards in deck"}</p></div>
                       </div>
                       <div>
                         <p className="text-xs text-muted">Why this mastery level</p>

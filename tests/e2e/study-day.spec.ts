@@ -85,7 +85,7 @@ test("onboarding, a full Day 4 session, persistence, and AI disabled", async ({ 
   await page.goto("/roadmap");
   await expect(page.getByRole("link", { name: /Day 4 Security goals.*Done/ })).toBeVisible();
   await page.goto("/analytics");
-  await expect(page.getByText("Accuracy by domain")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Accuracy by domain" })).toBeVisible();
 });
 
 test("settings export produces a JSON file without secrets", async ({ page }) => {

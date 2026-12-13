@@ -12,7 +12,7 @@ import * as exam from "@/lib/exams/attempt";
 import { formStatus, MOCK_EXAM_PBQS, serveOrder, type ExamSpec } from "@/lib/exams/blueprint";
 import { scoreAnswer } from "@/lib/scoring/scoring";
 import { newCardState, review, type RatingName } from "@/lib/srs/fsrs";
-import { toISODate } from "@/lib/scheduling/dates";
+import { localDate, toISODate } from "@/lib/scheduling/dates";
 
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2));
 /** A new record id. Call it from an event handler or an action, never while rendering. */
@@ -106,10 +106,10 @@ export function completeSession(s: AppState, now: Date): AppState {
   }));
 }
 
-/** Template day -> date completed, for the scheduler. */
+/** Template day -> local date completed, for the scheduler. */
 export function completedDays(s: AppState): Record<number, string> {
   const out: Record<number, string> = {};
-  for (const x of s.sessions) if (x.completedAt) out[x.templateDay] ??= x.completedAt.slice(0, 10);
+  for (const x of s.sessions) if (x.completedAt) out[x.templateDay] ??= localDate(x.completedAt);
   return out;
 }
 

@@ -51,6 +51,7 @@ lib/
   exams/                mock exam blueprint, attempt transitions, results
   pbq/                  performance-based questions: schema, responses, scoring, integrity checks, statistics
   labs/                 labs: schema, grading, records, integrity checks, the tutor walk-through prompt
+  analytics/            figures for the Analytics page and the weekly report (pure, from stored state)
   validation/           content validator
   ai/ retrieval/        tutor provider adapters and grounding (Phase 6)
 scripts/                validate-content.ts, generate-docs.ts
@@ -120,6 +121,8 @@ Not built yet; the Settings page says so.
 
 Because placement is recomputed from today each time, missing days never pushes the plan past the exam date indefinitely.
 
+**Dates.** Timestamps are stored as UTC ISO strings. A calendar date shown to the learner, or compared with the plan, is always the date in the browser's time zone: `toISODate(date)` for a `Date`, `localDate(iso)` for a stored timestamp (`lib/scheduling/dates.ts`). Never cut a stored timestamp with `.slice(0, 10)`: that is the UTC date, which in U.S. time zones is the next day for anything done in the evening. `tests/unit/local-dates.test.ts` runs in U.S. Central time to hold this.
+
 ## Mastery
 
 `lib/mastery/mastery.ts`. A documented heuristic, **not** a validated predictive model.
@@ -176,6 +179,15 @@ A curriculum day is a list of blocks (default 10 review / 25 learn / 10 practice
 - **Screens** (`components/labs/*`): `useLabRun(lab, context)` binds a run to the store and returns the host, the grade, the registered keys and `restart`. `LabRunner` (the Labs page) shows the scenario, the objective, the task list with criteria, hints and solutions (`lab-tasks.tsx`), then the simulation inside a `LabHostProvider`. `LabVisual` wraps a simulation shown in a lesson or a study day's practice block, records the work as an attempt with context `session`, and shows a one-line status with a link to the lab. A simulation's own on-screen state is not persisted, only the task results.
 - **Integrity** (`lib/labs/integrity.ts`, `lib/validation/validate.ts`): a lab's id must match the domain of its first objective; ids, titles, task ids and simulations may not repeat; the lab's lesson must show its simulation, and its objectives and sources must be among that lesson's. `tests/unit/lab-content.test.ts` reads each simulation's source and requires the task ids it reports to equal the task ids its lab lists, each used once.
 - **Tutor** (`lib/labs/tutor.ts`): `labTutorPrompt` builds the "Walk me through this lab" request from the title, scenario and task criteria. Hints and solutions are never included, and it is clipped to the tutor's message limit.
+
+## Analytics
+
+- **Figures** (`lib/analytics/analytics.ts`, pure): every function takes the stored `AppState`, the clock and a filter, and returns rows. Nothing is stored for the page. The filter is `{ range, domain, objective }` (`7d`, `30d` or `all`; `cleanFilter` makes any value safe, and a chosen objective sets its own domain). `analyticsWindow` turns a range into local dates ending today; "all" starts at the plan's start date or the first recorded activity, whichever is earlier, and is capped at 400 days. Weeks start on Monday (`weekStartOf`).
+- **Rules, each stated in the function's comment and repeated on the page**: study time is the study-day timer, split evenly between the objectives the session's curriculum day teaches (`OTHER_TIME` for days that teach none); a planned date is a study weekday in Settings from the start date to today, before the exam date and not after the 60th day was completed (`plannedDateTest`); a date's status is one of completed, studied, missed, pending, extra or rest (`dailyCompletion`); mastery views are today's mastery and take no date range; accuracy is credit earned over answers from every source, without prerequisite answers (`scopedAttempts`); recall counts only reviews of a card seen before; the mock exam trend is the percentage fully correct and is never converted to a scaled score; the completion estimate carries forward the study days completed in the last `PACE_WINDOW_DAYS` (14).
+- **Weekly report** (`lib/analytics/weekly-report.ts`, pure): `weeklyReport(state, now, weeksBack)` returns the week's figures and four lists of `ReportLine` (achievements, missed goals, weak areas, adjustments). Each sentence is chosen by a fixed rule; the thresholds are `REPORT_RULES`. `reportText` gives the plain-text form the Copy button uses. No model is involved.
+- **Charts** (`components/analytics/`): `chart-kit.tsx` has the shared pieces (`ChartCard` with its chart-or-table toggle, `DataTable`, `Legend`, `ChartTip`, `StatTile`, axis and grid styles); `charts.tsx` has the Recharts charts; `grids.tsx` has the ones built from plain elements (time bars, accuracy meters, the mastery heatmap, the day strip, the missed-concepts table); `weekly-report-card.tsx` is the report. Every chart has a text alternative and, where it has rows, a table view of the same numbers. Where the page moves cards around under a filter, each card has a React key, so its toggle state stays with it.
+- **Colour** (`app/globals.css`): `--chart-1` and `--chart-2` are the two series colours, `--chart-quiet` and `--chart-axis` the recessive ones, `--seq-1` to `--seq-5` a single-hue ramp for the heatmap with `--seq-ink-1` to `--seq-ink-5` as the text colour on each step, all defined for both themes (in the dark theme more is lighter). They were checked with a palette validator against each theme's background: lightness band, chroma, separation under simulated colour-vision deficiency, and contrast. The one warning is the light theme's orange at 2.88:1 against white, which is why two-series charts carry a legend and a table view. Text is never drawn in a series colour, and status colours are not used for series.
+- **Tests**: `tests/helpers/analytics-history.ts` builds one nine-day history with known answers; `tests/unit/analytics.test.ts` checks every figure against it by hand-computed values, and `tests/e2e/analytics.spec.ts` loads the same history into the browser under a fixed clock in U.S. Central time.
 
 ## AI tutor (Phase 6 design; minimal endpoint exists)
 
