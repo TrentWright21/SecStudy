@@ -572,7 +572,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     learningObjective: "Contain, eradicate and recover, handle negotiation and notifications, and run a root cause analysis and post-incident report.",
     objectiveIds: ["4.7"],
     subtopicIds: ["4.7.c", "4.7.d"],
-    reviewObjectiveIds: ["4.7", "5.1"],
+    reviewObjectiveIds: ["4.7", "4.6"],
     lessonIds: ["les-4-7-ir-containment-post"],
     blocks: standard("les-4-7-ir-containment-post", "Lab: make incident response decisions in a ransomware scenario"),
     completion: "IR decision lab passed.",

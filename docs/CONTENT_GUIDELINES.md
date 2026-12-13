@@ -96,6 +96,11 @@ A section of the Reference Library writes no fact of its own. It is a title, a o
 - Every lesson must belong to at least one section, because a lesson's Reference button opens on its first section. A new lesson needs a pick in an existing section or a new section.
 - To correct what the library says, correct the lesson or the card. Run `npm run validate:content` after any change: it fails on a name that no longer matches.
 
+## The 60-day plan (`content/curriculum/plan.ts`)
+
+- A day's `reviewObjectiveIds` are the earlier objectives it comes back to. On a teaching day the first one that can be served gets two questions in the review block (`lib/scheduling/daily-review.ts`); on a review day they are the scope of the cumulative quiz and the remediation. List only objectives first taught on an earlier day: `npm run validate:content` fails otherwise.
+- The review block draws on the practice and lesson-check questions of lessons already taught, so a new lesson needs no extra content for it. An objective with fewer than six check questions stays "Developing" after a perfect lesson check until the review has served it more; keep at least three practice questions outside the lesson check so it can.
+
 ## Interactive visuals
 
 Add a component in `components/diagrams/`, register it in `registry.tsx` and its name in `names.ts`. It must be keyboard-accessible and teach the thing named in its `teaches` field. If it grades anything, give each graded part a task id and write its lab (see Labs above); a lesson's exercise and its lab are the same simulation. A prerequisite lesson's exercise has no lab, because a lab must name an exam objective: keep it ungraded and add its name to `DEMOS` in `tests/unit/lab-content.test.ts`.

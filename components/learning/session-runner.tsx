@@ -21,6 +21,7 @@ import {
   isPrerequisite,
   prerequisiteOf,
   topicLabel,
+  topicTitle,
 } from "@/lib/content";
 import type { CurriculumDay, SessionBlockKind } from "@/lib/content/schemas";
 import {
@@ -38,7 +39,8 @@ import {
   startSession,
   upsertNote,
 } from "@/lib/state/actions";
-import { blockQuestions, dueCardIds, masteryAll, scheduleFor, sprintCardCounts, sprintCardIds, type RemediationBasis } from "@/lib/state/derived";
+import { blockQuestions, dailyReviewFor, dueCardIds, masteryAll, scheduleFor, sprintCardCounts, sprintCardIds, type RemediationBasis } from "@/lib/state/derived";
+import { REVIEW_WHY_LABEL } from "@/lib/scheduling/daily-review";
 import { CONFIDENCE_REF, DIAGNOSTIC_RESULTS_REF, EXAM_DAY_REF, EXAM_REVIEW_REF, ORIENTATION_REF, READINESS_REF, SPRINT_CARDS_REF } from "@/lib/scheduling/block-refs";
 import { dayMinutes } from "@/lib/scheduling/schedule";
 import { LessonView } from "./lesson-view";
@@ -206,10 +208,15 @@ function ActiveSession({ day }: { day: CurriculumDay }) {
                   <button
                     onClick={() => apply((s, t) => goToBlock(s, i, t))}
                     aria-current={current ? "step" : undefined}
+                    data-done={done ? "true" : "false"}
                     className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm", current ? "bg-surface-2 text-text" : "text-muted hover:text-text")}
                   >
-                    {done ? <CheckCircle2 className="h-4 w-4 text-success" /> : <Circle className="h-4 w-4" />}
-                    <span className="flex-1 truncate">{KIND_LABEL[b.kind]}</span>
+                    {done ? <CheckCircle2 aria-hidden className="h-4 w-4 text-success" /> : <Circle aria-hidden className="h-4 w-4" />}
+                    {/* The tick is a picture only, so a finished block also says so in words for a screen reader. */}
+                    <span className="flex-1 truncate">
+                      {KIND_LABEL[b.kind]}
+                      {done && <span className="sr-only">, done</span>}
+                    </span>
                     <span className="text-xs">{b.minutes}m</span>
                   </button>
                 </li>
@@ -292,6 +299,10 @@ function BlockView({
     const st = useStore.getState().state;
     return block.kind === "review" && block.ref === SPRINT_CARDS_REF ? { ids: sprintCardIds(st, new Date()), ...sprintCardCounts(st) } : null;
   });
+  // Review questions on earlier topics (a plain review block on a teaching day), frozen when the block opens.
+  const [review] = useState(() => (block.kind === "review" && !block.ref ? dailyReviewFor(useStore.getState().state, day, new Date()) : null));
+  // The review block runs its flashcards first: "done" once the last card is rated, "skipped" when the learner leaves them for later.
+  const [cards, setCards] = useState<"open" | "done" | "skipped">("open");
   // Cards from today's lesson that are still brand new (never reviewed), frozen when the block opens.
   const [firstPassCards] = useState(() => {
     const st = useStore.getState().state;
@@ -412,17 +423,84 @@ function BlockView({
           </div>
         );
       }
+      const reviewIds = review?.questionIds ?? [];
+      const noneDue = (
+        <p className="mb-4 text-sm text-muted">
+          No flashcards are due right now. {Object.keys(state.srs).length ? "Your deck is up to date." : "Cards are added to your deck as you complete lessons."}
+        </p>
+      );
+      // No review questions today: the block is the due flashcards alone, and it ends with the last card.
+      if (!review || !reviewIds.length) {
+        return (
+          <div>
+            {header}
+            {frozenDue.length ? <FlashcardReviewer cardIds={frozenDue} onDone={() => onDone()} /> : noneDue}
+            <div className="mt-4">{doneButton()}</div>
+          </div>
+        );
+      }
+      // Flashcards first, then the review questions. The block ends on the questions' result.
+      const topics = review.picks.filter((p) => p.why !== "prerequisite").map((p) => p.objectiveId);
+      const showQuestions = cards !== "open" || !frozenDue.length;
       return (
         <div>
           {header}
-          {frozenDue.length ? (
-            <FlashcardReviewer cardIds={frozenDue} onDone={() => onDone()} />
-          ) : (
-            <p className="mb-4 text-sm text-muted">
-              No flashcards are due right now. {Object.keys(state.srs).length ? "Your deck is up to date." : "Cards are added to your deck as you complete lessons."}
-            </p>
+          <section aria-labelledby="review-cards-heading">
+            <h3 id="review-cards-heading" className="mb-2 text-sm font-semibold">1. Flashcards that are due</h3>
+            {!frozenDue.length ? (
+              noneDue
+            ) : cards === "skipped" ? (
+              <p className="mb-4 text-sm text-muted" data-testid="cards-skipped">
+                Left for later. The cards stay due, and the Flashcards page has them.
+              </p>
+            ) : (
+              <>
+                <FlashcardReviewer cardIds={frozenDue} onDone={() => setCards("done")} />
+                {cards === "open" && (
+                  <p className="mt-3 text-sm text-muted" data-testid="review-next">
+                    Then: {reviewIds.length} review question{reviewIds.length === 1 ? "" : "s"}
+                    {topics.length ? ` on ${topics.join(" and ")}` : ""}.{" "}
+                    <button type="button" className="text-accent underline underline-offset-2" onClick={() => setCards("skipped")} data-testid="skip-cards">
+                      Leave the cards for later
+                    </button>
+                  </p>
+                )}
+              </>
+            )}
+          </section>
+          {showQuestions && (
+            <section className="mt-6" aria-labelledby="review-questions-heading" data-testid="daily-review">
+              <h3 id="review-questions-heading" className="mb-1 text-sm font-semibold">2. Review questions on earlier topics</h3>
+              <p className="mb-3 text-sm text-muted">
+                {reviewIds.length} question{reviewIds.length === 1 ? "" : "s"}. Each topic is here for a reason, taken from your own record or from the plan:
+              </p>
+              <ul className="mb-4 space-y-1 text-sm">
+                {review.picks.map((p) => (
+                  <li key={p.objectiveId} className="rounded-lg border border-border px-3 py-2" data-testid={`review-pick-${p.objectiveId}`}>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{isPrerequisite(p.objectiveId) ? `Prerequisite: ${topicTitle(p.objectiveId)}` : `${p.objectiveId} ${topicTitle(p.objectiveId)}`}</span>
+                      <Badge>{REVIEW_WHY_LABEL[p.why]}</Badge>
+                    </span>
+                    <span className="mt-0.5 block text-xs text-muted">
+                      {p.reason} {p.questionIds.length} question{p.questionIds.length === 1 ? "" : "s"} here.
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {questionSet(reviewIds, { summaryBy: "objective" })}
+            </section>
           )}
-          <div className="mt-4">{doneButton()}</div>
+          {/* Leaving the block early stays possible, but once the questions are up it is the quieter control. */}
+          {!setResult &&
+            (showQuestions && !done ? (
+              <div className="mt-6 border-t border-border pt-3">
+                <Button variant="ghost" size="sm" onClick={() => onDone()} data-testid="complete-block">
+                  Skip these questions and finish the block
+                </Button>
+              </div>
+            ) : (
+              <div className="mt-4">{doneButton()}</div>
+            ))}
         </div>
       );
     }
@@ -621,8 +699,8 @@ function BlockView({
                 title="Missed today"
                 description={
                   missed.length > 0 && missed.every((a) => isPrerequisite(a.objectiveId))
-                    ? "These are prerequisite questions, on no exam objective, so no later quiz brings them back. Practise them again from the Question Bank under Prerequisites."
-                    : "These objectives get extra review automatically."
+                    ? "These are prerequisite questions, on no exam objective. The review that opens later study days brings them back, one a day, until each is answered right. The Question Bank has them all under Prerequisites."
+                    : "Objectives your answers show as weak come back in the review that opens later study days, a few questions at a time."
                 }
               />
               <CardBody className="text-sm">

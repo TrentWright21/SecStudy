@@ -36,7 +36,7 @@ function attempt(questionId: string, correct: boolean, at: string): QuestionAtte
 }
 
 function mastery(objectiveId: string, score: number | null): MasteryResult {
-  return { objectiveId, level: "learning", score, confidence: 0.5, distinctQuestions: 0, accuracy: null, retention: null, lastCorrectAt: null, reasons: [] };
+  return { objectiveId, level: "learning", score, confidence: 0.5, distinctQuestions: 0, accuracy: null, retention: null, lastCorrectAt: null, reasons: [], slipping: [] };
 }
 
 describe("cumulative quiz selection", () => {

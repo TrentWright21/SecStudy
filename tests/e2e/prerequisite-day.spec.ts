@@ -67,9 +67,9 @@ test("Day 3: the prerequisite lesson, its packet exercise and its quiz run, and 
   await expect(summary).toContainText("Prerequisites (not on the exam)");
   await page.getByTestId("next-block").click();
 
-  // Block 5: the summary names the miss and says no later quiz brings it back.
+  // Block 5: the summary names the miss and says how it comes back.
   await expect(block(page, 5)).toHaveAttribute("aria-current", "step");
-  await expect(page.getByRole("main")).toContainText("These are prerequisite questions, on no exam objective, so no later quiz brings them back.");
+  await expect(page.getByRole("main")).toContainText("These are prerequisite questions, on no exam objective. The review that opens later study days brings them back, one a day, until each is answered right.");
   await expect(page.getByRole("main")).toContainText(missed.stem);
   await page.getByTestId("complete-block").click();
   await page.getByTestId("finish-session").click();

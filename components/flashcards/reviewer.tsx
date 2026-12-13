@@ -40,12 +40,12 @@ export function FlashcardReviewer({ cardIds, onDone }: { cardIds: string[]; onDo
     apply((s, now) => reviewCard(s, id, r, now));
     setReviewed((n) => n + 1);
     setFlipped(false);
-    setQueue((q) => {
-      const rest = q.slice(1);
-      const next = r === "again" ? [...rest, id] : rest;
-      if (next.length === 0) onDone?.(reviewed + 1);
-      return next;
-    });
+    // "Again" puts the card back at the end. The queue is worked out here, not inside a state updater,
+    // so that telling the page the queue is finished never happens while this component is rendering.
+    const rest = queue.slice(1);
+    const next = r === "again" ? [...rest, id] : rest;
+    setQueue(next);
+    if (next.length === 0) onDone?.(reviewed + 1);
   };
 
   useEffect(() => {

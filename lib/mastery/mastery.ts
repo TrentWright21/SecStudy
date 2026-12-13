@@ -42,6 +42,8 @@ export const MASTERY_LABEL: Record<MasteryLevel, string> = {
 const DIFFICULTY_WEIGHT = { foundational: 0.7, intermediate: 1, advanced: 1.25, exam: 1.4 } as const;
 const HALF_LIFE_DAYS = 14;
 const DAY = 86_400_000;
+/** Different questions an objective needs answered before its level can be Proficient or better. */
+export const PROFICIENT_MIN_QUESTIONS = 6;
 /** Share of the score that PBQ results carry: this much per exam-mode PBQ, up to the cap. */
 export const PBQ_WEIGHT_EACH = 0.1;
 export const PBQ_WEIGHT_MAX = 0.2;
@@ -81,6 +83,8 @@ export interface MasteryResult {
   /** Exam-mode PBQ evidence that went into the score. Absent when there was none. */
   pbq?: { count: number; averagePct: number; weightPct: number };
   reasons: string[];
+  /** Why the level is "review-needed": the decay rules that fired. Empty at every other level. */
+  slipping: string[];
 }
 
 export function computeMastery(input: MasteryInput): MasteryResult {
@@ -150,6 +154,7 @@ export function computeMastery(input: MasteryInput): MasteryResult {
   const recentAcc = recent.length ? recent.reduce((s, a) => s + a.score, 0) / recent.length : null;
 
   let level: MasteryLevel;
+  const decay: string[] = [];
   if (attempts.length === 0 && diagnostic.length === 0 && !input.lessonStarted) {
     level = "not-started";
     reasons.push("No lesson progress or answers yet.");
@@ -170,9 +175,9 @@ export function computeMastery(input: MasteryInput): MasteryResult {
     if (pbq) reasons.push(`Exam-mode PBQs on this objective: ${pbq.averagePct}% across ${pbq.count} (${pbq.weightPct}% of the score).`);
 
     // Evidence gates: high levels require enough, and hard enough, evidence.
-    if ((level === "proficient" || level === "mastered") && distinctQuestions < 6) {
+    if ((level === "proficient" || level === "mastered") && distinctQuestions < PROFICIENT_MIN_QUESTIONS) {
       level = "developing";
-      reasons.push("Capped at Developing: fewer than 6 distinct questions answered.");
+      reasons.push(`Capped at Developing: fewer than ${PROFICIENT_MIN_QUESTIONS} distinct questions answered.`);
     }
     if (level === "mastered" && (distinctQuestions < 10 || hardCorrect < 2)) {
       level = "proficient";
@@ -186,9 +191,10 @@ export function computeMastery(input: MasteryInput): MasteryResult {
       (recentAcc !== null && recent.length >= 4 && recentAcc < 0.6 && score >= 60);
     if (slipping && (level === "proficient" || level === "mastered" || level === "developing")) {
       level = "review-needed";
-      if (retention !== null && retention < 0.7) reasons.push("Flashcard recall has dropped below 70%.");
-      if (daysSinceCorrect !== null && daysSinceCorrect > 21) reasons.push(`No correct answer in ${Math.round(daysSinceCorrect)} days.`);
-      if (recentAcc !== null && recentAcc < 0.6) reasons.push(`Recent accuracy is ${Math.round(recentAcc * 100)}%.`);
+      if (retention !== null && retention < 0.7) decay.push("Flashcard recall has dropped below 70%.");
+      if (daysSinceCorrect !== null && daysSinceCorrect > 21) decay.push(`No correct answer in ${Math.round(daysSinceCorrect)} days.`);
+      if (recentAcc !== null && recentAcc < 0.6) decay.push(`Recent accuracy is ${Math.round(recentAcc * 100)}%.`);
+      reasons.push(...decay);
     }
   }
 
@@ -203,6 +209,7 @@ export function computeMastery(input: MasteryInput): MasteryResult {
     lastCorrectAt: lastCorrect?.at ?? null,
     ...(pbq ? { pbq } : {}),
     reasons,
+    slipping: decay,
   };
 }
 

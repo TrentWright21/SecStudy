@@ -1,6 +1,7 @@
 /** Read-only views computed from AppState. No stored or invented numbers. */
 import type { AppState, ExamAttempt, PbqAttempt, QuestionAttempt } from "./types";
-import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARDS, LESSONS, LESSON_BY_ID, PBQ_BY_ID, QUESTIONS, QUESTION_BY_ID, isPrerequisite } from "@/lib/content";
+import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARDS, LESSONS, LESSON_BY_ID, PBQ_BY_ID, PREREQUISITES, QUESTIONS, QUESTION_BY_ID, isPrerequisite } from "@/lib/content";
+import { dailyReview, type DailyReview } from "@/lib/scheduling/daily-review";
 import { deckCard, isCustomCardId } from "./cards";
 import { pbqBenchmark, pbqOutcomes, type PbqBenchmark, type PbqOutcome } from "@/lib/pbq/stats";
 import { isBeingSat } from "@/lib/exams/attempt";
@@ -387,6 +388,37 @@ export function blockQuestions(s: AppState, day: CurriculumDay, blockIndex: numb
     return { kind: "cumulative", questionIds: cumulativeQuizIds(QUESTIONS, s.attempts, scope.objectiveIds, scope.total) };
   }
   return null;
+}
+
+/**
+ * The review questions for a day's review block (lib/scheduling/daily-review.ts), or null on a day that gets none.
+ * Only a day that teaches a lesson gets them: the review and exam days have their own drills and quizzes on weak topics,
+ * and the same questions would turn up twice in one day.
+ */
+export function dailyReviewFor(s: AppState, day: CurriculumDay, now: Date): DailyReview | null {
+  if (!day.lessonIds.length || !day.blocks.some((b) => b.kind === "review" && !b.ref)) return null;
+  const done = completedDays(s);
+  const today = toISODate(now);
+  // Lessons of earlier days that are finished. Today's own lesson has its check later in the day.
+  const taught = new Map<string, { day: number; daysAgo: number }>();
+  for (const d of CURRICULUM) {
+    if (d.day === day.day || done[d.day] === undefined) continue;
+    for (const id of d.lessonIds) taught.set(id, { day: d.day, daysAgo: Math.max(0, daysBetween(done[d.day], today)) });
+  }
+  // A cumulative quiz later the same day (Day 50) already covers its objectives.
+  const cumulative = day.blocks.some((b) => b.kind === "check" && !(b.ref && LESSON_BY_ID.has(b.ref)));
+  return dailyReview({
+    day: day.day,
+    questions: QUESTIONS,
+    attempts: s.attempts,
+    weak: weakAreas(s, now).map(({ m }) => ({ objectiveId: m.objectiveId, level: m.level, score: m.score, distinctQuestions: m.distinctQuestions, slipping: m.slipping })),
+    planned: day.reviewObjectiveIds,
+    taught,
+    skipObjectiveIds: cumulative ? cumulativeScope(day).objectiveIds : [],
+    prerequisiteIds: PREREQUISITES.map((p) => p.id),
+    daysSince: (iso) => Math.max(0, daysBetween(localDate(iso), today)),
+    since: activeSession(s)?.startedAt ?? now.toISOString(),
+  });
 }
 
 export interface Calibration {

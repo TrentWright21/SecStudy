@@ -487,9 +487,19 @@ export function validateContent(b: ContentBundle): ValidationReport {
     topics: new Set(library.flatMap((s) => s.topicIds)).size,
   };
 
+  // The first day whose lesson teaches each objective. A day can only review what an earlier day taught.
+  const firstTaughtOn = new Map<string, number>();
+  for (const d of [...b.curriculum].sort((x, y) => x.day - y.day)) {
+    for (const id of d.lessonIds) for (const o of b.lessons.find((l) => l.id === id)?.objectiveIds ?? []) if (!firstTaughtOn.has(o)) firstTaughtOn.set(o, d.day);
+  }
+
   const scheduledSubs = new Set<string>();
   for (const d of b.curriculum) {
     for (const o of [...d.objectiveIds, ...d.reviewObjectiveIds]) if (!objIds.has(o)) errors.push(`day ${d.day}: unknown objective ${o}`);
+    for (const o of d.reviewObjectiveIds) {
+      const taught = firstTaughtOn.get(o);
+      if (objIds.has(o) && taught !== undefined && taught >= d.day) errors.push(`day ${d.day}: lists objective ${o} for review, but it is first taught on day ${taught}`);
+    }
     for (const s of d.subtopicIds) {
       if (!subIds.has(s)) errors.push(`day ${d.day}: unknown subtopic ${s}`);
       scheduledSubs.add(s);
