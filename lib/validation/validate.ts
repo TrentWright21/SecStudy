@@ -27,6 +27,7 @@ import { labProblems, labSetProblems } from "@/lib/labs/integrity";
 import { LabSchema, type Lab } from "@/lib/labs/schema";
 import { pbqProblems } from "@/lib/pbq/integrity";
 import { PBQ_WEAKEST_REF, PbqSchema, PbqSetSchema, type Pbq, type PbqFormat, type PbqSet } from "@/lib/pbq/schema";
+import { MIXED_UNSEEN_REF, WEAK_TOPICS_REF } from "@/lib/scheduling/review-sets";
 import { ANSWER_LENGTH_MIN_SAMPLE, ANSWER_LENGTH_WARN_PCT, answerLengthStat, type AnswerLengthStat } from "@/lib/validation/answer-length";
 
 export interface ContentBundle {
@@ -424,6 +425,22 @@ export function validateContent(b: ContentBundle): ValidationReport {
       scheduledSubs.add(s);
     }
     for (const id of d.lessonIds) if (!lessonIds.has(id)) warnings.push(`day ${d.day}: lesson ${id} is planned but not yet authored`);
+    // A remediation or quiz block must have something to choose its questions from, or the day would show an empty block.
+    const reviews = d.reviewObjectiveIds.length > 0 || d.objectiveIds.length > 0;
+    for (const block of d.blocks) {
+      if (block.kind === "remediation") {
+        if (block.ref) {
+          if (b.examForms && !forms.some((f) => f.id === block.ref)) errors.push(`day ${d.day}: remediation block names unknown mock exam ${block.ref}`);
+        } else if (!reviews) errors.push(`day ${d.day}: remediation block "${block.title}" names no mock exam and the day lists no objectives to review`);
+      }
+      if (block.kind === "check") {
+        if (block.ref === WEAK_TOPICS_REF) {
+          if (!d.blocks.some((x) => x.kind === "remediation")) errors.push(`day ${d.day}: weak-topic quiz has no remediation block on the same day to follow`);
+        } else if (block.ref !== MIXED_UNSEEN_REF && !block.ref && !reviews) {
+          errors.push(`day ${d.day}: quiz block "${block.title}" names no lesson and the day lists no objectives to review`);
+        }
+      }
+    }
   }
   for (const s of subIds) if (!scheduledSubs.has(s)) errors.push(`subtopic ${s} is not scheduled on any curriculum day`);
 

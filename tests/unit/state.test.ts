@@ -46,6 +46,13 @@ describe("study sessions", () => {
     expect(activeSession(s)!.blockIndex).toBe(4);
   });
 
+  it("a block can be marked complete without leaving it, so its result stays on screen", () => {
+    let s = startSession(initialState(t0), 4, t0);
+    s = completeBlock(s, 0, t0, { stay: true });
+    expect(activeSession(s)!.completedBlocks).toEqual([0]);
+    expect(activeSession(s)!.blockIndex).toBe(0);
+  });
+
   it("resume after pause sets runningSince", () => {
     let s = startSession(initialState(t0), 4, t0);
     s = pauseSession(s, at(1));

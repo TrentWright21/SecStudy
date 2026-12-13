@@ -73,12 +73,18 @@ export function checkpointSession(s: AppState, now: Date): AppState {
   );
 }
 
-export function completeBlock(s: AppState, blockIndex: number, now: Date): AppState {
+/**
+ * Mark a block complete. The session then moves on to the next block, unless
+ * `stay` is set: a block that has just shown a result (a quiz score) is marked
+ * complete at once, so the result cannot be lost, and stays on screen until
+ * the learner chooses to move on (goToBlock).
+ */
+export function completeBlock(s: AppState, blockIndex: number, now: Date, opts: { stay?: boolean } = {}): AppState {
   return updateActive(s, now, (x) => {
     const day = CURRICULUM.find((d) => d.day === x.templateDay);
     const last = (day?.blocks.length ?? 1) - 1;
     const completedBlocks = x.completedBlocks.includes(blockIndex) ? x.completedBlocks : [...x.completedBlocks, blockIndex];
-    return { ...x, completedBlocks, blockIndex: Math.min(last, Math.max(x.blockIndex, blockIndex + 1)) };
+    return { ...x, completedBlocks, blockIndex: opts.stay ? x.blockIndex : Math.min(last, Math.max(x.blockIndex, blockIndex + 1)) };
   });
 }
 

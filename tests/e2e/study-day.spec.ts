@@ -58,9 +58,12 @@ test("onboarding, a full Day 4 session, persistence, and AI disabled", async ({ 
   await expect(page.getByTestId("resume")).toBeVisible();
   await page.getByTestId("resume").click();
 
-  // Block 4: knowledge checks.
+  // Block 4: knowledge checks. Finishing the set marks the block complete and leaves the result on screen.
   await answerAll(page);
-  // Finishing the set completes the block and advances to Reflect.
+  await expect(page.getByTestId("set-summary")).toContainText(/\d of \d+ fully correct/);
+  await expect(page.getByRole("heading", { name: "Scenario knowledge check" })).toBeVisible();
+  // Moving on is the learner's choice.
+  await page.getByTestId("next-block").click();
 
   // Block 5: reflect, with a first pass of the new flashcards.
   await expect(page.getByRole("heading", { name: "Summary, notes and weak areas" })).toBeVisible();

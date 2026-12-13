@@ -1,14 +1,32 @@
 /** Read-only views computed from AppState. No stored or invented numbers. */
 import type { AppState, ExamAttempt, PbqAttempt } from "./types";
-import { BLUEPRINT, CURRICULUM, FLASHCARDS, LESSONS, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
+import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, FLASHCARDS, LESSONS, LESSON_BY_ID, PBQ_BY_ID, QUESTIONS, QUESTION_BY_ID } from "@/lib/content";
 import { pbqBenchmark, pbqOutcomes, type PbqBenchmark, type PbqOutcome } from "@/lib/pbq/stats";
 import { isBeingSat } from "@/lib/exams/attempt";
-import { mockBenchmark, pct, scoreExam, type MockBenchmark, type SittingSummary } from "@/lib/exams/results";
+import { mockBenchmark, pct, scoreExam, sittingToRemediate, weakestObjectives, type MockBenchmark, type SittingSummary } from "@/lib/exams/results";
+import {
+  MIXED_UNSEEN_REF,
+  WEAK_TOPICS_REF,
+  cumulativeQuizIds,
+  cumulativeScope,
+  drill,
+  examTargets,
+  masteryTargets,
+  mixedUnseenQuiz,
+  remediationCount,
+  remediationPlan,
+  weakTopicQuizIds,
+  type Drill,
+  type DrillTarget,
+  type MixedQuiz,
+  type RemediationPlan,
+} from "@/lib/scheduling/review-sets";
+import type { CurriculumDay } from "@/lib/content/schemas";
 import { buildSchedule, type Schedule } from "@/lib/scheduling/schedule";
 import { addDays, daysBetween, toISODate } from "@/lib/scheduling/dates";
 import { computeMastery, rollup, type MasteryResult } from "@/lib/mastery/mastery";
 import { isDue } from "@/lib/srs/fsrs";
-import { completedDays } from "./actions";
+import { activeSession, completedDays } from "./actions";
 
 export function scheduleFor(s: AppState, now: Date): Schedule {
   const reschedules: Record<number, string> = {};
@@ -180,4 +198,117 @@ export function pbqExamInProgress(s: AppState, now: Date): PbqAttempt | undefine
 /** True while a mock exam or an exam-mode PBQ is under way. */
 export function assessmentInProgress(s: AppState, now: Date): boolean {
   return !!examBeingSat(s, now) || !!pbqExamInProgress(s, now);
+}
+
+/** How many objectives a remediation block that follows a mock exam drills. */
+export const REMEDIATION_OBJECTIVES = 3;
+
+export interface RemediationBasis {
+  /** The sitting the objectives were read from; null when mastery scores were used instead. */
+  sitting: { formId: string; title: string; submittedAt: string } | null;
+  /** The form the day names, when it names one. */
+  namedFormId: string | null;
+  namedTitle: string | null;
+  /** Why mastery scores were used: no mock exam has been submitted, or the sitting had no missed question. */
+  fallback: "not-sat" | "no-misses" | null;
+  targets: DrillTarget[];
+}
+
+/**
+ * Which objectives a remediation day drills. They come from the mock exam the
+ * day names: the objectives the results screen lists as weakest. When that
+ * exam has not been sat, the latest sitting of any form is used; when there is
+ * no sitting, or it had no miss, the lowest mastery scores are used instead.
+ * `since` is when the study session began: answers given in it are left out
+ * of the mastery scores, so the day's blocks all work on the same objectives.
+ */
+export function remediationBasis(s: AppState, formId: string | undefined, since: string, now: Date): RemediationBasis {
+  const named = formId ? EXAM_FORM_BY_ID.get(formId) : undefined;
+  const sitting = sittingToRemediate(s.exams, formId);
+  const fromExam = sitting ? examTargets(QUESTIONS, weakestObjectives(scoreExam(sitting, QUESTION_BY_ID), REMEDIATION_OBJECTIVES)) : [];
+  const base = { namedFormId: named?.id ?? null, namedTitle: named?.title ?? null };
+  if (sitting && fromExam.length) {
+    return { ...base, sitting: { formId: sitting.formId, title: EXAM_FORM_BY_ID.get(sitting.formId)?.title ?? sitting.formId, submittedAt: sitting.submittedAt! }, fallback: null, targets: fromExam };
+  }
+  const before = { ...s, attempts: s.attempts.filter((a) => a.at < since) };
+  const targets = masteryTargets(QUESTIONS, masteryAll(before, now), BLUEPRINT.objectives.map((o) => o.id), REMEDIATION_OBJECTIVES);
+  return { ...base, sitting: null, fallback: sitting ? "no-misses" : "not-sat", targets };
+}
+
+/** The questions of a remediation block of `minutes` minutes on the objectives of `basis`. */
+export function remediationDrill(s: AppState, basis: RemediationBasis, minutes: number): Drill | null {
+  return drill(QUESTIONS, s.attempts, basis.targets, remediationCount(minutes));
+}
+
+/** The weak-topic quiz that follows a drill: twelve questions on the same objectives, ones the drill did not use first. */
+export function weakTopicQuiz(s: AppState, basis: RemediationBasis, since: string, total = 12): string[] {
+  return weakTopicQuizIds(QUESTIONS, s.attempts, basis.targets.map((t) => t.objectiveId), total, since);
+}
+
+/** The mixed quiz of unseen questions (Day 60): twenty questions split over the domains by exam weight. */
+export function mixedQuiz(s: AppState, total = 20): MixedQuiz {
+  return mixedUnseenQuiz(QUESTIONS, s.attempts, BLUEPRINT.domains.map((d) => ({ id: d.id, weight: d.weight })), total);
+}
+
+/** The two halves of the diagnostic, in objective order: part 1 on Day 1, part 2 on Day 2. */
+export function diagnosticQuestionIds(part: 1 | 2): string[] {
+  const diag = QUESTIONS.filter((q) => q.pool === "diagnostic").sort((a, b) =>
+    a.objectiveId === b.objectiveId ? a.id.localeCompare(b.id) : a.objectiveId.localeCompare(b.objectiveId, undefined, { numeric: true }),
+  );
+  const half = Math.ceil(diag.length / 2);
+  return (part === 2 ? diag.slice(half) : diag.slice(0, half)).map((q) => q.id);
+}
+
+/**
+ * The question set a study-day block serves, chosen from the state as it is
+ * when the block opens. Null for a block that serves no question set.
+ *
+ *   diagnostic         half of the diagnostic pool
+ *   lesson-check       the knowledge check of the lesson the block names
+ *   cumulative         a quiz spread over the day's review objectives
+ *   weak-topics        a quiz on the objectives the day's remediation block drilled
+ *   mixed-unseen       unseen questions split over the domains by exam weight
+ *   weakest-objective  a drill on the weakest of the day's review objectives
+ *   exam-drill         a drill on the weakest objectives of a mock exam
+ */
+export type BlockQuestions =
+  | { kind: "diagnostic" | "lesson-check" | "cumulative"; questionIds: string[] }
+  | { kind: "weak-topics"; questionIds: string[]; basis: RemediationBasis }
+  | { kind: "mixed-unseen"; questionIds: string[]; unseen: number }
+  | { kind: "weakest-objective"; questionIds: string[]; plan: RemediationPlan | null }
+  | { kind: "exam-drill"; questionIds: string[]; basis: RemediationBasis; drill: Drill | null };
+
+export function blockQuestions(s: AppState, day: CurriculumDay, blockIndex: number, now: Date): BlockQuestions | null {
+  const block = day.blocks[blockIndex];
+  if (!block) return null;
+  const since = activeSession(s)?.startedAt ?? now.toISOString();
+  const reviewObjectives = day.reviewObjectiveIds.length ? day.reviewObjectiveIds : day.objectiveIds;
+  if (block.kind === "diagnostic") return { kind: "diagnostic", questionIds: diagnosticQuestionIds(block.ref === "diag-2" ? 2 : 1) };
+  if (block.kind === "remediation") {
+    // A remediation block that names a mock exam drills that exam's weakest objectives. One that names none works from the day's review objectives.
+    if (block.ref || !reviewObjectives.length) {
+      const basis = remediationBasis(s, block.ref, since, now);
+      const d = remediationDrill(s, basis, block.minutes);
+      return { kind: "exam-drill", questionIds: d?.questionIds ?? [], basis, drill: d };
+    }
+    const plan = remediationPlan(QUESTIONS, s.attempts, masteryAll(s, now), reviewObjectives, remediationCount(block.minutes));
+    return { kind: "weakest-objective", questionIds: plan?.questionIds ?? [], plan };
+  }
+  if (block.kind === "check") {
+    if (block.ref === WEAK_TOPICS_REF) {
+      const basis = remediationBasis(s, day.blocks.find((b) => b.kind === "remediation")?.ref, since, now);
+      return { kind: "weak-topics", questionIds: weakTopicQuiz(s, basis, since), basis };
+    }
+    if (block.ref === MIXED_UNSEEN_REF) {
+      const m = mixedQuiz(s);
+      return { kind: "mixed-unseen", questionIds: m.questionIds, unseen: m.unseen };
+    }
+    // A check block that names a lesson is that lesson's knowledge check. One that names none is a cumulative quiz,
+    // even on a day that also teaches a lesson (Day 50 teaches 5.6 and then closes Domain 5).
+    const lesson = block.ref ? LESSON_BY_ID.get(block.ref) : undefined;
+    if (lesson) return { kind: "lesson-check", questionIds: lesson.checks.map((c) => c.questionId) };
+    const scope = cumulativeScope(day);
+    return { kind: "cumulative", questionIds: cumulativeQuizIds(QUESTIONS, s.attempts, scope.objectiveIds, scope.total) };
+  }
+  return null;
 }

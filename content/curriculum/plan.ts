@@ -1,4 +1,5 @@
 import type { CurriculumDay, SessionBlockKind } from "@/lib/content/schemas";
+import { MIXED_UNSEEN_REF, WEAK_TOPICS_REF } from "@/lib/scheduling/review-sets";
 
 /**
  * The 60-day template curriculum for SY0-801.
@@ -17,6 +18,12 @@ import type { CurriculumDay, SessionBlockKind } from "@/lib/content/schemas";
  * days onto calendar dates and rebalances after missed days.
  */
 
+/**
+ * `ref` says what a block runs: a lesson (learn, check), a PBQ set (pbq), a
+ * mock exam form (exam), or, on a remediation block, the mock exam whose
+ * weakest objectives it drills. A check block may instead name one of the two
+ * special quizzes in lib/scheduling/review-sets.ts.
+ */
 type B = { kind: SessionBlockKind; minutes: number; title: string; ref?: string };
 
 /** Default one-hour structure from the spec: 10 / 25 / 10 / 10 / 5. */
@@ -704,8 +711,8 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     lessonIds: [],
     blocks: [
       { kind: "review", minutes: 10, title: "Spaced repetition review" },
-      { kind: "remediation", minutes: 40, title: "Targeted remediation on mock exam 1 misses" },
-      { kind: "check", minutes: 10, title: "Weak-topic quiz" },
+      { kind: "remediation", minutes: 40, title: "Targeted remediation on mock exam 1 misses", ref: "mock-1" },
+      { kind: "check", minutes: 10, title: "Weak-topic quiz", ref: WEAK_TOPICS_REF },
     ],
     completion: "Weak-topic quiz at 75%+.",
   }),
@@ -748,7 +755,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     lessonIds: [],
     blocks: [
       { kind: "review", minutes: 10, title: "Spaced repetition review" },
-      { kind: "remediation", minutes: 35, title: "Targeted remediation on mock exam 2 misses" },
+      { kind: "remediation", minutes: 35, title: "Targeted remediation on mock exam 2 misses", ref: "mock-2" },
       { kind: "pbq", minutes: 15, title: "PBQs on weakest objectives", ref: "pbq-weakest" },
     ],
     completion: "Remediation complete.",
@@ -792,7 +799,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     lessonIds: [],
     blocks: [
       { kind: "review", minutes: 20, title: "Acronym, port and formula flashcards" },
-      { kind: "remediation", minutes: 30, title: "Final targeted remediation" },
+      { kind: "remediation", minutes: 30, title: "Final targeted remediation", ref: "mock-3" },
       { kind: "reflect", minutes: 10, title: "Exam-day checklist" },
     ],
     completion: "Remediation complete and exam-day checklist reviewed.",
@@ -808,7 +815,7 @@ export const CURRICULUM_SY0_801: CurriculumDay[] = [
     lessonIds: [],
     blocks: [
       { kind: "review", minutes: 25, title: "Due flashcards only" },
-      { kind: "check", minutes: 25, title: "Short mixed quiz, unseen questions" },
+      { kind: "check", minutes: 25, title: "Short mixed quiz, unseen questions", ref: MIXED_UNSEEN_REF },
       { kind: "reflect", minutes: 10, title: "Readiness review" },
     ],
     completion: "Readiness page reviewed.",

@@ -162,6 +162,17 @@ export function weakestObjectives(r: ExamResult, limit = 5): WeakObjective[] {
     .slice(0, limit);
 }
 
+/**
+ * The sitting a remediation day works from: the latest submitted sitting of
+ * the form the day names, or, when that form has not been sat (or the day
+ * names none), the latest submitted sitting of any form.
+ */
+export function sittingToRemediate(exams: ExamAttempt[], formId?: string): ExamAttempt | undefined {
+  const latest = (list: ExamAttempt[]) => list.reduce<ExamAttempt | undefined>((best, x) => (!best || x.submittedAt! > best.submittedAt! ? x : best), undefined);
+  const submitted = exams.filter((x) => x.submittedAt !== null);
+  return (formId ? latest(submitted.filter((x) => x.formId === formId)) : undefined) ?? latest(submitted);
+}
+
 export interface Pacing {
   /** Time budget per question if the time not spent on performance-based questions were spread evenly. */
   budgetMs: number;

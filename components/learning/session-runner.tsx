@@ -18,7 +18,6 @@ import {
   PBQ_BY_ID,
   PBQ_SET_BY_ID,
   QUESTION_BY_ID,
-  QUESTIONS,
 } from "@/lib/content";
 import type { CurriculumDay, SessionBlockKind } from "@/lib/content/schemas";
 import {
@@ -36,11 +35,10 @@ import {
   startSession,
   upsertNote,
 } from "@/lib/state/actions";
-import { dueCardIds, masteryAll, scheduleFor } from "@/lib/state/derived";
-import { cumulativeQuizIds, cumulativeScope, remediationPlan } from "@/lib/scheduling/review-sets";
+import { blockQuestions, dueCardIds, masteryAll, scheduleFor, type RemediationBasis } from "@/lib/state/derived";
 import { dayMinutes } from "@/lib/scheduling/schedule";
 import { LessonView } from "./lesson-view";
-import { QuestionSet } from "./question-set";
+import { QuestionSet, type SetSummary } from "./question-set";
 import { FlashcardReviewer } from "@/components/flashcards/reviewer";
 import { LabVisual } from "@/components/labs/lab-visual";
 import { MockExam } from "@/components/exams/mock-exam";
@@ -220,7 +218,9 @@ function ActiveSession({ day }: { day: CurriculumDay }) {
               day={day}
               index={session.blockIndex}
               done={session.completedBlocks.includes(session.blockIndex)}
-              onDone={() => apply((s, t) => completeBlock(s, session.blockIndex, t))}
+              last={session.blockIndex >= day.blocks.length - 1}
+              onDone={(opts) => apply((s, t) => completeBlock(s, session.blockIndex, t, opts))}
+              onNext={() => apply((s, t) => goToBlock(s, session.blockIndex + 1, t))}
               reflection={session.reflection}
               onReflection={(text) => apply((s, t) => setReflection(s, text, t))}
             />
@@ -243,18 +243,35 @@ function ActiveSession({ day }: { day: CurriculumDay }) {
   );
 }
 
+/** Which mock exam a drill was read from, or why it was not read from one. Shown above the drill and above the quiz that follows it. */
+function basisLine(basis: RemediationBasis): string {
+  const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
+  if (basis.sitting) {
+    const other = basis.namedFormId && basis.namedFormId !== basis.sitting.formId ? `You have not submitted ${basis.namedTitle?.toLowerCase()}, so these come from ${basis.sitting.title.toLowerCase()}` : `These come from ${basis.sitting.title.toLowerCase()}`;
+    return `${other}, submitted ${when(basis.sitting.submittedAt)}: the objectives with the lowest share of fully correct answers.`;
+  }
+  if (basis.fallback === "no-misses") return "Your last mock exam had no missed question, so these are the objectives with your lowest mastery scores instead.";
+  return `You have not submitted ${basis.namedTitle ? basis.namedTitle.toLowerCase() : "a mock exam"} yet, so these are the objectives with your lowest mastery scores instead.`;
+}
+
 function BlockView({
   day,
   index,
   done,
+  last,
   onDone,
+  onNext,
   reflection,
   onReflection,
 }: {
   day: CurriculumDay;
   index: number;
   done: boolean;
-  onDone: () => void;
+  /** True for the day's last block: there is no next block to continue to. */
+  last: boolean;
+  /** Marks the block complete and moves on, or with `stay` leaves it on screen. */
+  onDone: (opts?: { stay?: boolean }) => void;
+  onNext: () => void;
   reflection: string;
   onReflection: (t: string) => void;
 }) {
@@ -268,16 +285,10 @@ function BlockView({
     const st = useStore.getState().state;
     return lesson ? FLASHCARDS.filter((f) => f.lessonId === lesson.id && st.srs[f.id] && st.srs[f.id].reps === 0).map((f) => f.id) : [];
   });
-  // Review-day question sets, frozen when the block opens so answering does not reshuffle them.
-  const reviewObjectives = day.reviewObjectiveIds.length ? day.reviewObjectiveIds : day.objectiveIds;
-  const [quizIds] = useState(() => {
-    const scope = cumulativeScope(day);
-    return cumulativeQuizIds(QUESTIONS, useStore.getState().state.attempts, scope.objectiveIds, scope.total);
-  });
-  const [remediation] = useState(() => {
-    const st = useStore.getState().state;
-    return remediationPlan(QUESTIONS, st.attempts, masteryAll(st, new Date()), reviewObjectives, 8);
-  });
+  // The block's question set, frozen when the block opens so answering does not reshuffle it.
+  const [served] = useState(() => blockQuestions(useStore.getState().state, day, index, new Date()));
+  // The result of the set, once it is finished. It stays on screen until the learner moves on.
+  const [setResult, setSetResult] = useState<SetSummary | null>(null);
 
   // PBQs for a "weakest objectives" block, frozen when the block opens. PBQs already started in this session stay on the list.
   const [weakestPbqIds] = useState(() => {
@@ -303,6 +314,37 @@ function BlockView({
         {label}
       </Button>
     );
+
+  /**
+   * A question set whose result is read before moving on. Finishing it marks the block complete without leaving it;
+   * the learner then continues with a button under the result.
+   */
+  const questionSet = (ids: string[], opts: { mode?: "feedback" | "exam"; context?: "session" | "diagnostic"; summaryBy?: "domain" | "objective" } = {}) => (
+    <>
+      <QuestionSet
+        questionIds={ids}
+        mode={opts.mode ?? "feedback"}
+        context={opts.context ?? "session"}
+        summaryBy={opts.summaryBy}
+        onComplete={(sum) => {
+          setSetResult(sum);
+          if (!done) onDone({ stay: true });
+        }}
+      />
+      {setResult && !last && (
+        <div className="mt-6 border-t border-border pt-4">
+          <Button onClick={onNext} data-testid="next-block">Continue to the next block</Button>
+        </div>
+      )}
+    </>
+  );
+
+  const nothingToServe = (
+    <>
+      <p className="text-sm text-muted">No practice questions exist for these objectives yet.</p>
+      <div className="mt-4">{doneButton()}</div>
+    </>
+  );
 
   const header = (
     <div className="mb-4">
@@ -339,7 +381,7 @@ function BlockView({
         <div>
           {header}
           {frozenDue.length ? (
-            <FlashcardReviewer cardIds={frozenDue} onDone={onDone} />
+            <FlashcardReviewer cardIds={frozenDue} onDone={() => onDone()} />
           ) : (
             <p className="mb-4 text-sm text-muted">
               No flashcards are due right now. {Object.keys(state.srs).length ? "Your deck is up to date." : "Cards are added to your deck as you complete lessons."}
@@ -390,46 +432,66 @@ function BlockView({
       );
     }
     case "check": {
-      // A check block that names a lesson is that lesson's knowledge check. One that names none is a cumulative quiz,
-      // even on a day that also teaches a lesson (Day 50 teaches 5.6 and then closes Domain 5).
-      const checked = block.ref ? LESSON_BY_ID.get(block.ref) : undefined;
-      const ids = checked ? checked.checks.map((c) => c.questionId) : quizIds;
+      const ids = served?.questionIds ?? [];
       return (
         <div>
           {header}
-          {ids.length ? (
-            <QuestionSet questionIds={ids} mode="feedback" context="session" onComplete={() => !done && onDone()} />
-          ) : (
-            <p className="text-sm text-muted">No practice questions exist for these objectives yet.</p>
+          {ids.length > 0 && served?.kind === "weak-topics" && (
+            <div className="mb-4 space-y-1 text-sm text-muted" data-testid="quiz-scope">
+              <p>
+                {ids.length} questions on the objectives this day drills: {served.basis.targets.map((t) => t.objectiveId).join(", ")}. Questions you have never
+                answered come first, and the ones from today&apos;s drill are used only if an objective has nothing else left.
+              </p>
+              <p>{basisLine(served.basis)}</p>
+            </div>
           )}
-          {!ids.length && <div className="mt-4">{doneButton()}</div>}
+          {ids.length > 0 && served?.kind === "mixed-unseen" && (
+            <p className="mb-4 text-sm text-muted" data-testid="quiz-scope">
+              {ids.length} questions split over the five domains by their exam weights.{" "}
+              {served.unseen === ids.length
+                ? "You have not answered any of them before."
+                : `${served.unseen} of them you have not answered before; the rest are the ones you missed or answered longest ago, because some objectives have no unseen question left.`}
+            </p>
+          )}
+          {ids.length ? questionSet(ids, { summaryBy: served?.kind === "weak-topics" ? "objective" : "domain" }) : nothingToServe}
         </div>
       );
     }
     case "remediation": {
+      const ids = served?.questionIds ?? [];
       return (
         <div>
           {header}
-          {remediation && remediation.questionIds.length ? (
-            <>
-              <p className="mb-4 text-sm text-muted">
-                Focus: objective {remediation.objectiveId}, {OBJECTIVE_BY_ID.get(remediation.objectiveId)?.title}. {remediation.reason} Questions you missed before come first.
-              </p>
-              <QuestionSet questionIds={remediation.questionIds} mode="feedback" context="session" onComplete={() => !done && onDone()} />
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-muted">No practice questions exist for these objectives yet.</p>
-              <div className="mt-4">{doneButton()}</div>
-            </>
+          {ids.length > 0 && served?.kind === "weakest-objective" && served.plan && (
+            <p className="mb-4 text-sm text-muted">
+              Focus: objective {served.plan.objectiveId}, {OBJECTIVE_BY_ID.get(served.plan.objectiveId)?.title}. {served.plan.reason} Questions you missed before come first.
+            </p>
           )}
+          {ids.length > 0 && served?.kind === "exam-drill" && served.drill && (
+            <div className="mb-4 space-y-2 text-sm" data-testid="drill-plan">
+              <p className="text-muted">{basisLine(served.basis)}</p>
+              <ul className="space-y-1">
+                {served.drill.targets.map((t) => (
+                  <li key={t.objectiveId} className="rounded-lg border border-border px-3 py-2" data-testid={`drill-target-${t.objectiveId}`}>
+                    <span className="font-medium">{t.objectiveId} {OBJECTIVE_BY_ID.get(t.objectiveId)?.title}</span>
+                    <span className="block text-xs text-muted">
+                      {t.reason} {t.questionIds.length} practice question{t.questionIds.length === 1 ? "" : "s"} here.
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-muted">
+                {ids.length} practice questions in all, the objectives taken in turn. Questions you missed before come first, then ones you have never answered. The
+                mock exam&apos;s own questions are not reused: open the exam&apos;s results to read their explanations.
+              </p>
+            </div>
+          )}
+          {ids.length ? questionSet(ids, { summaryBy: "objective" }) : nothingToServe}
         </div>
       );
     }
     case "diagnostic": {
-      const diag = QUESTIONS.filter((q) => q.pool === "diagnostic").sort((a, b) => (a.objectiveId === b.objectiveId ? a.id.localeCompare(b.id) : a.objectiveId.localeCompare(b.objectiveId, undefined, { numeric: true })));
-      const half = Math.ceil(diag.length / 2);
-      const ids = (block.ref === "diag-2" ? diag.slice(half) : diag.slice(0, half)).map((q) => q.id);
+      const ids = served?.questionIds ?? [];
       return (
         <div>
           {header}
@@ -437,7 +499,7 @@ function BlockView({
             Answer without notes. Feedback is held until the end, like the real exam. Guessing is fine; these answers only count lightly toward mastery.
             {` ${ids.length} questions.`}
           </p>
-          <QuestionSet questionIds={ids} mode="exam" context="diagnostic" onComplete={() => !done && onDone()} />
+          {questionSet(ids, { mode: "exam", context: "diagnostic" })}
         </div>
       );
     }
@@ -459,7 +521,7 @@ function BlockView({
                   <Link href="/flashcards" className="text-accent hover:underline">flashcards</Link> and the{" "}
                   <Link href="/questions" className="text-accent hover:underline">question bank</Link>.
                 </p>
-                {done ? null : <Button variant="secondary" onClick={onDone}>Mark block done</Button>}
+                {done ? null : <Button variant="secondary" onClick={() => onDone()}>Mark block done</Button>}
               </div>
             )
           )}
@@ -543,7 +605,7 @@ function BlockView({
                   <Link href="/pbq" className="text-accent hover:underline">Performance-Based Qs</Link> page, or for{" "}
                   <Link href="/flashcards" className="text-accent hover:underline">flashcards</Link>, and then mark the block done.
                 </p>
-                {done ? null : <Button variant="secondary" onClick={onDone}>Mark block done</Button>}
+                {done ? null : <Button variant="secondary" onClick={() => onDone()}>Mark block done</Button>}
               </CardBody>
             </Card>
           )}

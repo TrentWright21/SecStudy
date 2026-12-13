@@ -130,6 +130,10 @@ Because placement is recomputed from today each time, missing days never pushes 
 
 A curriculum day is a list of blocks (default 10 review / 25 learn / 10 practice / 10 check / 5 reflect). The session page runs a timer (pause/resume, active time only), walks the blocks, saves continuously, and can be resumed after closing the browser. Due flashcards are pulled into the review block automatically, and the lesson's cards are introduced into the deck when the learn block starts.
 
+**What a block serves.** A block's `ref` names what it runs: a lesson (learn, check), a PBQ set, a mock exam form, or, on a remediation block, the mock exam whose weakest objectives it drills. `blockQuestions` in `lib/state/derived.ts` is the one place that decides which question set a block serves (diagnostic half, lesson check, cumulative quiz, weak-topic quiz, mixed quiz of unseen questions, a drill on the weakest review objective, or a drill on a mock exam's weakest objectives). The selection rules themselves are pure functions in `lib/scheduling/review-sets.ts`. The session page freezes the set when the block opens.
+
+**Results before moving on.** `completeBlock` normally marks a block complete and moves to the next one. A block that ends on a result (a quiz, a drill, the diagnostic) calls it with `stay: true` as the set finishes, so the block is recorded as complete at once and its result stays on screen; the learner moves on with a button (`goToBlock`). A PBQ block works the same way through its own results screen.
+
 ## Mock exams
 
 - **Forms** are content: `content/exams/forms.ts` lists five forms, each a list of question ids from the reserved pool (`pool: "mock"`, files `content/exams/mock-N-dD.ts`, ids `q-D-O-NNN` whose hundreds digit is the form number) and a list of three PBQ ids (`pbqIds`). Reserved questions are part of the question index so they can be scored and reviewed, but every selector that serves practice filters by pool, so they appear only in their exam.
