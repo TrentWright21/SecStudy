@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { FLASHCARDS, LABS } from "../../lib/content";
+import { findings, sideways } from "../helpers/axe";
 import { fullRecord, RECORD_LESSON } from "../helpers/full-record";
 import { readState, writeState } from "../helpers/seed";
 import { onboard } from "../helpers/session-page";
@@ -90,12 +90,6 @@ const STATES: [name: string, open: (page: Page) => Promise<void>][] = [
   ],
 ];
 
-/** What the checker found, one line per rule, short enough to read in a failed run. */
-async function findings(page: Page) {
-  const result = await new AxeBuilder({ page }).analyze();
-  return result.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].html.replace(/\s+/g, " ").slice(0, 140)} ${(v.nodes[0].failureSummary ?? "").split("\n")[1]?.trim() ?? ""}`);
-}
-
 /**
  * Collects what the browser refused under the content security policy (lib/security/headers.ts) and any
  * error a page threw, so a header that breaks a screen fails the sweep that opens every screen.
@@ -108,8 +102,6 @@ function troubles(page: Page) {
   page.on("pageerror", (e) => seen.push(`page error: ${e.message.slice(0, 200)}`));
   return seen;
 }
-
-const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 async function load(page: Page, theme: "dark" | "light") {
   await onboard(page);

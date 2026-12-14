@@ -55,7 +55,9 @@ lib/
   readiness/            benchmarks, overall count, study areas and recommended actions for the Exam Readiness page (pure)
   reference/            the Reference Library: section definitions resolved against lesson content, their checks, search (pure)
   validation/           content validator
-  ai/ retrieval/        tutor provider adapters and grounding (Phase 6); ai/origin.ts decides who may call the endpoint
+  ai/ retrieval/        the tutor: provider adapters, request schema, prompts, who may call (origin.ts), usage counts and
+                        the daily cap (usage.ts pure, usage-store.ts the file), the progress summary (learner.ts on the
+                        server, learner-summary.ts in the browser), chat helpers (chat.ts); retrieval/ grounds answers
   security/             the response headers sent with every answer (headers.ts, used by next.config.ts)
 scripts/                validate-content.ts, generate-docs.ts
 tests/unit, tests/e2e
@@ -222,15 +224,22 @@ A curriculum day is a list of blocks (default 10 review / 25 learn / 10 practice
 - **Screens**: `components/reference/section-view.tsx` draws one section and is used by both the Reference page (`app/(app)/reference/page.tsx`, open section in `?section=<id>`) and the panel a lesson opens (`components/reference/reference-panel.tsx`, the `ReferenceButton` in `LessonView`). The panel is a dialog over the lesson, so a study session's block and timer are untouched; it opens on `sectionsForLesson(...)[0]`. The Objectives page lists `sectionsForTopic` for each objective, and the search dialog indexes section titles.
 - **Why pointers**: the library can never disagree with a lesson or cite something the lesson does not, and a lesson edit that renames a term fails `npm run validate:content` instead of silently dropping the line.
 
-## AI tutor (Phase 6 design; minimal endpoint exists)
+## AI tutor
 
 - Single route handler `app/api/tutor/route.ts`. Keys are read from server env only (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`); there is no `NEXT_PUBLIC_` key and keys never enter client bundles, storage or logs.
-- `AI_ENABLED=false` by default. Provider and model come from `AI_PROVIDER` and `AI_MODEL`; no model ID is hardcoded.
+- `AI_ENABLED=false` by default. Provider and model come from `AI_PROVIDER` and `AI_MODEL`; no model ID is hardcoded. Limits: `AI_MAX_REQUESTS_PER_DAY` and `AI_MAX_OUTPUT_TOKENS`, read by `lib/ai/config.ts`.
 - **Fail closed**: in a production deployment, the endpoint refuses requests unless an authentication mechanism is configured. Until Supabase auth exists, this means AI works only on a local development server (`npm run dev` or `npm run dev:local`); a production build (`npm start`) refuses too.
 - **Callers** (`lib/ai/origin.ts`, `callerProblem`): the endpoint answers only a JSON request from the app's own page at a localhost address, checked from the Host, Content-Type, Origin and Sec-Fetch-Site headers before the body is read. This is what keeps another web site in the same browser from spending the key.
-- Requests are Zod-validated, length-limited, rate-limited (in-memory for local use; a persistent limiter backed by Supabase is required before any deployment), time-limited, and output-token-limited. Responses stream.
-- Grounding: the client sends only IDs (lesson, objective, question) plus the learner's question; the server looks up verified content from the registry and includes it as clearly delimited, untrusted reference text. No full study history is sent.
-- Off while a mock exam is being sat (open and not paused): the tutor page and the contextual buttons say so, the client marks any request `examMode`, and the endpoint answers 403. This depends on the browser's own state, so it is a study aid, not a security boundary.
+- **Order of a request**: enabled, caller, size (64 KB), JSON, schema, exam mode, then the daily cap. Only a request that passes all of them is counted and reaches the provider. Responses stream as plain text.
+- **Daily cap and usage** (`lib/ai/usage.ts` pure, `lib/ai/usage-store.ts` server-only): one JSON file of counts per local date (`.data/ai-usage.json`, or `AI_USAGE_FILE`), written whole and swapped in. `reserve` counts a request before the provider is called; when the reply ends the route calls `record` with the provider's counts (`streamCompletion`'s `onUsage`, from Anthropic's final message, OpenAI's `response.completed`/`response.incomplete` event, or a compatible server's usage chunk when it sends one), or an estimate at four characters a token, or `recordFailure`. `GET /api/tutor` adds `usage` (today, remaining, the last 7 days, the owner's prices or null, and whether the file could be written) to the status.
+- **Grounding**: the client sends ids (lesson, objective, question) plus the learner's message; the server looks up verified content from the registry and includes it as clearly delimited, untrusted reference text.
+- **Progress summary** (`learner` in the request): built in the browser by `learnerSummary(state, now)` (`lib/ai/learner-summary.ts`) from `scheduleFor`, `weakAreas`, `dueCardIds`, `flashcardRetention` and `examSittings`, as ids and numbers only (`LearnerSummarySchema`, strict). The server words it with `renderLearner` (`lib/ai/learner.ts`). Sent while `state.tutor.shareProgress` is on (default on; switch under every chat).
+- **Note** (`note` in the request): one of the learner's notes, chosen in the chat, cut to 2,000 characters by `noteForRequest`. In the prompt its angle brackets are spelled out so it cannot leave its block.
+- **Prompt** (`lib/ai/prompt.ts`): a system prompt per mode (`TUTOR_MODES`: the seven chat modes, `explain-mistake`, `explain-this`, and `summarize`, `flashcards`, `review-note`, `coach`), and a user turn of blocks: `reference_material`, then `learner_progress` and `learner_note` when present, all marked untrusted, then the message.
+- **Screens**: `components/ai/tutor-chat.tsx` (`TutorChat`) is the one conversation component: mode list, starter buttons, history (`historyFor`: whole pairs, newest four), the "What is sent to the AI provider" box with the sharing switch and the note picker, and suggested flashcards (`parseFlashcards` reads "Q:"/"A:" lines; "Add to my cards" goes through `addCustomCard`). It saves each finished conversation with `saveTutorChat`. Used by the AI Tutor page (with the saved list; `?chat=<id>` opens one) and by `components/ai/tutor-panel.tsx`, the side panel in `LessonView` (beside the lesson on screens 1200 px and wider, where `html[data-tutor-panel="open"]` pads the page; over it below that). `components/ai/study-coach.tsx` is the dashboard card (one request, on a press, saved as the single coach conversation). `components/ai/usage-card.tsx` is the Settings card. `AskTutor` (one-shot buttons in lessons, questions, exam results and labs) is unchanged.
+- **Saved conversations**: `state.tutor.chats` (schema version 7): up to 20, of up to 40 turns, newest kept; one coach conversation. Deleted from the AI Tutor page.
+- Off while a mock exam or an exam-mode PBQ is being sat: the tutor page, the panel, the coach and the contextual buttons say so, the client marks any request `examMode`, and the endpoint answers 403. This depends on the browser's own state, so it is a study aid, not a security boundary.
+- **Tests**: `tests/unit/tutor-route.test.ts` drives the route against a stand-in chat-completions server started in the test. Browser tests (`tests/e2e/tutor.spec.ts`) answer `/api/tutor` themselves with `tests/helpers/tutor-mock.ts`, because the built app they run against keeps the real tutor off.
 
 ## Security notes
 

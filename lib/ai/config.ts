@@ -13,6 +13,8 @@ export interface AiStatus {
   provider: Provider | null;
   model: string | null;
   maxRequestsPerDay: number;
+  /** The most tokens one reply may use (AI_MAX_OUTPUT_TOKENS). */
+  maxOutputTokens: number;
 }
 
 export interface AiConfig extends AiStatus {
@@ -22,14 +24,26 @@ export interface AiConfig extends AiStatus {
 
 const PROVIDERS: Provider[] = ["openai", "anthropic", "openai-compatible"];
 
+export const DEFAULT_MAX_REQUESTS_PER_DAY = 100;
+export const DEFAULT_MAX_OUTPUT_TOKENS = 1200;
+/** The reply limit can be raised for a model that thinks before it answers, but not without bound. */
+export const MAX_OUTPUT_TOKENS_CEILING = 8000;
+
+/** A whole number from the environment within [min, max], or the fallback when it is missing or not one. */
+function wholeNumber(raw: string | undefined, fallback: number, min: number, max: number): number {
+  if (raw === undefined || !/^\s*\d+\s*$/.test(raw)) return fallback;
+  const n = Number.parseInt(raw, 10);
+  return n >= min && n <= max ? n : fallback;
+}
+
 export function readAiConfig(env: NodeJS.ProcessEnv = process.env): AiConfig {
-  const max = Number.parseInt(env.AI_MAX_REQUESTS_PER_DAY ?? "100", 10);
   const base: AiConfig = {
     enabled: false,
     reason: null,
     provider: null,
     model: null,
-    maxRequestsPerDay: Number.isFinite(max) && max > 0 ? max : 100,
+    maxRequestsPerDay: wholeNumber(env.AI_MAX_REQUESTS_PER_DAY, DEFAULT_MAX_REQUESTS_PER_DAY, 1, 100_000),
+    maxOutputTokens: wholeNumber(env.AI_MAX_OUTPUT_TOKENS, DEFAULT_MAX_OUTPUT_TOKENS, 100, MAX_OUTPUT_TOKENS_CEILING),
     apiKey: null,
     baseURL: null,
   };
@@ -61,5 +75,5 @@ export function readAiConfig(env: NodeJS.ProcessEnv = process.env): AiConfig {
 }
 
 export function publicStatus(c: AiConfig): AiStatus {
-  return { enabled: c.enabled, reason: c.reason, provider: c.provider, model: c.model, maxRequestsPerDay: c.maxRequestsPerDay };
+  return { enabled: c.enabled, reason: c.reason, provider: c.provider, model: c.model, maxRequestsPerDay: c.maxRequestsPerDay, maxOutputTokens: c.maxOutputTokens };
 }

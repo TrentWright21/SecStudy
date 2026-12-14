@@ -25,6 +25,8 @@ const MIGRATIONS: Record<number, Migration> = {
   }),
   // 5 -> 6: the learner's own flashcards.
   5: (doc) => ({ ...doc, schemaVersion: 6, customCards: Array.isArray(doc.customCards) ? doc.customCards : [] }),
+  // 6 -> 7: saved tutor conversations and the progress-sharing choice. Sharing starts on, as on a new record.
+  6: (doc) => ({ ...doc, schemaVersion: 7, tutor: doc.tutor && typeof doc.tutor === "object" ? doc.tutor : { shareProgress: true, chats: [] } }),
 };
 
 export class ImportError extends Error {}

@@ -10,6 +10,7 @@ import { prerequisiteOf, topicColor, topicLabel } from "@/lib/content";
 import { useStore } from "@/lib/state/store";
 import { touchLesson } from "@/lib/state/actions";
 import { AskTutor } from "@/components/ai/ask-tutor";
+import { TutorPanel } from "@/components/ai/tutor-panel";
 import { ReferenceButton } from "@/components/reference/reference-panel";
 import { AttachNote } from "@/components/notes/attach-note";
 
@@ -55,6 +56,7 @@ export function LessonView({ lesson, visualsInline = true }: { lesson: Lesson; v
         <div className="mt-3 flex flex-wrap items-start gap-2">
           <ReferenceButton lessonId={lesson.id} />
           <AttachNote lessonId={lesson.id} />
+          <TutorPanel lessonId={lesson.id} lessonTitle={lesson.title} />
           <div className="min-w-0 flex-1 basis-60">
             <AskTutor mode="explain-this" lessonId={lesson.id} label="Explain this lesson differently" />
           </div>

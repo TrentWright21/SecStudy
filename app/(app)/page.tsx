@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Clock, Flame, Layers, PlayCircle, Target } from "lucide-react";
 import { Badge, Button, Card, CardBody, CardHeader, ProgressBar, ProgressRing } from "@/components/ui";
+import { StudyCoach } from "@/components/ai/study-coach";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
 import { BLUEPRINT, CURRICULUM, DOMAIN_BY_ID, OBJECTIVE_BY_ID } from "@/lib/content";
@@ -182,6 +183,8 @@ export default function DashboardPage() {
           </CardBody>
         </Card>
       </div>
+
+      <StudyCoach />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">

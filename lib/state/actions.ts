@@ -2,7 +2,18 @@
  * Pure state transitions. The zustand store (store.ts) calls these and then
  * persists. Keeping them pure makes them easy to unit test.
  */
-import { CARD_NOTE_LIMIT, type AppState, type ExamAttempt, type LabAttempt, type PbqAttempt, type QuestionAttempt, type StudySession } from "./types";
+import {
+  CARD_NOTE_LIMIT,
+  TUTOR_CHAT_LIMITS,
+  type AppState,
+  type ExamAttempt,
+  type LabAttempt,
+  type PbqAttempt,
+  type QuestionAttempt,
+  type StudySession,
+  type TutorChat,
+  type TutorTurn,
+} from "./types";
 import { BLUEPRINT, CURRICULUM, EXAM_FORM_BY_ID, LAB_BY_ID, PBQ_BY_ID, QUESTION_BY_ID } from "@/lib/content";
 import { CUSTOM_REVIEW_TOPIC, cleanCustomCard, customCardForQuestion, customCardProblems, deckCard, type CustomCardInput } from "./cards";
 import type { LabContext } from "@/lib/labs/schema";
@@ -645,4 +656,58 @@ export function upsertNote(
 
 export function deleteNote(s: AppState, id: string, now: Date): AppState {
   return touch({ ...s, notes: s.notes.filter((n) => n.id !== id) }, now);
+}
+
+// ---------------------------------------------------------------- AI tutor
+
+/** Turn the progress summary that goes with tutor requests on or off. */
+export function setTutorShareProgress(s: AppState, on: boolean, now: Date): AppState {
+  if (s.tutor.shareProgress === on) return s;
+  return touch({ ...s, tutor: { ...s.tutor, shareProgress: on } }, now);
+}
+
+const clipText = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
+
+/**
+ * Save a tutor conversation, or update it when the id is already saved. The
+ * title is the learner's first message. Only the newest turns and the newest
+ * conversations are kept (TUTOR_CHAT_LIMITS); the study coach keeps one
+ * conversation, its latest. A conversation with no learner message is not saved.
+ */
+export function saveTutorChat(
+  s: AppState,
+  chat: { id: string; place: TutorChat["place"]; lessonId?: string | null; objectiveId?: string | null; turns: readonly TutorTurn[] },
+  now: Date,
+): AppState {
+  const turns = chat.turns
+    .filter((t) => t.content.trim() !== "")
+    .slice(-TUTOR_CHAT_LIMITS.turns)
+    .map((t) => ({ role: t.role, content: clipText(t.content, TUTOR_CHAT_LIMITS.turnChars) }));
+  const first = turns.find((t) => t.role === "user");
+  if (!chat.id || !first) return s;
+  const iso = now.toISOString();
+  const old = s.tutor.chats.find((c) => c.id === chat.id);
+  const saved: TutorChat = {
+    id: chat.id,
+    place: chat.place,
+    lessonId: chat.lessonId ?? null,
+    objectiveId: chat.objectiveId ?? null,
+    title: clipText(first.content.replace(/\s+/g, " ").trim(), TUTOR_CHAT_LIMITS.title),
+    turns,
+    createdAt: old?.createdAt ?? iso,
+    updatedAt: iso,
+  };
+  const others = s.tutor.chats.filter((c) => c.id !== chat.id && !(chat.place === "coach" && c.place === "coach"));
+  return touch({ ...s, tutor: { ...s.tutor, chats: [...others, saved].slice(-TUTOR_CHAT_LIMITS.chats) } }, now);
+}
+
+export function deleteTutorChat(s: AppState, id: string, now: Date): AppState {
+  if (!s.tutor.chats.some((c) => c.id === id)) return s;
+  return touch({ ...s, tutor: { ...s.tutor, chats: s.tutor.chats.filter((c) => c.id !== id) } }, now);
+}
+
+/** Delete every saved tutor conversation. The sharing choice is kept. */
+export function clearTutorChats(s: AppState, now: Date): AppState {
+  if (s.tutor.chats.length === 0) return s;
+  return touch({ ...s, tutor: { ...s.tutor, chats: [] } }, now);
 }

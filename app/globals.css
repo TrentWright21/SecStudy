@@ -119,6 +119,17 @@ body {
 }
 
 /*
+ * While the tutor panel is open beside a lesson (components/ai/tutor-panel.tsx),
+ * a wide page gives up the width the panel covers, so the lesson stays readable
+ * next to it. On a narrower screen the panel lies over the lesson instead.
+ */
+@media (min-width: 1200px) {
+  html[data-tutor-panel="open"] [data-shell-content] {
+    padding-right: 26rem;
+  }
+}
+
+/*
  * Text in a domain or status colour (set as --tone). Those colours are chosen
  * for the dark theme; on the light theme the same hue is darkened so the text
  * reads at 4.5:1 or better on white and on its own tint.

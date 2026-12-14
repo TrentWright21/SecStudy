@@ -1,11 +1,11 @@
 "use client";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Upload, Trash2, Bot, Cloud } from "lucide-react";
-import { Badge, Button, Card, CardBody, CardHeader, PageHeader } from "@/components/ui";
+import { Download, Upload, Trash2, Cloud } from "lucide-react";
+import { Button, Card, CardBody, CardHeader, PageHeader } from "@/components/ui";
 import { useStore } from "@/lib/state/store";
 import { useNow } from "@/hooks/use-now";
-import { useAiStatus } from "@/hooks/use-ai-status";
+import { AiUsageCard } from "@/components/ai/usage-card";
 import { scheduleFor } from "@/lib/state/derived";
 import { exportState, importState, ImportError } from "@/lib/storage/migrate";
 import { SettingsSchema, type Settings } from "@/lib/state/types";
@@ -19,7 +19,6 @@ export default function SettingsPage() {
   const replace = useStore((s) => s.replace);
   const reset = useStore((s) => s.reset);
   const now = useNow();
-  const ai = useAiStatus();
   const [draft, setDraft] = useState<Settings>(state.settings);
   const [name, setName] = useState(state.profile.displayName);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -157,20 +156,7 @@ export default function SettingsPage() {
         </CardBody>
       </Card>
 
-      <Card>
-        <CardHeader title="AI tutor" description="Optional. The app works fully without it." />
-        <CardBody className="text-sm">
-          <p className="flex items-center gap-2">
-            <Bot className="h-4 w-4" aria-hidden /> Status:{" "}
-            {ai === null ? "checking" : ai.enabled ? <Badge color="#34d399">Enabled ({ai.provider}, {ai.model})</Badge> : <Badge>Disabled</Badge>}
-          </p>
-          {ai && !ai.enabled && ai.reason && <p className="mt-2 text-muted">{ai.reason}</p>}
-          <p className="mt-2 text-muted">
-            The tutor is configured only through server environment variables in <code>.env.local</code> on your own machine (see README). Keys are never
-            entered, stored or shown in this app.
-          </p>
-        </CardBody>
-      </Card>
+      <AiUsageCard />
 
       <Card>
         <CardHeader title="Cloud sync" description="Optional Supabase sync is designed but not built yet." />

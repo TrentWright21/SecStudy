@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { publicStatus, readAiConfig } from "@/lib/ai/config";
-import { MemoryDailyLimiter } from "@/lib/ai/rate-limit";
 import { TutorRequestSchema, MAX_MESSAGE_CHARS } from "@/lib/ai/request";
 
 const good = { AI_ENABLED: "true", AI_PROVIDER: "anthropic", AI_MODEL: "some-model", ANTHROPIC_API_KEY: "sk-test-not-real", NODE_ENV: "development" } as NodeJS.ProcessEnv;
@@ -39,14 +38,19 @@ describe("tutor request validation", () => {
   });
 });
 
-describe("daily rate limiter", () => {
-  it("allows up to the limit per key per day", () => {
-    const l = new MemoryDailyLimiter();
-    const d = new Date("2027-01-01T12:00:00Z");
-    expect(l.check("u", 2, d).allowed).toBe(true);
-    expect(l.check("u", 2, d).allowed).toBe(true);
-    expect(l.check("u", 2, d).allowed).toBe(false);
-    expect(l.check("v", 2, d).allowed).toBe(true);
-    expect(l.check("u", 2, new Date("2027-01-02T12:00:00Z")).allowed).toBe(true);
+describe("configurable limits", () => {
+  it("uses the defaults when nothing is set", () => {
+    const c = readAiConfig(good);
+    expect(c.maxRequestsPerDay).toBe(100);
+    expect(c.maxOutputTokens).toBe(1200);
+  });
+  it("reads whole numbers within bounds and falls back on anything else", () => {
+    expect(readAiConfig({ ...good, AI_MAX_REQUESTS_PER_DAY: "25", AI_MAX_OUTPUT_TOKENS: "3000" })).toMatchObject({ maxRequestsPerDay: 25, maxOutputTokens: 3000 });
+    for (const bad of ["0", "-5", "abc", "12abc", "1.5", ""]) expect(readAiConfig({ ...good, AI_MAX_REQUESTS_PER_DAY: bad }).maxRequestsPerDay).toBe(100);
+    // The reply limit cannot be set so low that nothing fits, or without bound.
+    for (const bad of ["50", "999999", "lots"]) expect(readAiConfig({ ...good, AI_MAX_OUTPUT_TOKENS: bad }).maxOutputTokens).toBe(1200);
+  });
+  it("the public status carries the limits", () => {
+    expect(publicStatus(readAiConfig({ ...good, AI_MAX_OUTPUT_TOKENS: "2000" }))).toMatchObject({ maxRequestsPerDay: 100, maxOutputTokens: 2000 });
   });
 });

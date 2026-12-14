@@ -20,7 +20,7 @@ The app is a standard Next.js app and builds without any environment variables. 
 2. The AI tutor will refuse every request (it detects `VERCEL` and production builds). This is intentional.
 3. Before AI can be enabled in a deployment, these must exist (Phase 6):
    - Supabase auth, with the tutor route checking the session;
-   - a persistent per-user daily limit (a Supabase table);
+   - a persistent per-user daily limit in a shared store (a Supabase table). The local limit is a file (`lib/ai/usage-store.ts`), which a serverless host does not keep between requests;
    - provider keys set as Vercel server environment variables (not `NEXT_PUBLIC_`);
    - a spending limit on the provider account.
 4. Cloud sync would use `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable by design) with row-level security on every table. Never expose a service-role key.

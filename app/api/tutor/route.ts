@@ -1,6 +1,6 @@
 /**
  * AI tutor endpoint.
- * GET  -> availability status (never includes keys)
+ * GET  -> availability status and usage figures (never includes keys)
  * POST -> streams a tutor reply as text/plain
  *
  * Fails closed: disabled unless configured, and disabled in production
@@ -10,18 +10,34 @@
 import { connection } from "next/server";
 import { publicStatus, readAiConfig } from "@/lib/ai/config";
 import { callerProblem } from "@/lib/ai/origin";
-import { limiter } from "@/lib/ai/rate-limit";
 import { readCapped, REQUEST_TIMEOUT_MS, TutorRequestSchema } from "@/lib/ai/request";
 import { systemPrompt, userTurn } from "@/lib/ai/prompt";
+import { renderLearner } from "@/lib/ai/learner";
 import { retrieve } from "@/lib/retrieval/context";
 import { streamCompletion } from "@/lib/ai/providers";
+import { estimateTokens, type TokenUsage } from "@/lib/ai/usage";
+import { usageStore } from "@/lib/ai/usage-store";
 
-const MAX_BODY_BYTES = 32_000;
+/**
+ * The largest request the schema allows is about 38,000 characters (a message, eight earlier turns,
+ * one note and the progress summary). The cap leaves room for text that takes more than one byte a
+ * character and still stops a body that is far beyond anything the app sends.
+ */
+const MAX_BODY_BYTES = 64_000;
+
+/** What kind of error it was and its HTTP status, never its message. */
+function errorLabel(e: unknown): string {
+  if (!(e instanceof Error)) return "Error";
+  const kind = /^\w+$/.test(e.constructor.name) ? e.constructor.name : "Error";
+  const status = (e as { status?: unknown }).status;
+  return typeof status === "number" && Number.isInteger(status) ? `${kind} (HTTP ${status})` : kind;
+}
 
 export async function GET() {
   // Read configuration per request, never at build time.
   await connection();
-  return Response.json(publicStatus(readAiConfig()), { headers: { "Cache-Control": "no-store" } });
+  const cfg = readAiConfig();
+  return Response.json({ ...publicStatus(cfg), usage: usageStore().report(cfg.maxRequestsPerDay) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
@@ -46,11 +62,15 @@ export async function POST(request: Request) {
   const req = parsed.data;
   if (req.examMode) return Response.json({ error: "The tutor is off while a mock exam is in progress." }, { status: 403 });
 
-  const rl = limiter.check("local", cfg.maxRequestsPerDay);
-  if (!rl.allowed) return Response.json({ error: `Daily AI limit of ${cfg.maxRequestsPerDay} requests reached.` }, { status: 429 });
+  // Counted before the provider is called and kept in a file, so the limit holds across restarts (lib/ai/usage-store.ts).
+  const usage = usageStore();
+  const rl = usage.reserve(cfg.maxRequestsPerDay);
+  if (!rl.allowed) return Response.json({ error: `Daily AI limit of ${cfg.maxRequestsPerDay} requests reached. It resets at midnight.` }, { status: 429 });
 
   const ctx = retrieve(req);
-  const turns = [...(req.history ?? []), { role: "user" as const, content: userTurn(req.message, ctx.text) }];
+  const system = systemPrompt(req.mode);
+  const extra = { learner: req.learner ? renderLearner(req.learner) : undefined, note: req.note };
+  const turns = [...(req.history ?? []), { role: "user" as const, content: userTurn(req.message, ctx.text, extra) }];
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   request.signal.addEventListener("abort", () => controller.abort());
@@ -58,16 +78,36 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     async start(c) {
+      // The reader may have gone away (Stop button, closed tab); writing to it then throws.
+      const send = (text: string) => {
+        try {
+          c.enqueue(encoder.encode(text));
+        } catch {
+          controller.abort();
+        }
+      };
+      const seen: { usage: TokenUsage | null } = { usage: null };
+      let outChars = 0;
       try {
-        for await (const chunk of streamCompletion(cfg, systemPrompt(req.mode), turns, controller.signal)) c.enqueue(encoder.encode(chunk));
+        for await (const chunk of streamCompletion(cfg, system, turns, controller.signal, (u) => (seen.usage = u))) {
+          outChars += chunk.length;
+          send(chunk);
+        }
       } catch (e) {
-        // Never echo provider errors verbatim: they can contain request details.
-        const name = e instanceof Error ? e.name : "Error";
-        console.error(`[tutor] provider error: ${name}`);
-        c.enqueue(encoder.encode("\n\n(The AI provider could not be reached or returned an error. Core study features still work.)"));
+        // Never echo or log a provider's error text: it can contain request details. Its kind and status are enough to act on.
+        console.error(`[tutor] provider error: ${errorLabel(e)}`);
+        send("\n\n(The AI provider could not be reached or returned an error. Core study features still work.)");
       } finally {
         clearTimeout(timer);
-        c.close();
+        // The provider's own counts when it gave them; otherwise a rough estimate from the text, labelled as one.
+        if (seen.usage) usage.record(rl.date, seen.usage);
+        else if (outChars > 0) usage.record(rl.date, { input: estimateTokens(system + turns.map((t) => t.content).join("")), output: Math.ceil(outChars / 4), source: "estimated" });
+        else usage.recordFailure(rl.date);
+        try {
+          c.close();
+        } catch {
+          // Already closed by the reader.
+        }
       }
     },
     cancel() {

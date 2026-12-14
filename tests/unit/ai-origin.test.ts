@@ -98,7 +98,7 @@ describe("the tutor endpoint itself", () => {
     });
     const res = await POST(new Request("http://localhost:3000/api/tutor", { method: "POST", headers: { host: "localhost:3000", "content-type": "application/json" }, body, duplex: "half" } as RequestInit));
     expect(res.status).toBe(413);
-    // 32 KB is eight chunks; the route gave up soon after instead of reading all 200.
+    // 64 KB is sixteen chunks; the route gave up soon after instead of reading all 200.
     expect(sent).toBeLessThan(20);
   });
 

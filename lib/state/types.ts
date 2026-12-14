@@ -8,7 +8,7 @@ import { z } from "zod";
 import { LabAttemptSchema } from "@/lib/labs/schema";
 import { PbqModeSchema, PbqResponseSchema } from "@/lib/pbq/schema";
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 const isoDateTime = z.iso.datetime({ offset: true });
 const isoDate = z.iso.date();
@@ -212,6 +212,34 @@ export const NoteSchema = z.object({
 });
 export type Note = z.infer<typeof NoteSchema>;
 
+/** Limits on saved tutor conversations. A reply at the highest allowed length limit still fits in one turn. */
+export const TUTOR_CHAT_LIMITS = { chats: 20, turns: 40, turnChars: 40_000, title: 120 } as const;
+
+export const TutorTurnSchema = z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(TUTOR_CHAT_LIMITS.turnChars) });
+export type TutorTurn = z.infer<typeof TutorTurnSchema>;
+
+/** One saved conversation with the AI tutor (added in schema version 7). */
+export const TutorChatSchema = z.object({
+  id: z.string(),
+  /** Where it was held: the AI Tutor page, a lesson's side panel, or the dashboard's study coach. */
+  place: z.enum(["page", "lesson", "coach"]),
+  lessonId: z.string().nullable(),
+  objectiveId: z.string().nullable(),
+  /** The first thing the learner asked, shortened. */
+  title: z.string().max(TUTOR_CHAT_LIMITS.title),
+  turns: z.array(TutorTurnSchema).max(TUTOR_CHAT_LIMITS.turns),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+});
+export type TutorChat = z.infer<typeof TutorChatSchema>;
+
+export const TutorStateSchema = z.object({
+  /** Whether a short progress summary goes to the AI provider with each tutor request. */
+  shareProgress: z.boolean(),
+  /** Saved conversations, oldest first. */
+  chats: z.array(TutorChatSchema).max(TUTOR_CHAT_LIMITS.chats),
+});
+
 export const AppStateSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   createdAt: isoDateTime,
@@ -235,5 +263,7 @@ export const AppStateSchema = z.object({
   bookmarks: z.object({ questions: z.array(z.string()), flashcards: z.array(z.string()) }),
   /** Template day -> calendar date overrides from manual rescheduling. */
   reschedules: z.record(z.string(), isoDate),
+  /** The AI tutor's saved conversations and the progress-sharing choice (added in schema version 7). */
+  tutor: TutorStateSchema,
 });
 export type AppState = z.infer<typeof AppStateSchema>;

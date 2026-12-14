@@ -35,5 +35,6 @@ export function initialState(now = new Date()): AppState {
     notes: [],
     bookmarks: { questions: [], flashcards: [] },
     reschedules: {},
+    tutor: { shareProgress: true, chats: [] },
   };
 }
